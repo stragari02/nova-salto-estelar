@@ -342,8 +342,9 @@ export class WorldMapScene extends Phaser.Scene {
     this.leaving = true;
     Sfx.select();
     const s = load(); s.lastNode = n.data.id;
-    this.tweens.add({ targets: this.marker, y: this.marker.y - 30, alpha: 0, duration: 300 });
-    this.cameras.main.fadeOut(350, 7, 6, 26);
+    // salida rápida (≈0,2 s); el nivel entra con su propio fundido suave
+    this.tweens.add({ targets: this.marker, y: this.marker.y - 24, alpha: 0, duration: 200, ease: 'Quad.in' });
+    this.cameras.main.fadeOut(220, 7, 6, 26);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Game', { levelId: n.data.level }));
   }
 

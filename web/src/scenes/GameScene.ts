@@ -109,7 +109,13 @@ export class GameScene extends Phaser.Scene {
       debris: this.add.particles(0, 0, 'debris', { speed: { min: 180, max: 320 }, angle: { min: 220, max: 320 }, gravityY: 1500, lifespan: 1100, rotate: { start: 0, end: 540 }, scale: { start: 1, end: 0.6 }, emitting: false }).setDepth(30),
     };
     this.buildHud();
-    this.cameras.main.fadeIn(300, 7, 6, 26);
+    // Entrada suave: construir el nivel cuesta ~60 ms en el primer frame; si el fundido empezara ya,
+    // ese salto se comería parte de la animación (se vería a tirones). La pantalla empieza oscura
+    // y el fundido arranca dos frames después, cuando el juego ya va fluido.
+    const cover = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a).setOrigin(0).setScrollFactor(0).setDepth(1000);
+    this.events.once('update', () => this.events.once('update', () => {
+      this.tweens.add({ targets: cover, alpha: 0, duration: 220, ease: 'Sine.out', onComplete: () => cover.destroy() });
+    }));
     this.showBanner();
   }
 
