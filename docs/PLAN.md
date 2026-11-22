@@ -62,6 +62,7 @@ Tamaño estimado: **S** = 1 sesión · **M** = 2–3 sesiones · **L** = 4+ sesi
 - [x] Nova: hoja de modelo, 21 poses, 2 trajes, tamaños → aplicado al juego
 - [x] Enemigos robot: Chatarrín, Blindo araña + Cápsula, Blindo Jet (provisional), Garfio, Bólido → aplicados
 - [x] Tubos como silos alienígenas
+- [x] Portal Estelar: 8 luces horarias, anillo interior giratorio y superficie de agua animada
 - [ ] Bloques y suelo temáticos (caja de suministros, chatarra, metal) con el mismo estilo
 - [ ] Power-ups y objetos: Cristal de energía, Flor Estelar, Chip vital, Astrocito, Fragmento
 - [ ] Rediseñar Blindo Jet como araña con propulsores

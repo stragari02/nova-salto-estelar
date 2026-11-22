@@ -35,7 +35,7 @@ los nombres y los niveles son propios. Proyecto con fines de aprendizaje, en dos
   bloque multimoneda, bloque sólido, plataformas atravesables desde abajo.
 - **Daño**: forma con power-up → forma pequeña con invulnerabilidad parpadeante; forma pequeña → pierde vida.
 - **Tiempo límite** por nivel, **puntuación**, **vidas**, **baliza intermedia** (checkpoint).
-- **Meta**: Portal de salida con ruleta de cartas (estrella / planeta / cohete); 3 cartas iguales = vidas extra.
+- **Meta**: **Portal Estelar** (ver §3.6) con ruleta de cartas encima (estrella / planeta / cohete); 3 cartas iguales = vidas extra.
 
 ### 1.2 Rendimiento ("fluido, sin cortes")
 - 60 FPS mínimos; compatibilidad con monitores de 120/144 Hz (paso de tiempo variable con límite y sub-pasos de colisión).
@@ -127,7 +127,7 @@ Leyenda del mapa ASCII:
 | `J` | Cristal de rebote | `b` | Bólido (dron volador) |
 | `S` | Bloque sólido | `P` | Inicio del jugador |
 | `=` | Plataforma atravesable | `R` | Baliza intermedia |
-| `[` `]` | Boca de tubo (izq/der) | `F` | Portal de salida |
+| `[` `]` | Boca de tubo (izq/der) | `F` | Portal Estelar (meta) |
 | `{` `}` | Cuerpo de tubo (izq/der) | ` ` | Vacío |
 
 ---
@@ -280,6 +280,23 @@ Los sprites miran a la derecha y se voltean según la dirección.
 | **Fragmento estelar** | 3 ocultos por nivel; desbloquean contenido extra (reto 2). |
 | **Chip vital** | Vida extra (verde). |
 | **Escudo de gravedad** | Invencibilidad temporal (equivalente a la estrella). |
+
+### 3.6 Portal Estelar (meta de cada nivel)
+Diseño aprobado en `arte/portal`. Altura en el juego: **144 px** (≈ 4,5 tiles); la superficie mide 73 px, así que
+Nova potenciada cabe de pie.
+
+| Parte | Descripción |
+|---|---|
+| Anillo exterior (fijo) | Piedra-metal oscura en 24 segmentos; sostiene las luces |
+| Anillo interior (gira) | Separado por una ranura, con **constelaciones** grabadas que brillan en cian al activarse |
+| Luces horarias | **8 trapecios simétricos** (lado largo hacia el centro), **ámbar con borde rojo**, a las 12, 1:30, 3, 4:30, 6, 7:30, 9 y 10:30 |
+| Superficie | Como agua: ondas concéntricas deformadas, red de cáusticas y fuerte resplandor central (4 frames en bucle) |
+| Pedestal | Dos escalones de piedra con soportes |
+
+**Comportamiento:** empieza apagado. A **12 tiles** de Nova el anillo interior empieza a girar y las luces se
+encienden en sentido horario (una cada ~1 tile, con un tono cada vez más agudo). Con las **8 encendidas** (≈ 4 tiles)
+el anillo frena y se abre la superficie de agua con un sonido y un temblor de cámara. Si Nova llega antes, se abre al
+instante. Al cruzarlo: destello y resumen del nivel. Código: `web/src/entities/Portal.ts`.
 
 ### 3.5 Power-ups
 | Power-up | Efecto |

@@ -3,6 +3,7 @@ import { TILE } from '../config';
 import { generateAllTextures, TILESET_COUNT } from '../art/TextureFactory';
 import { rasterizeNova } from '../art/NovaSprites';
 import { rasterizeEnemies } from '../art/EnemySprites';
+import { rasterizePortal } from '../art/PortalSprites';
 
 /** Carga los PNG de reemplazo (si hay) y genera el resto del arte por código. */
 export class BootScene extends Phaser.Scene {
@@ -25,7 +26,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private async finish() {
-    await Promise.all([rasterizeNova(this), rasterizeEnemies(this)]);   // diseños aprobados
+    await Promise.all([rasterizeNova(this), rasterizeEnemies(this), rasterizePortal(this)]);   // diseños aprobados
     generateAllTextures(this);   // el resto del arte (y respaldo de Nova si algo falló)
     // Frames numerados del tileset (para dibujar un tile suelto, p.ej. al golpear un bloque)
     const t = this.textures.get('tiles');

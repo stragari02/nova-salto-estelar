@@ -5,6 +5,7 @@ import { Controls } from '../input/Controls';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
 import { PowerUp, Plasma, PowerKind } from '../entities/Items';
+import { Portal } from '../entities/Portal';
 import { Sfx } from '../audio/Sfx';
 import { getLevel, LevelData, allNodes } from '../data/levels';
 import { load, persist, levelRecord } from '../data/save';
@@ -43,7 +44,7 @@ export class GameScene extends Phaser.Scene {
   private timeLeft = 300;
   private start = { x: 0, y: 0 };
   private beacon: { img: Phaser.GameObjects.Image; x: number; y: number } | null = null;
-  private portal: { x: number; y: number; card: Phaser.GameObjects.Image; core: Phaser.GameObjects.Image } | null = null;
+  private portal: Portal | null = null;
   private cardIdx = 0; private cardT = 0;
   private bg!: (x: number, t: number) => void;
   private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
@@ -130,15 +131,7 @@ export class GameScene extends Phaser.Scene {
           case 'p': this.enemies.push(new Garfio(this, (x + 1) * TILE, (y + 1) * TILE)); break;
           case 'P': this.start = { x: px, y: foot }; break;
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
-          case 'F': {
-            const core = this.add.image(px, foot - 62, 'portal-core').setDepth(8).setBlendMode(Phaser.BlendModes.ADD);
-            this.add.image(px, foot, 'portal').setOrigin(0.5, 1).setDepth(9);
-            this.tweens.add({ targets: core, scaleX: 0.85, alpha: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-            const card = this.add.image(px, foot - 175, 'card-star').setDepth(9);
-            this.tweens.add({ targets: card, y: card.y - 6, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-            this.portal = { x: px, y: foot, card, core };
-            break;
-          }
+          case 'F': this.portal = new Portal(this, px, foot); break;
         }
       }
     }
@@ -383,6 +376,8 @@ export class GameScene extends Phaser.Scene {
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
+    // Portal Estelar: luces, giro del anillo y superficie de agua
+    if (this.portal && !p.dead) this.portal.update(dt, p.cx);
 
     this.updateCamera(dt);
     this.updateHud();
@@ -605,7 +600,7 @@ export class GameScene extends Phaser.Scene {
     const card = this.portal!.card;
     this.tweens.killTweensOf(card);
     this.tweens.add({ targets: card, y: card.y - 120, scale: 1.6, alpha: 0, duration: 1100, ease: 'Cubic.out' });
-    this.tweens.add({ targets: this.portal!.core, scaleX: 1.4, scaleY: 1.2, alpha: 1, duration: 300, yoyo: true, repeat: 2 });
+    this.portal!.openNow(); // por si Nova llega antes de encender todas las luces
     this.saveClear();
   }
 
@@ -638,6 +633,7 @@ export class GameScene extends Phaser.Scene {
       this.playerGone = true;
       this.tweens.add({ targets: p.sprite, alpha: 0, scale: 0.3, duration: 300 });
       this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, p.cx, p.body.y + p.body.h / 2);
+      this.portal.flash();
     }
     if (this.clearStage === 0 && this.clearT > 1.4) {
       this.clearStage = 1;

@@ -234,18 +234,7 @@ function makeItems() {
   });
   tex('beacon-off', 24, 72, c => drawBeacon(c, false));
   tex('beacon-on', 24, 72, c => drawBeacon(c, true));
-  tex('portal', 72, 132, c => {
-    c.fillStyle = lg(c, 0, 0, 72, 0, [[0, '#3a3470'], [0.5, '#8a92c0'], [1, '#3a3470']]);
-    rr(c, 4, 122, 64, 10, 3); c.fill();
-    c.lineWidth = 7; c.strokeStyle = lg(c, 0, 0, 0, 120, [[0, '#7ff6ff'], [1, '#b04cff']]);
-    c.beginPath(); c.ellipse(36, 64, 28, 58, 0, 0, Math.PI * 2); c.stroke();
-    c.lineWidth = 2; c.strokeStyle = '#ffffff'; c.stroke();
-    for (const [x, y] of [[36, 6], [36, 122], [8, 64], [64, 64]]) circle(c, x, y, 4, '#ffffff');
-  });
-  tex('portal-core', 56, 116, c => {
-    c.fillStyle = rg(c, 28, 58, 58, [[0, 'rgba(255,255,255,0.95)'], [0.3, 'rgba(160,240,255,0.7)'], [0.7, 'rgba(176,76,255,0.45)'], [1, 'rgba(176,76,255,0)']]);
-    c.beginPath(); c.ellipse(28, 58, 26, 56, 0, 0, Math.PI * 2); c.fill();
-  });
+  // (El Portal Estelar se genera en PortalSprites.ts a partir de arte/portal.)
   for (const k of ['star', 'planet', 'rocket'] as const) tex(`card-${k}`, 44, 56, c => drawCard(c, k));
 }
 

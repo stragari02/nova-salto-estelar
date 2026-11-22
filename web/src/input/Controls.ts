@@ -24,9 +24,15 @@ function installKeyboard() {
 }
 
 const KEYS = {
-  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-  jump: ['KeyZ', 'Space', 'ArrowUp', 'KeyW'], run: ['KeyX', 'ShiftLeft', 'ShiftRight'],
-  pause: ['Escape', 'KeyP'], confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space'], back: ['Escape', 'Backspace'],
+  left: ['ArrowLeft', 'KeyA'], 
+  right: ['ArrowRight', 'KeyD'], 
+  up: ['ArrowUp', 'KeyW'], 
+  down: ['ArrowDown', 'KeyS'],
+  jump: ['KeyZ', 'Space', 'ArrowUp', 'KeyW'], 
+  run: ['KeyX', 'ShiftLeft', 'ShiftRight'],
+  pause: ['Escape', 'KeyP'], 
+  confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space'], 
+  back: ['Escape', 'Backspace'],
 };
 type Action = keyof typeof KEYS;
 const isHeld = (a: Action) => KEYS[a].some(c => held.has(c));

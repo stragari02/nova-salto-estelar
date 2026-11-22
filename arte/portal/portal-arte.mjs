@@ -152,15 +152,35 @@ function horizonte(cx, cy, frame, intensidad = 1) {
  *  sinBase: omite el pedestal
  */
 export function portal(o = {}) {
+  const p = portalPartes(o);
+  const out = p.glow + p.pedestal + p.interior + p.outer + g(`rotate(${f(o.giro || 0)} 0 ${GEO.cy})`, p.inner) + p.grooves + p.lights + p.flash;
+  return { svg: out, top: GEO.cy - GEO.rOut - 16 };
+}
+
+/**
+ * Capas separadas para el juego (el anillo interior se rota como sprite aparte):
+ *  'fondo'    → lo que se ve por dentro del anillo (agua, oscuro o remolino)
+ *  'interior' → el anillo interior con constelaciones, sin rotar
+ *  'frente'   → pedestal + anillo exterior + ranuras + luces
+ * Todas comparten el mismo sistema de coordenadas que portal().
+ */
+export function portalCapa(capa, o = {}) {
+  const p = portalPartes(o);
+  const svg = capa === 'fondo' ? p.interior : capa === 'interior' ? p.inner : p.pedestal + p.outer + p.grooves + p.lights;
+  return { svg, top: GEO.cy - GEO.rOut - 16 };
+}
+
+function portalPartes(o = {}) {
   const estado = o.estado || 'activo';
   const activo = estado === 'activo' || estado === 'entrando';
   const luces = o.luces ?? (activo ? LUCES : 0);
   const fr = o.frame || 0;
   const { cy, rOut, rIn } = GEO, cx = 0;
+  const parts = { glow: '', pedestal: '', interior: '', outer: '', inner: '', grooves: '', lights: '', flash: '' };
   let out = '';
   // resplandor exterior cuando está activo
-  if (activo) out += circ(cx, cy, rOut + 26, 'url(#pt-luz)', null, 0, 'opacity="0.18"');
-  if (!o.sinBase) out += pedestal();
+  if (activo) parts.glow = circ(cx, cy, rOut + 26, 'url(#pt-luz)', null, 0, 'opacity="0.18"');
+  if (!o.sinBase) parts.pedestal = pedestal();
   // interior
   if (activo) out += horizonte(cx, cy, fr, estado === 'entrando' ? 1.4 : 1);
   else {
@@ -175,6 +195,8 @@ export function portal(o = {}) {
       for (let i = 0; i < 3; i++) out += `<path d="M ${f(cx)} ${f(cy)} m ${f(-20 - i * 14)} 0 a ${20 + i * 14} ${20 + i * 14} 0 0 1 ${f(40 + i * 28)} 0" stroke="#7fe3ff" stroke-width="2" fill="none" opacity="${f(0.2 + 0.4 * k)}" transform="rotate(${fr * 25 + i * 60} ${cx} ${cy})"/>`;
     }
   }
+  parts.interior = out;
+  out = '';
   const { rGiro } = GEO;
   // anillo exterior (fijo): sostiene las luces
   out += `<path d="${annulus(cx, cy, rGiro, rOut)}" fill="url(#pt-piedra)" fill-rule="evenodd" stroke="${P.line}" stroke-width="3.5"/>`;
@@ -183,6 +205,7 @@ export function portal(o = {}) {
     const [x1, y1] = pt(cx, cy, rGiro + 2, i * 15 + 7.5), [x2, y2] = pt(cx, cy, rOut - 6, i * 15 + 7.5);
     out += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${P.ranura}" stroke-width="1.6" opacity="0.6"/>`;
   }
+  parts.outer = out;
   // anillo interior (gira): constelaciones grabadas
   let inner = `<path d="${annulus(cx, cy, rIn, rGiro - 2)}" fill="${P.piedra}" fill-rule="evenodd" stroke="${P.line}" stroke-width="2.5"/>`;
   inner += `<path d="${annulus(cx, cy, rIn, rIn + 5)}" fill="${P.piedraSombra}" fill-rule="evenodd"/>`;
@@ -195,15 +218,14 @@ export function portal(o = {}) {
   const [mx, my] = pt(cx, cy, (rIn + rGiro) / 2, 0);
   inner += `<path d="M ${f(mx - 4)} ${f(my + 3)} L ${f(mx + 4)} ${f(my + 3)} L ${f(mx)} ${f(my - 4)} Z" fill="${P.grabadoLuz}" opacity="${activo || luces > 0 ? 1 : 0.5}"/>`;
   inner += constelaciones(cx, cy, activo || luces > 0);
-  out += g(`rotate(${f(o.giro || 0)} ${cx} ${cy})`, inner);
+  parts.inner = inner;
   // ranura entre anillos
-  out += circ(cx, cy, rGiro - 1, 'none', P.line, 3);
-  out += circ(cx, cy, rIn, 'none', P.line, 2.5);
-  for (let i = 0; i < LUCES; i++) out += luzHoraria(cx, cy, i, i < luces);
+  parts.grooves = circ(cx, cy, rGiro - 1, 'none', P.line, 3) + circ(cx, cy, rIn, 'none', P.line, 2.5);
+  for (let i = 0; i < LUCES; i++) parts.lights += luzHoraria(cx, cy, i, i < luces);
   // destello al entrar
   if (estado === 'entrando') {
-    out += circ(cx, cy, rOut + 40, 'url(#pt-resplandor)', null, 0, 'opacity="0.85"');
-    out += ell(cx, cy, rOut + 70, 10, '#ffffff', null, 0, 'opacity="0.7"');
+    parts.flash = circ(cx, cy, rOut + 40, 'url(#pt-resplandor)', null, 0, 'opacity="0.85"') +
+      ell(cx, cy, rOut + 70, 10, '#ffffff', null, 0, 'opacity="0.7"');
   }
-  return { svg: out, top: cy - rOut - 16 };
+  return parts;
 }
