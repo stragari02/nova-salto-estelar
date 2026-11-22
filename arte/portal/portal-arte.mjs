@@ -2,7 +2,7 @@
 // Sin dependencias de Node: lo usan generar.mjs (hojas de diseño) y, tras aprobarse, el juego.
 // Convenciones: suelo en y = 0 (base del pedestal), centrado en x = 0.
 //
-// Diseño propio: anillo exterior de piedra-metal con 8 LUCES TRAPEZOIDALES (ámbar, borde fucsia) en
+// Diseño propio: anillo exterior de piedra-metal con 8 LUCES TRAPEZOIDALES (ámbar, borde rojo) en
 // posiciones horarias que se encienden en sentido horario; anillo interior con CONSTELACIONES que
 // GIRA mientras se encienden; y una superficie central como de agua con un fuerte resplandor.
 import { f, rect, circ, ell, g } from '../personajePrincipal/nova-arte.mjs';
@@ -17,7 +17,7 @@ export const PALETA_PORTAL = {
   piedra: '#5a6080', piedraHi: '#8e96bd', piedraSombra: '#2c3050', line: '#0a0b18',
   ranura: '#1a1c30',
   luzApagada: '#3a3350', luz: '#ffb347', luzHi: '#fff1c9',          // luces horarias (ámbar)
-  bordeLuz: '#ff3dc8',                                              // borde fucsia de las luces encendidas
+  bordeLuz: '#ff2b2b',                                              // borde rojo de las luces encendidas
   grabado: '#1c2040', grabadoLuz: '#6ff2ff',                        // constelaciones
   agua: ['#ffffff', '#d8fbff', '#7fe3ff', '#3b9dff', '#1a3fb8'],     // centro → borde
 };
@@ -86,7 +86,7 @@ function constelaciones(cx, cy, activo) {
 /**
  * Luz horaria i (0..LUCES-1, 0 = las 12, en sentido horario).
  * Forma de TRAPECIO SIMÉTRICO: el lado largo mira al centro del portal y el corto hacia fuera.
- * Encendida: ámbar con borde fucsia.
+ * Encendida: ámbar con borde rojo.
  */
 function luzHoraria(cx, cy, i, encendida) {
   const deg = (i * 360) / LUCES;

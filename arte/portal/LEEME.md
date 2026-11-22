@@ -14,7 +14,7 @@ La meta de cada nivel. Abrir `index.html` para revisar las hojas.
 ## Diseño
 - **Anillo exterior** fijo de piedra-metal en 24 segmentos, que sostiene las luces.
 - **Anillo interior que gira** mientras se encienden las luces, con **constelaciones** grabadas que brillan en cian.
-- **8 luces en forma de trapecio simétrico** (lado largo hacia el centro), ámbar con **borde fucsia**; se encienden en sentido horario.
+- **8 luces en forma de trapecio simétrico** (lado largo hacia el centro), ámbar con **borde rojo**; se encienden en sentido horario.
 - **Superficie como agua**: ondas concéntricas deformadas con ruido, red de cáusticas brillantes y un fuerte resplandor central.
 - **Pedestal** de dos escalones con soportes.
 

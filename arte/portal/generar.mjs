@@ -1,4 +1,4 @@
-// Generador de las hojas de diseño del Portal Estelar.
+﻿// Generador de las hojas de diseño del Portal Estelar.
 // Uso:  node arte/portal/generar.mjs
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -41,7 +41,7 @@ function hojaDiseno() {
   const parts = [
     ['Anillo exterior (fijo)', 'Piedra-metal oscura en 24 segmentos con borde claro. Sostiene las 8 luces.'],
     ['Anillo interior (gira)', 'Separado por una ranura, con constelaciones grabadas que brillan en cian. Gira mientras se encienden las luces.'],
-    ['Luces horarias', '8 luces en forma de trapecio simétrico (lado largo hacia el centro), ámbar con borde fucsia.'],
+    ['Luces horarias', '8 luces en forma de trapecio simétrico (lado largo hacia el centro), ámbar con borde rojo.'],
     ['Superficie', 'Como agua: ondas concéntricas deformadas, red de cáusticas y un resplandor blanco central.'],
     ['Pedestal', 'Dos escalones de piedra y dos soportes que sostienen el anillo.'],
   ];
@@ -56,7 +56,7 @@ function hojaDiseno() {
     lines.forEach((l, k) => { body += text(770, y + 24 + k * 20, l, 14.5, '#3a3f70'); });
   });
   // paleta
-  const sw = [['Piedra', PALETA_PORTAL.piedra], ['Piedra clara', PALETA_PORTAL.piedraHi], ['Sombra', PALETA_PORTAL.piedraSombra], ['Luz ámbar', PALETA_PORTAL.luz], ['Borde fucsia', PALETA_PORTAL.bordeLuz], ['Grabado activo', PALETA_PORTAL.grabadoLuz], ['Agua', PALETA_PORTAL.agua[2]], ['Agua profunda', PALETA_PORTAL.agua[4]]];
+  const sw = [['Piedra', PALETA_PORTAL.piedra], ['Piedra clara', PALETA_PORTAL.piedraHi], ['Sombra', PALETA_PORTAL.piedraSombra], ['Luz ámbar', PALETA_PORTAL.luz], ['Borde rojo', PALETA_PORTAL.bordeLuz], ['Grabado activo', PALETA_PORTAL.grabadoLuz], ['Agua', PALETA_PORTAL.agua[2]], ['Agua profunda', PALETA_PORTAL.agua[4]]];
   sw.forEach(([n, c], i) => {
     const x = 730 + (i % 4) * 180, y = 690 - (i < 4 ? 40 : 0);
     body += circ(x + 12, y - 5, 11, c, '#1c2350', 2) + text(x + 30, y, `${n} ${c.toUpperCase()}`, 12.5, '#3a3f70');
