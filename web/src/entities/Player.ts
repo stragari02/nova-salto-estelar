@@ -23,6 +23,7 @@ export class Player {
   /** > 0 mientras dura la animación de crecer/encoger (el mundo se congela) */
   transformT = 0;
   private transformFrom: Power = 0;
+  private assembling = false;
   private coyote = 0;
   private jumpBuf = 0;
   private jumpHeld = false;
@@ -50,8 +51,10 @@ export class Player {
   get big() { return this.power > 0; }
 
   private texKey(pose: string) {
+    // al armarse el Traje de combate se ve a Nova pequeña hasta que llegan las piezas; si no, parpadea entre formas
     const p = this.transformT > 0
-      ? (Math.floor(this.transformT * 12) % 2 ? this.transformFrom : this.power)
+      ? (this.assembling ? (this.transformT > 0.14 ? this.transformFrom : this.power)
+        : Math.floor(this.transformT * 12) % 2 ? this.transformFrom : this.power)
       : this.power;
     if (p === 0 && pose === 'duck') pose = 'idle';
     return `nova-${p === 0 ? 's' : p === 1 ? 'b' : 'f'}-${pose}`;
@@ -63,8 +66,10 @@ export class Player {
     this.body.y = foot - h;
   }
 
-  setPower(p: Power, animate = true) {
+  /** assemble = true: transformación del Traje de combate (las piezas se arman, sin parpadeo). */
+  setPower(p: Power, animate = true, assemble = false) {
     if (p === this.power) return;
+    this.assembling = assemble;
     this.transformFrom = this.power;
     this.power = p;
     const w = p ? PLAYER.bigW : PLAYER.smallW;
@@ -82,7 +87,7 @@ export class Player {
   grabbed = false;
 
   canBeGrabbed() {
-    return !this.dead && !this.grabbed && this.invuln <= 0 && this.transformT <= 0 && this.scene.state === 'play';
+    return !this.dead && !this.grabbed && this.invuln <= 0 && this.transformT <= 0 && !this.scene.shieldActive && this.scene.state === 'play';
   }
 
   grab() {
@@ -102,7 +107,7 @@ export class Player {
   }
 
   hurt() {
-    if (this.dead || this.grabbed || this.invuln > 0 || this.transformT > 0 || this.scene.state !== 'play') return;
+    if (this.dead || this.grabbed || this.invuln > 0 || this.transformT > 0 || this.scene.shieldActive || this.scene.state !== 'play') return;
     if (this.power > 0) {
       this.setPower((this.power - 1) as Power);
       this.invuln = PLAYER.invulnTime;
@@ -210,8 +215,8 @@ export class Player {
     if (this.jumpHeld && Math.abs(b.vy) < PHYS.apexThreshold) g *= PHYS.apexGravityMul;
     b.vy = Math.min(b.vy + g * dt, PHYS.maxFall);
 
-    // --- Disparo de plasma
-    if (this.power === 2 && c.runPressed && !this.autoWalk && !this.ducking) { this.scene.spawnPlasma(this); this.shootT = ANIM.disparo; }
+    // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo)
+    if (this.power === 2 && c.runPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
 
     // --- Mover y colisionar
     const hit = this.scene.world.move(b, dt, PHYS.cornerCorrection);

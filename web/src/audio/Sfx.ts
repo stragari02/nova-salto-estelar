@@ -71,6 +71,10 @@ export const Sfx = {
   move() { tone('triangle', 440, 520, 0.05, 0.2); },
   pause() { tone('square', 880, 440, 0.1, 0.15); },
   skid() { noise(0.08, 0.12, 2000); },
+  /** Traje de combate: piezas metálicas que se acoplan ("clac, clac") y zumbido del núcleo. */
+  armor() { [0, 0.07, 0.14, 0.21, 0.3].forEach((d, i) => { noise(0.05, 0.35, 2500); tone('square', 900 - i * 80, 300, 0.05, 0.18, d); }); tone('sine', 220, 880, 0.35, 0.25, 0.4); },
+  /** Campo de fuerza: zumbido eléctrico que sube. */
+  shield() { tone('sawtooth', 160, 640, 0.3, 0.18); tone('sine', 640, 1280, 0.25, 0.2, 0.08); },
   bossHit() { tone('square', 220, 80, 0.25, 0.4); noise(0.18, 0.4, 900); },
   bossShot() { tone('sawtooth', 300, 700, 0.12, 0.15); },
   bossDown() { noise(0.9, 0.5, 300); [392, 330, 262, 196].forEach((f, i) => tone('square', f, f * 0.7, 0.18, 0.25, i * 0.15)); },

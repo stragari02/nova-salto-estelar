@@ -13,11 +13,14 @@ export const NOVA_POSES: Record<string, string> = {
   skid: 'derrape', duck: 'agachada', hurt: 'dano', victory: 'victoria', shoot: 'disparo',
 };
 
-/** Formas: s = pequeña, b = potenciada, f = Flor Estelar. Altura objetivo en píxeles del juego. */
+/**
+ * Formas: s = pequeña, b = con Traje de combate (armadura blanca), f = traje negro metálico (con ECO).
+ * Altura objetivo en píxeles del juego.
+ */
 const FORMS = [
   { tag: 's', prop: 'pequena', palette: 'estandar', targetH: ALTURA_JUEGO.pequena },
-  { tag: 'b', prop: 'potenciada', palette: 'estandar', targetH: ALTURA_JUEGO.potenciada },
-  { tag: 'f', prop: 'potenciada', palette: 'estelar', targetH: ALTURA_JUEGO.potenciada },
+  { tag: 'b', prop: 'potenciada', palette: 'combate', targetH: ALTURA_JUEGO.potenciada },
+  { tag: 'f', prop: 'potenciada', palette: 'combateNegro', targetH: ALTURA_JUEGO.potenciada },
 ] as const;
 
 function loadSvg(svg: string): Promise<HTMLImageElement> {
@@ -57,7 +60,7 @@ export async function rasterizeNova(scene: Phaser.Scene): Promise<void> {
   {
     const s = PROPORCIONES.potenciada;
     const targetH = 112;
-    const fig = side('estandar', s, 'salto', { noBob: true, noShadow: true });
+    const fig = side('combate', s, 'salto', { noBob: true, noShadow: true });   // la heroína con su Traje de combate
     const scale = targetH / -side('estandar', s, 'reposo', { noBob: true, noShadow: true }).top;
     const W = Math.ceil(targetH * 0.95) + 8, H = targetH + 30;
     if (!scene.textures.exists('nova-title')) {

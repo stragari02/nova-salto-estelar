@@ -1,6 +1,6 @@
 # Power-ups — plantillas de diseño
 
-**Estado: propuesta pendiente de aprobación.** Todavía no está aplicado en el juego.
+**Estado: aprobado y aplicado en el juego** (sprites en `web/src/art/PowerupSprites.ts`).
 
 | Power-up | Sustituye a | Código interno | Efecto |
 |---|---|---|---|

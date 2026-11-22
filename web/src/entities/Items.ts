@@ -3,9 +3,13 @@ import { TILE, PHYS } from '../config';
 import { Body, makeBody } from '../physics/TileWorld';
 import type { GameScene } from '../scenes/GameScene';
 
-export type PowerKind = 'crystal' | 'flower' | 'oneup';
+/**
+ * Power-ups (los nombres internos se mantienen):
+ *  · 'crystal' = Traje de combate · 'flower' = Robot compañero ECO · 'shield' = Campo de fuerza · 'oneup' = vida.
+ */
+export type PowerKind = 'crystal' | 'flower' | 'shield' | 'oneup';
 
-/** Power-up que emerge de una caja. */
+/** Power-up que emerge de una caja. El traje, ECO y el campo se quedan QUIETOS flotando; la vida camina. */
 export class PowerUp {
   body: Body;
   sprite: Phaser.GameObjects.Image;
@@ -13,38 +17,49 @@ export class PowerUp {
   private emergeT = 0;
   private dir = 1;
   private startY: number;
+  private t = 0;
+  private readonly moves: boolean;
+  private readonly frames: string[] | null;
 
   constructor(private scene: GameScene, public kind: PowerKind, tx: number, ty: number, dir: number) {
-    const w = 24, h = 26;
+    this.moves = kind === 'oneup';
+    const w = this.moves ? 24 : 28, h = this.moves ? 26 : 30;
     this.startY = ty * TILE;
     this.body = makeBody(tx * TILE + (TILE - w) / 2, ty * TILE + TILE - h, w, h);
     this.dir = dir;
-    this.sprite = scene.add.image(this.body.x + w / 2, ty * TILE + TILE, kind).setOrigin(0.5, 1).setDepth(5);
+    const keys = [`pu-${kind}-0`, `pu-${kind}-1`];
+    this.frames = !this.moves && scene.textures.exists(keys[0]) ? keys : null;
+    this.sprite = scene.add.image(this.body.x + w / 2, ty * TILE + TILE, this.frames ? keys[0] : kind).setOrigin(0.5, 1).setDepth(5);
   }
 
   get emerging() { return this.emergeT < 0.6; }
 
   update(dt: number) {
+    if (this.removed) return;   // ya recogido: su sprite se destruye al terminar el frame
     const b = this.body;
+    this.t += dt;
+    let bob = 0;
     if (this.emergeT < 0.6) {
       this.emergeT += dt;
       const k = Math.min(1, this.emergeT / 0.6);
       b.y = this.startY + TILE - b.h - TILE * k;
       if (k >= 1) this.sprite.setDepth(14);
-    } else if (this.kind !== 'flower') {
+    } else if (this.moves) {
       b.vx = this.dir * 115;
       b.vy = Math.min(b.vy + 1800 * dt, PHYS.maxFall);
       this.scene.world.move(b, dt);
       if (b.hitLeft) this.dir = 1; else if (b.hitRight) this.dir = -1;
       if (b.y > this.scene.world.pixelH + 40) this.remove();
     } else {
-      this.sprite.setScale(1 + Math.sin(this.scene.time.now / 120) * 0.05);
+      // quieto en su sitio: solo flota un poco y destella
+      bob = Math.round(Math.sin(this.t * 3) * 2);
+      if (this.frames) this.sprite.setTexture(this.frames[Math.floor(this.t * 2.5) % 2]);
     }
-    this.sprite.setPosition(b.x + b.w / 2, b.y + b.h + 2);
+    this.sprite.setPosition(b.x + b.w / 2, b.y + b.h + 2 + bob);
   }
 
-  /** Golpeado desde abajo mientras está sobre un bloque: salta. */
-  hop() { this.body.vy = -420; }
+  /** Golpeado desde abajo mientras está sobre un bloque: salta (solo la vida, los demás están quietos). */
+  hop() { if (this.moves) this.body.vy = -420; }
 
   remove() {
     // se oculta ya y se destruye al terminar el frame (seguro aunque se siga usando en este frame)
@@ -53,6 +68,58 @@ export class PowerUp {
     this.sprite.setVisible(false);
     this.scene.events.once('postupdate', () => this.sprite.destroy());
   }
+}
+
+/**
+ * ECO, el robot compañero. Aparece cuando Nova tiene el poder 2: flota detrás y arriba de su hombro,
+ * la sigue con un poco de retraso y se gira con ella. El plasma sale de su brazo.
+ */
+export class Eco {
+  sprite: Phaser.GameObjects.Image;
+  private x = 0;
+  private y = 0;
+  private t = 0;
+  private shootT = 0;
+  private shown = false;
+
+  constructor(private scene: GameScene) {
+    this.sprite = scene.add.image(0, 0, 'eco-0').setOrigin(0.5, 1).setDepth(21).setVisible(false);
+  }
+
+  /** Punto donde ECO quiere estar: detrás y por encima del hombro de Nova. */
+  private target(p: { cx: number; bottom: number; facing: number; body: Body }) {
+    return { x: p.cx - p.facing * 20, y: p.bottom - p.body.h - 4 };
+  }
+
+  update(dt: number, p: { cx: number; bottom: number; facing: number; body: Body; power: number; dead: boolean }) {
+    const want = p.power === 2 && !p.dead;
+    if (want && !this.shown) {
+      // aparece con un destello junto a Nova
+      const t = this.target(p);
+      this.x = t.x; this.y = t.y;
+      this.scene.puff(this.x, this.y - 14, 0x7ff6ff);
+    } else if (!want && this.shown) {
+      this.scene.puff(this.x, this.y - 14, 0x7ff6ff);
+    }
+    this.shown = want;
+    this.sprite.setVisible(want);
+    if (!want) return;
+    this.t += dt;
+    if (this.shootT > 0) this.shootT -= dt;
+    const t = this.target(p);
+    const k = 1 - Math.exp(-dt * 9);
+    this.x += (t.x - this.x) * k;
+    this.y += (t.y - this.y) * k;
+    const bob = Math.round(Math.sin(this.t * 4) * 2);
+    this.sprite.setPosition(Math.round(this.x), Math.round(this.y) + bob);
+    this.sprite.setFlipX(p.facing < 0);
+    this.sprite.setTexture(this.shootT > 0 ? 'eco-shoot' : Math.floor(this.t * 4) % 2 ? 'eco-1' : 'eco-0');
+  }
+
+  /** Posición de salida del disparo (punta del brazo delantero). */
+  muzzle(facing: number) { return { x: this.x + facing * 14, y: this.y - 11 }; }
+  shoot() { this.shootT = 0.18; }
+  get visible() { return this.shown; }
 }
 
 /** Bola de plasma de Nova. */

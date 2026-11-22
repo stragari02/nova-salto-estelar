@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "../shared", "../arte/personajePrincipal/nova-arte.mjs", "../arte/enemigos/enemigos-arte.mjs", "../arte/portal/portal-arte.mjs"]
+  "include": ["src", "../shared", "../arte/personajePrincipal/nova-arte.mjs", "../arte/enemigos/enemigos-arte.mjs", "../arte/portal/portal-arte.mjs", "../arte/powerups/powerups-arte.mjs"]
 }

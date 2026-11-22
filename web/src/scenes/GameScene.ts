@@ -4,7 +4,7 @@ import { TileWorld, T, isBumpable, overlap } from '../physics/TileWorld';
 import { Controls } from '../input/Controls';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
-import { PowerUp, Plasma, PowerKind } from '../entities/Items';
+import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Boss } from '../entities/Boss';
 import { Sfx } from '../audio/Sfx';
@@ -22,6 +22,9 @@ const CHAR_TILE: Record<string, T> = {
 /** Jefes en el mapa ASCII. */
 const BOSS_CHAR = { X: 'guardian', Y: 'capitan', Z: 'rey' } as const;
 const CARDS = ['star', 'planet', 'rocket'];
+/** Campo de fuerza: duración (s) y radio de la burbuja (px). */
+const SHIELD_TIME = 5;
+const SHIELD_R = 40;
 
 interface Fragment { img: Phaser.GameObjects.Image; idx: number; x: number; y: number; taken: boolean }
 
@@ -56,6 +59,12 @@ export class GameScene extends Phaser.Scene {
   /** Enemigos creados durante la actualización (disparos, refuerzos): se añaden al empezar el siguiente paso. */
   private pendingEnemies: Enemy[] = [];
   private tilesKey = 'tiles';
+  /** ECO, el robot compañero (poder 2) */
+  private eco!: Eco;
+  /** Campo de fuerza: segundos restantes, burbuja y barra de tiempo */
+  private shieldT = 0;
+  private shieldSprite!: Phaser.GameObjects.Image;
+  private shieldBar!: Phaser.GameObjects.Graphics;
   private bg!: (x: number, t: number) => void;
   private streaks!: (dt: number) => void;
   private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
@@ -101,6 +110,10 @@ export class GameScene extends Phaser.Scene {
       this.beacon.img.setTexture('beacon-on');
     }
     this.player = new Player(this, sx, sy, this.run.power);
+    this.eco = new Eco(this);
+    this.shieldT = 0;
+    this.shieldSprite = this.add.image(0, 0, 'campo-0').setDepth(22).setVisible(false);
+    this.shieldBar = this.add.graphics().setScrollFactor(0).setDepth(101);
     this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.world.pixelW - VIEW_W);
 
     this.fx = {
@@ -329,8 +342,81 @@ export class GameScene extends Phaser.Scene {
 
   spawnPlasma(p: Player) {
     if (this.plasmas.filter(s => !s.removed).length >= PLAYER.maxPlasma) return;
-    this.plasmas.push(new Plasma(this, p.cx + p.facing * 14, p.body.y + p.body.h * 0.4, p.facing));
+    // con ECO el disparo sale de su brazo; si aún no está a la vista, del pecho de Nova
+    const m = this.eco.visible ? this.eco.muzzle(p.facing) : { x: p.cx + p.facing * 14, y: p.body.y + p.body.h * 0.4 };
+    this.plasmas.push(new Plasma(this, m.x, m.y, p.facing));
+    this.eco.shoot();
     Sfx.plasma();
+  }
+
+  // ---------------------------------------------------------------- Traje de combate y Campo de fuerza
+  /** Las piezas de la armadura vuelan desde fuera y se acoplan al cuerpo de Nova (durante la transformación). */
+  private armorAssemble(p: Player) {
+    const f = p.facing;
+    // destino de cada pieza relativo a los pies de Nova grande (mirando a la derecha)
+    const parts: [string, number, number, boolean?][] = [
+      ['pieza-rodilla', 3, -15], ['pieza-rodilla', -4, -15], ['pieza-guante', 10, -28], ['pieza-guante', -9, -26],
+      ['pieza-peto', 4, -38], ['pieza-hombro', -3, -45], ['pieza-casco', 6, -54],
+    ];
+    Sfx.armor();
+    parts.forEach(([key, dx, dy], i) => {
+      if (!this.textures.exists(key)) return;
+      const a = (i / parts.length) * Math.PI * 2 + Math.random() * 0.5, r = 70 + Math.random() * 20;
+      const tx = p.cx + dx * f, ty = p.bottom + dy;
+      const img = this.add.image(tx + Math.cos(a) * r, ty + Math.sin(a) * r * 0.7, key).setDepth(30).setFlipX(f < 0).setAlpha(0);
+      this.tweens.add({
+        targets: img, x: tx, y: ty, alpha: 1, duration: 380, delay: i * 35, ease: 'Cubic.in',
+        onComplete: () => {
+          this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(5, tx, ty);
+          this.tweens.add({ targets: img, alpha: 0, duration: 140, onComplete: () => img.destroy() });
+        },
+      });
+    });
+    this.time.delayedCall(560, () => {
+      const fl = this.add.image(p.cx, p.bottom - 36, 'spark').setDepth(31).setBlendMode(Phaser.BlendModes.ADD).setTint(0x9af6ff).setScale(1);
+      this.tweens.add({ targets: fl, scale: 7, alpha: 0, duration: 320, onComplete: () => fl.destroy() });
+    });
+  }
+
+  /** Campo de fuerza activo: Nova no recibe daño y destruye a los enemigos que chocan con la burbuja. */
+  get shieldActive() { return this.shieldT > 0; }
+
+  private startShield() {
+    this.shieldT = SHIELD_TIME;
+    Sfx.shield();
+    const s = this.shieldSprite;
+    s.setVisible(true).setScale(0.2).setAlpha(1);
+    this.tweens.add({ targets: s, scale: 1, duration: 200, ease: 'Back.out' });
+  }
+
+  /** Burbuja: sigue a Nova, anima sus paneles, parpadea el último segundo y dibuja la barra de tiempo. */
+  private updateShield() {
+    const s = this.shieldSprite, g = this.shieldBar, p = this.player;
+    g.clear();
+    if (this.shieldT <= 0 || p.dead) { if (s.visible) { s.setVisible(false); if (!p.dead) Sfx.shrink(); } this.shieldT = 0; return; }
+    s.setPosition(Math.round(p.cx), Math.round(p.body.y + p.body.h / 2));
+    const last = this.shieldT < 1;
+    s.setTexture(last ? 'campo-fin' : `campo-${Math.floor(this.time.now / 90) % 4}`);
+    s.setVisible(!last || Math.floor(this.shieldT * 10) % 2 === 0);
+    // barra de tiempo bajo el HUD
+    const w = 140, x = VIEW_W / 2 - w / 2, y = 66;
+    g.fillStyle(0x100c30, 0.8); g.fillRoundedRect(x - 2, y - 2, w + 4, 10, 4);
+    g.fillStyle(0x2fa8ff, 1); g.fillRoundedRect(x, y, w * (this.shieldT / SHIELD_TIME), 6, 3);
+  }
+
+  private shieldHits(p: Player) {
+    const pb = p.body, pcy = pb.y + pb.h / 2;
+    for (const e of this.enemies) {
+      if (!e.active || e.dying || e.removed || e.harmless) continue;
+      if (e instanceof Garfio && !e.exposed) continue;
+      const dx = e.cx - p.cx, dy = e.body.y + e.body.h / 2 - pcy;
+      if (Math.hypot(dx, dy) < SHIELD_R + Math.min(e.body.w, e.body.h) / 2) {
+        e.kill(p.cx);
+        this.addScore(200, e.cx, e.body.y);
+        this.fx.spark.setParticleTint(0x2fa8ff); this.fx.spark.explode(12, e.cx, e.body.y + e.body.h / 2);
+        Sfx.kick();
+      }
+    }
   }
 
   /** Un bloque fue golpeado desde abajo (por la cabeza de Nova o por una coraza). */
@@ -367,7 +453,9 @@ export class GameScene extends Phaser.Scene {
       }
       case T.BoxPower:
       case T.BoxLife: {
-        const kind: PowerKind = t === T.BoxLife ? 'oneup' : this.player.power === 0 ? 'crystal' : 'flower';
+        // Caja ?: sin traje → Traje de combate; con traje → ECO; con ECO → Campo de fuerza
+        const pw = this.player.power;
+        const kind: PowerKind = t === T.BoxLife ? 'oneup' : pw === 0 ? 'crystal' : pw === 1 ? 'flower' : 'shield';
         this.bounceTile(tx, ty, T.Used);
         this.time.delayedCall(120, () => {
           const dir = this.player.cx < cx ? 1 : -1;
@@ -456,6 +544,10 @@ export class GameScene extends Phaser.Scene {
     // Portal Estelar: luces, giro del anillo y superficie de agua
     if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
 
+    // ECO (robot compañero) y burbuja del campo de fuerza
+    this.eco.update(dt, p);
+    this.updateShield();
+
     this.updateCamera(dt);
     this.updateHud();
   }
@@ -489,6 +581,9 @@ export class GameScene extends Phaser.Scene {
       p.die();
       return;
     }
+
+    // Campo de fuerza: dura SHIELD_TIME segundos y destruye a los enemigos que tocan la burbuja
+    if (this.shieldT > 0) { this.shieldT -= dt; this.shieldHits(p); }
 
     // Jugador vs enemigos
     for (const e of this.enemies) {
@@ -552,8 +647,13 @@ export class GameScene extends Phaser.Scene {
       u.remove();
       this.stats.powerups++;
       if (u.kind === 'oneup') { this.addLife(u.body.x, u.body.y); continue; }
+      if (u.kind === 'shield') { this.startShield(); this.addScore(SCORES.powerup, u.body.x, u.body.y); continue; }
       const target: Power = u.kind === 'crystal' ? (p.power === 0 ? 1 : p.power) : 2;
-      if (target !== p.power) { p.setPower(target); Sfx.powerup(); } else Sfx.coin();
+      if (target !== p.power) {
+        const assemble = u.kind === 'crystal' && p.power === 0;
+        p.setPower(target, true, assemble);
+        if (assemble) this.armorAssemble(p); else Sfx.powerup();
+      } else Sfx.coin();
       this.addScore(SCORES.powerup, u.body.x, u.body.y);
     }
 

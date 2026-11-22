@@ -206,16 +206,18 @@ derrapa, salta, se agacha, pisa enemigos y patea cápsulas. Su sensación de con
 
 | Traje | Cuándo | Colores |
 |---|---|---|
-| Estándar | Formas pequeña y potenciada | Blanco `#F4F6FF`, acento coral `#FF6B5E`, botas/guantes azul marino `#27317A`, luces cian `#6FF2FF` |
-| Flor Estelar | Al tomar la Flor Estelar (dispara plasma) | Rojo anaranjado `#F2582E`, acento amarillo `#FFD84A`, botas/guantes verde azulado `#1F4F58` |
+| Estándar | Nova pequeña | Blanco `#F4F6FF`, acento coral `#FF6B5E`, botas/guantes azul marino `#27317A`, luces cian `#6FF2FF` |
+| Traje de combate | Nova grande (Traje de combate) | Armadura blanca por placas `#FBFCFF`/`#E4E8F8`, metal `#4A5272`, energía cian `#38D6FF`, núcleo en el pecho |
+| Traje de combate negro | Con el robot compañero ECO | Negro metálico reflejante `#4A5070`/`#1A1D30`, reflejos `#C8D0F0`, luces cian `#45E6FF` |
+| ~~Flor Estelar~~ | (ya no se usa; queda la paleta en `nova-arte.mjs`) | Rojo anaranjado `#F2582E` |
 
 **Formas:**
 
 | Forma | Cómo se obtiene | Habilidad | Sprite / colisión |
 |---|---|---|---|
 | Nova pequeña | Inicio | Básica; un golpe = pierde vida | 40 px / 20×28 |
-| Nova potenciada | Cristal de energía | Más alta, rompe bloques de chatarra, aguanta un golpe, se agacha | 64 px / 22×56 (agachada 30) |
-| Nova Flor Estelar | Flor Estelar | Dispara bolas de plasma que rebotan (máx. 2 en pantalla) | 64 px / 22×56 |
+| Nova con Traje de combate | Traje de combate | Más alta, rompe bloques de chatarra, aguanta un golpe, se agacha | 64 px / 22×56 (agachada 30) |
+| Nova con ECO | Robot compañero ECO | Traje negro; ECO dispara bolas de plasma que rebotan (máx. 2 en pantalla) | 64 px / 22×56 |
 | Nova jetpack *(futuro)* | Mochila cohete | Planea al caer y vuela con el medidor de impulso lleno | — |
 | Nova roca *(futuro)* | Traje de basalto | Estatua invulnerable que aplasta al caer | — |
 | Nova magnética *(futuro)* | Botas magnéticas | Camina por techos metálicos unos segundos | — |
@@ -322,8 +324,15 @@ instante. Al cruzarlo: destello y resumen del nivel. Código: `web/src/entities/
 ### 3.5 Power-ups
 | Power-up | Efecto |
 |---|---|
-| **Cristal de energía** (rosa) | Nova pequeña → potenciada |
-| **Flor Estelar** (violeta) | → Nova Flor Estelar (traje rojo, dispara plasma) |
+| **Traje de combate** (código `crystal`) | Nova pequeña → Nova grande con armadura blanca. Al tomarlo las piezas vuelan y se arman sobre su cuerpo. |
+| **Robot compañero ECO** (código `flower`) | ECO flota detrás del hombro de Nova y dispara el plasma; el traje pasa a negro metálico reflejante. Si Nova recibe un golpe, ECO se va. |
+| **Campo de fuerza** (código `shield`) | Burbuja de paneles hexagonales azul eléctrico durante 5 s (parpadea el último): Nova no recibe daño y los enemigos que tocan la burbuja quedan destruidos. Barra de tiempo bajo el HUD. |
+
+Los tres salen de la caja **?** y se quedan **quietos** flotando sobre una peana (la vida extra sí camina).
+La caja da: sin traje → Traje de combate; con traje → ECO; con ECO → Campo de fuerza. Diseño en `arte/powerups/`.
+
+| Power-up futuro | Efecto |
+|---|---|
 | **Mochila cohete** | → Nova jetpack |
 | **Traje de basalto** | → Nova roca |
 | **Botas magnéticas** | → Nova magnética |
