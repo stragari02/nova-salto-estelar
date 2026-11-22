@@ -1,0 +1,13 @@
+{
+  "name": "nova-salto-estelar",
+  "private": true,
+  "description": "Atajos para trabajar desde la raíz del proyecto; el juego web vive en web/.",
+  "scripts": {
+    "setup": "npm --prefix web install",
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "preview": "npm --prefix web run preview",
+    "typecheck": "npm --prefix web run typecheck",
+    "arte": "node arte/personajePrincipal/generar.mjs && node arte/enemigos/generar.mjs"
+  }
+}
