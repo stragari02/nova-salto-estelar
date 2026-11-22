@@ -528,6 +528,87 @@ function makeBackgrounds() {
   });
   tex('bg-far', VIEW_W, 300, c => hills(c, 300, 5, 120, 70, ['#3a2a8a', '#241a5c'], 1, true));
   tex('bg-near', VIEW_W, 240, c => hills(c, 240, 7, 90, 50, ['#16a08a', '#0a3a4a'], 2, false));
+  makeLunarValley();
+}
+
+// ------------------------------------------------------------------ Fondo de nivel: Pradera Lunar (valle lunar)
+/** Perfil periódico (empieza y acaba igual → mosaico sin costuras): suma de senos con frecuencias enteras. */
+function ridge(seed: number, base: number, terms: [number, number][]) {
+  const R = rng(seed);
+  const t = terms.map(([k, a]) => ({ k, a, p: R() * Math.PI * 2 }));
+  return (x: number) => base + t.reduce((s, { k, a, p }) => s + a * Math.sin((2 * Math.PI * k * x) / VIEW_W + p), 0);
+}
+/** Dibuja algo en x y en sus copias x±W para que lo que cruza el borde aparezca al otro lado. */
+function wrapped(draw: (x: number) => void, x: number, r: number) {
+  draw(x);
+  if (x - r < 0) draw(x + VIEW_W);
+  if (x + r > VIEW_W) draw(x - VIEW_W);
+}
+function lunarCrater(c: Ctx, x: number, y: number, rx: number) {
+  const ry = rx * 0.28;
+  c.fillStyle = 'rgba(230,226,255,0.35)'; c.beginPath(); c.ellipse(x, y + ry * 0.25, rx * 1.08, ry * 1.25, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(30,26,60,0.55)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(200,196,235,0.25)'; c.beginPath(); c.ellipse(x + rx * 0.25, y + ry * 0.3, rx * 0.6, ry * 0.5, 0, 0, Math.PI * 2); c.fill();
+}
+function lunarRock(c: Ctx, x: number, y: number, s: number, R: () => number) {
+  const n = 7, pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) { const a = Math.PI + (i / (n - 1)) * Math.PI; pts.push([x + Math.cos(a) * s * (0.8 + R() * 0.4), y + Math.sin(a) * s * (0.55 + R() * 0.5)]); }
+  c.fillStyle = 'rgba(15,12,35,0.35)'; c.beginPath(); c.ellipse(x + s * 0.3, y + 1, s * 1.1, s * 0.25, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = lg(c, x - s, y - s, x + s, y, [[0, '#b4b0d4'], [1, '#4a4670']]);
+  c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.45, s * 0.35, s * 0.15, -0.4, 0, Math.PI * 2); c.fill();
+}
+
+function makeLunarValley() {
+  // Montañas lejanas: dos cordilleras escarpadas, con laderas iluminadas desde la izquierda
+  tex('bg-far-pradera', VIEW_W, 300, c => {
+    const H = 300, R = rng(77);
+    const back = ridge(11, 150, [[2, 34], [3, 22], [5, 14], [9, 8], [17, 5], [29, 3]]);
+    const front = ridge(23, 92, [[1, 16], [3, 18], [4, 12], [7, 9], [13, 5], [23, 3]]);
+    const layer = (f: (x: number) => number, top: string, bot: string, lit: string) => {
+      c.fillStyle = lg(c, 0, H - 200, 0, H, [[0, top], [1, bot]]);
+      c.beginPath(); c.moveTo(0, H);
+      for (let x = 0; x <= VIEW_W; x += 4) c.lineTo(x, H - f(x));
+      c.lineTo(VIEW_W, H); c.closePath(); c.fill();
+      // laderas que suben hacia la derecha reciben la luz: franja clara bajo la cresta
+      c.strokeStyle = lit; c.lineWidth = 3;
+      for (let x = 0; x < VIEW_W; x += 4) {
+        if (f(x + 4) > f(x)) { c.beginPath(); c.moveTo(x, H - f(x) + 2); c.lineTo(x + 4, H - f(x + 4) + 2); c.stroke(); }
+      }
+    };
+    layer(back, '#3e3a6a', '#262250', 'rgba(190,180,255,0.35)');
+    // cráteres lejanos en la cordillera trasera (muy planos)
+    for (let i = 0; i < 6; i++) { const x = R() * VIEW_W; wrapped(xx => lunarCrater(c, xx, H - back(xx) + 30 + R() * 20, 10 + R() * 10), x, 22); }
+    layer(front, '#55507e', '#2c2858', 'rgba(220,214,255,0.45)');
+    for (let i = 0; i < 8; i++) { const x = R() * VIEW_W; wrapped(xx => lunarCrater(c, xx, H - front(xx) + 22 + R() * 30, 12 + R() * 14), x, 28); }
+  });
+  // Suelo cercano: lomas lunares con cráteres, rocas y polvo
+  tex('bg-near-pradera', VIEW_W, 240, c => {
+    const H = 240, R = rng(5);
+    const ground = ridge(31, 120, [[1, 14], [2, 12], [3, 8], [5, 5], [8, 3]]);
+    c.fillStyle = lg(c, 0, H - 150, 0, H, [[0, '#8e8ab0'], [0.35, '#6a6690'], [1, '#34305a']]);
+    c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= VIEW_W; x += 4) c.lineTo(x, H - ground(x));
+    c.lineTo(VIEW_W, H); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(240,236,255,0.5)'; c.lineWidth = 2;
+    c.beginPath(); for (let x = 0; x <= VIEW_W; x += 4) (x ? c.lineTo(x, H - ground(x) + 1) : c.moveTo(x, H - ground(x) + 1)); c.stroke();
+    // polvo y piedrecitas
+    for (let i = 0; i < 160; i++) {
+      const x = R() * VIEW_W, y = H - ground(x) + 6 + R() * 110;
+      c.fillStyle = R() < 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(20,16,45,0.18)';
+      c.beginPath(); c.ellipse(x, y, 1 + R() * 3, 0.6 + R() * 1.2, 0, 0, Math.PI * 2); c.fill();
+    }
+    // cráteres en la superficie
+    for (let i = 0; i < 9; i++) {
+      const x = R() * VIEW_W, rx = 14 + R() * (i < 2 ? 40 : 18), dy = 14 + R() * 60;
+      wrapped(xx => lunarCrater(c, xx, H - ground(xx) + dy, rx), x, rx * 1.1);
+    }
+    // rocas y peñascos
+    for (let i = 0; i < 14; i++) {
+      const x = R() * VIEW_W, s = 4 + R() * (i < 3 ? 16 : 8), dy = 4 + R() * 70;
+      wrapped(xx => lunarRock(c, xx, H - ground(xx) + dy, s, rng(i * 31 + 7)), x, s * 1.3);
+    }
+  });
 }
 
 function hills(c: Ctx, H: number, n: number, base: number, amp: number, cols: [string, string], seed: number, crystals: boolean) {

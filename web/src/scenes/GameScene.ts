@@ -11,7 +11,7 @@ import { getLevel, LevelData } from '../data/levels';
 import { load, persist, levelRecord } from '../data/save';
 import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
 import { TILE_GROUND_FILL } from '../art/TextureFactory';
-import { txt, panel, spaceBackground } from '../ui/ui';
+import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
 
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
@@ -47,6 +47,7 @@ export class GameScene extends Phaser.Scene {
   private portal: Portal | null = null;
   private cardIdx = 0; private cardT = 0;
   private bg!: (x: number, t: number) => void;
+  private streaks!: (dt: number) => void;
   private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
   private hud!: {
     score: Phaser.GameObjects.Text; coins: Phaser.GameObjects.Text; lives: Phaser.GameObjects.Text;
@@ -76,7 +77,10 @@ export class GameScene extends Phaser.Scene {
     this.keyQ = this.input.keyboard!.addKey('Q');
     this.timeLeft = this.level.time;
     this.cameras.main.setBackgroundColor('#0b0a2e');
-    this.bg = spaceBackground(this, VIEW_W, VIEW_H);
+    // Fondo con la temática del mundo (Pradera Lunar: valle lunar con la Tierra en el cielo)
+    this.bg = spaceBackground(this, VIEW_W, VIEW_H, { theme: this.level.theme });
+    // Estrellas fugaces y cometas, menos frecuentes que en la pantalla de inicio
+    this.streaks = skyStreaks(this, VIEW_W, [6, 14], 4);
     this.buildLevel();
 
     // Reaparición en la baliza intermedia
@@ -529,6 +533,7 @@ export class GameScene extends Phaser.Scene {
     cam.scrollX = this.camX;
     cam.scrollY = Math.max(0, this.world.pixelH - VIEW_H);
     this.bg(this.camX, this.time.now);
+    this.streaks(dt);
   }
 
   // ---------------------------------------------------------------- muerte

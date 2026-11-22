@@ -5,7 +5,7 @@ import { Sfx, toggleMute } from '../audio/Sfx';
 import { load } from '../data/save';
 import { allNodes, getLevel } from '../data/levels';
 import { challengesDone, timeChallengeDone } from '../data/save';
-import { txt, panel, spaceBackground } from '../ui/ui';
+import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
 
 export class TitleScene extends Phaser.Scene {
   private controls!: Controls;
@@ -21,8 +21,8 @@ export class TitleScene extends Phaser.Scene {
   /** Ciclo de planetas que cruzan el fondo, en este orden y en bucle (con su tamaño relativo). */
   private planetKinds: [string, number][] = [['bg-jupiter', 1.0], ['bg-mars', 0.9], ['bg-neptune', 0.95], ['bg-earth', 0.95]];
   private nextPlanet = 0;
-  /** Tiempo hasta la próxima estrella fugaz o cometa. */
-  private skyT = 0;
+  /** Estrellas fugaces y cometas (ver skyStreaks en ui.ts). */
+  private streaks!: (dt: number) => void;
 
   constructor() { super('Title'); }
 
@@ -33,7 +33,7 @@ export class TitleScene extends Phaser.Scene {
     this.planets = [];
     this.nextPlanet = 0;
     this.spawnPlanet(VIEW_W * 0.72);   // empieza con Júpiter
-    this.skyT = 1.5;
+    this.streaks = skyStreaks(this, VIEW_W, [1.2, 4.5], 1.5);
 
     // Logo: el margen (padding) deja sitio al resplandor para que no se corte en los lados.
     // El color del resplandor cambia despacio en ciclo (ver update).
@@ -143,28 +143,6 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  /** Estrella fugaz (rápida, corta) o cometa (lento, con cola larga) cruzando el cielo. */
-  private spawnSkyStreak() {
-    const comet = Math.random() < 0.3;
-    const key = comet ? 'comet' : 'shooting-star';
-    // sentido aleatorio: de derecha a izquierda o de izquierda a derecha, siempre bajando un poco
-    // (los cometas van casi horizontales y cruzan toda la pantalla)
-    const toLeft = Math.random() < 0.5;
-    const drop = comet ? 0.08 + Math.random() * 0.12 : 0.3 + Math.random() * 0.35;
-    const ang = toLeft ? Math.PI - drop : drop;
-    const dist = comet ? VIEW_W + 400 : 280 + Math.random() * 260;
-    const x0 = comet
-      ? (toLeft ? VIEW_W + 200 : -200)
-      : VIEW_W * (toLeft ? 0.3 + Math.random() * 0.75 : -0.05 + Math.random() * 0.75);
-    const y0 = comet ? 40 + Math.random() * 120 : 20 + Math.random() * 170;
-    const img = this.add.image(x0, y0, key).setOrigin(0, 0.5).setDepth(-98.5)
-      .setRotation(ang - Math.PI).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(comet ? 0.8 + Math.random() * 0.4 : 0.7 + Math.random() * 0.6);
-    const dur = comet ? 7000 + Math.random() * 4000 : 650 + Math.random() * 450;
-    this.tweens.add({ targets: img, x: x0 + Math.cos(ang) * dist, y: y0 + Math.sin(ang) * dist, duration: dur, ease: comet ? 'Linear' : 'Quad.in', onComplete: () => img.destroy() });
-    this.tweens.add({ targets: img, alpha: comet ? 0.85 : 1, duration: dur * 0.2, yoyo: true, hold: dur * 0.55 });
-  }
-
   update(time: number, delta: number) {
     const dt = Math.min(delta / 1000, 1 / 30);
     this.controls.update();
@@ -172,8 +150,7 @@ export class TitleScene extends Phaser.Scene {
     this.bg(this.scroll, time);
     this.updatePlanets(dt, time);
     // estrellas fugaces y cometas a intervalos aleatorios
-    this.skyT -= dt;
-    if (this.skyT <= 0) { this.spawnSkyStreak(); this.skyT = 1.2 + Math.random() * 3.3; }
+    this.streaks(dt);
     // resplandor del título: ciclo lento de colores suaves (≈ 16 s por vuelta)
     this.glowT += dt;
     if (this.glowT > 0.08) {

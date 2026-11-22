@@ -19,13 +19,21 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   return g;
 }
 
-/** Fondo espacial con parallax; devuelve una función para actualizarlo con el scroll. */
-export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts: { planet?: boolean } = {}) {
+/** Planeta del cielo según el tema del mundo (desde la Luna se ve la Tierra). */
+const THEME_PLANET: Record<string, string> = { pradera: 'bg-earth' };
+
+/**
+ * Fondo espacial con parallax; devuelve una función para actualizarlo con el scroll.
+ * theme: usa las capas 'bg-far-<theme>' / 'bg-near-<theme>' si existen (p. ej. el valle lunar de la Pradera Lunar).
+ */
+export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts: { planet?: boolean; theme?: string } = {}) {
+  const themed = (key: string) => (opts.theme && scene.textures.exists(`${key}-${opts.theme}`) ? `${key}-${opts.theme}` : key);
+  const planetKey = (opts.theme && THEME_PLANET[opts.theme]) || 'bg-planet';
   scene.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(W, H);
   const stars = scene.add.tileSprite(0, 0, W, H, 'bg-stars').setOrigin(0).setScrollFactor(0).setDepth(-99);
-  const planet = opts.planet === false ? null : scene.add.image(W * 0.72, 130, 'bg-planet').setScrollFactor(0).setDepth(-98);
-  const far = scene.add.tileSprite(0, H - 300, W, 300, 'bg-far').setOrigin(0).setScrollFactor(0).setDepth(-97);
-  const near = scene.add.tileSprite(0, H - 240, W, 240, 'bg-near').setOrigin(0).setScrollFactor(0).setDepth(-96);
+  const planet = opts.planet === false ? null : scene.add.image(W * 0.72, 130, planetKey).setScrollFactor(0).setDepth(-98);
+  const far = scene.add.tileSprite(0, H - 300, W, 300, themed('bg-far')).setOrigin(0).setScrollFactor(0).setDepth(-97);
+  const near = scene.add.tileSprite(0, H - 240, W, 240, themed('bg-near')).setOrigin(0).setScrollFactor(0).setDepth(-96);
   return (scrollX: number, t: number) => {
     stars.tilePositionX = scrollX * 0.04 + t * 0.002;
     if (planet) {
@@ -34,5 +42,34 @@ export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts:
     }
     far.tilePositionX = scrollX * 0.2;
     near.tilePositionX = scrollX * 0.45;
+  };
+}
+
+/**
+ * Estrellas fugaces (rápidas, cortas) y cometas (lentos, cola larga) cruzando el cielo en sentido aleatorio.
+ * gap: segundos de espera entre una y otra [mín, máx]. Devuelve update(dt).
+ */
+export function skyStreaks(scene: Phaser.Scene, W: number, gap: [number, number], firstIn = gap[0]) {
+  let t = firstIn;
+  const spawn = () => {
+    const comet = Math.random() < 0.3;
+    const key = comet ? 'comet' : 'shooting-star';
+    // siempre bajando un poco; los cometas van casi horizontales y cruzan toda la pantalla
+    const toLeft = Math.random() < 0.5;
+    const drop = comet ? 0.08 + Math.random() * 0.12 : 0.3 + Math.random() * 0.35;
+    const ang = toLeft ? Math.PI - drop : drop;
+    const dist = comet ? W + 400 : 280 + Math.random() * 260;
+    const x0 = comet ? (toLeft ? W + 200 : -200) : W * (toLeft ? 0.3 + Math.random() * 0.75 : -0.05 + Math.random() * 0.75);
+    const y0 = comet ? 40 + Math.random() * 120 : 20 + Math.random() * 170;
+    const img = scene.add.image(x0, y0, key).setOrigin(0, 0.5).setScrollFactor(0).setDepth(-98.5)
+      .setRotation(ang - Math.PI).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(comet ? 0.8 + Math.random() * 0.4 : 0.7 + Math.random() * 0.6);
+    const dur = comet ? 7000 + Math.random() * 4000 : 650 + Math.random() * 450;
+    scene.tweens.add({ targets: img, x: x0 + Math.cos(ang) * dist, y: y0 + Math.sin(ang) * dist, duration: dur, ease: comet ? 'Linear' : 'Quad.in', onComplete: () => img.destroy() });
+    scene.tweens.add({ targets: img, alpha: comet ? 0.85 : 1, duration: dur * 0.2, yoyo: true, hold: dur * 0.55 });
+  };
+  return (dt: number) => {
+    t -= dt;
+    if (t <= 0) { spawn(); t = gap[0] + Math.random() * (gap[1] - gap[0]); }
   };
 }
