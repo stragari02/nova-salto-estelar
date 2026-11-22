@@ -1,0 +1,170 @@
+// POWER-UPS de Nova (SVG paramétrico, igual que nova-arte.mjs). Lo usan generar.mjs (hojas de diseño)
+// y, una vez aprobado, el juego web (sprites).
+//
+//  · Traje de combate   (código: 'crystal', antes Cristal Estelar) → Nova grande con armadura blanca.
+//  · Robot compañero ECO (código: 'flower', antes Flor Estelar)    → dispara él; el traje pasa a negro metálico.
+//  · Campo de fuerza    (nuevo: 'shield')                          → burbuja de paneles hexagonales, 5 s.
+// Todas las figuras tienen el origen (0,0) en el suelo, centradas; `top` = punto más alto (negativo).
+import { f, rect, circ, ell, g } from '../personajePrincipal/nova-arte.mjs';
+
+export const PALETA_PU = {
+  blanco: '#fbfcff', placa: '#e4e8f8', sombra: '#c9cfe8', linea: '#1c2350', cian: '#38d6ff', cianLuz: '#7ff6ff',
+  negro: '#0a0c18', negroMet: '#3a4060', rojo: '#ff2b6a',
+  campo: '#2fa8ff', campoLuz: '#9ae4ff', campoBorde: '#1460ff',
+};
+const P = PALETA_PU;
+
+export function defsPowerups() {
+  return `<defs>
+  <radialGradient id="pu-glow"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="${P.cianLuz}"/><stop offset="1" stop-color="${P.cian}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="eco-body" cx="0.32" cy="0.26" r="0.9"><stop offset="0" stop-color="#7a84b0"/><stop offset="0.25" stop-color="#2c3150"/><stop offset="0.7" stop-color="#121528"/><stop offset="1" stop-color="#05060f"/></radialGradient>
+  <radialGradient id="eco-pod" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#6a74a0"/><stop offset="0.5" stop-color="#1c2038"/><stop offset="1" stop-color="#05060f"/></radialGradient>
+  <radialGradient id="campo-fill" cx="0.5" cy="0.5" r="0.5"><stop offset="0.55" stop-color="${P.campo}" stop-opacity="0.06"/><stop offset="0.92" stop-color="${P.campo}" stop-opacity="0.28"/><stop offset="1" stop-color="${P.campoLuz}" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="hover-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.cianLuz}" stop-opacity="0.8"/><stop offset="1" stop-color="${P.cian}" stop-opacity="0"/></linearGradient>
+  </defs>`;
+}
+
+/** Peana flotante con anillo de luz (los objetos NO se mueven: solo flotan en su sitio). */
+function peana(w = 30) {
+  return ell(0, -4, w, 6, P.linea, null, 0, 'opacity="0.25"') +
+    ell(0, -10, w * 0.8, 5, 'none', P.cian, 2.5, 'opacity="0.8"') +
+    ell(0, -10, w * 0.5, 3, P.cianLuz, null, 0, 'opacity="0.5"');
+}
+
+// ------------------------------------------------------------------ piezas de la armadura
+/** Peto con núcleo de energía. */
+export function piezaPeto(x = 0, y = 0, s = 1) {
+  return g(`translate(${f(x)} ${f(y)}) scale(${f(s)})`,
+    `<path d="M -22 -16 L 22 -16 L 18 10 L 0 18 L -18 10 Z" fill="${P.placa}" stroke="${P.linea}" stroke-width="3" stroke-linejoin="round"/>` +
+    rect(-14, 4, 28, 3.5, 1.5, P.sombra) +
+    circ(0, -4, 8.5, P.negroMet, P.linea, 2.5) + circ(0, -4, 6, 'url(#pu-glow)') + circ(0, -4, 2.4, '#ffffff') +
+    ell(-12, -11, 6, 2.5, '#ffffff', null, 0, 'opacity="0.7"'));
+}
+/** Hombrera. */
+export function piezaHombro(x = 0, y = 0, s = 1, flip = 1) {
+  return g(`translate(${f(x)} ${f(y)}) scale(${f(s * flip)} ${f(s)})`,
+    ell(0, 0, 13, 10, P.placa, P.linea, 3) + `<path d="M -9 4 Q 0 10 9 4" stroke="${P.cian}" stroke-width="2.2" fill="none"/>` + ell(-4, -4, 4, 2.2, '#ffffff', null, 0, 'opacity="0.7"'));
+}
+/** Guantelete. */
+export function piezaGuante(x = 0, y = 0, s = 1) {
+  return g(`translate(${f(x)} ${f(y)}) scale(${f(s)})`,
+    rect(-10, -9, 20, 15, 5, P.negroMet, P.linea, 2.5) + rect(-6, -3, 12, 2.5, 1, P.cian) + circ(0, 10, 7.5, P.negroMet, P.linea, 2.5));
+}
+/** Rodillera / espinillera. */
+export function piezaRodilla(x = 0, y = 0, s = 1) {
+  return g(`translate(${f(x)} ${f(y)}) scale(${f(s)})`,
+    rect(-8, -12, 16, 22, 6, P.placa, P.linea, 2.5) + circ(0, -10, 8, P.placa, P.linea, 2.5) + rect(-5, 2, 10, 2.5, 1, P.cian));
+}
+/** Placa de la mandíbula del casco. */
+export function piezaCasco(x = 0, y = 0, s = 1) {
+  return g(`translate(${f(x)} ${f(y)}) scale(${f(s)})`,
+    rect(-18, -6, 36, 13, 6, P.placa, P.linea, 2.5) + rect(-3, -15, 6, 10, 3, P.cian, P.linea, 1.5));
+}
+
+// ------------------------------------------------------------------ objetos (como aparecen en el nivel)
+/** Traje de combate: peto con hombreras y guanteletes flotando sobre una peana. frame 0-1 = destello. */
+export function objetoTraje(frame = 0) {
+  let o = peana(26);
+  o += ell(0, -38, 34, 30, 'url(#pu-glow)', null, 0, `opacity="${frame ? 0.35 : 0.22}"`);
+  o += piezaHombro(-24, -46, 0.75, 1) + piezaHombro(24, -46, 0.75, -1);
+  o += piezaPeto(0, -38, 0.95);
+  o += piezaGuante(-26, -24, 0.6) + piezaGuante(26, -24, 0.6);
+  return { svg: o, top: -62 };
+}
+
+/** Campo de fuerza (objeto): emisor hexagonal azul eléctrico sobre una peana. */
+export function objetoCampo(frame = 0) {
+  let o = peana(24);
+  o += hexagon(0, -36, 22, P.campo, 0.25, P.campoBorde, 3);
+  o += hexagon(0, -36, 14, P.campoLuz, 0.45, P.campo, 2);
+  o += hexagon(0, -36, 6, '#ffffff', 0.95, null, 0);
+  for (let k = 0; k < 6; k++) {
+    const a = Math.PI / 6 + (k * Math.PI) / 3, r0 = 26, r1 = frame ? 34 : 31;
+    o += `<line x1="${f(Math.cos(a) * r0)}" y1="${f(-36 + Math.sin(a) * r0)}" x2="${f(Math.cos(a) * r1)}" y2="${f(-36 + Math.sin(a) * r1)}" stroke="${P.campoLuz}" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  return { svg: o, top: -66 };
+}
+
+// ------------------------------------------------------------------ ECO, el robot compañero
+/**
+ * ECO (inspirado en la referencia: cuerpo redondo negro brillante, cara oscura con ojos de luz cian
+ * en forma de rendija, dos brazos-cápsula con barras de luz y líneas de circuito cian; luces rojas).
+ * Mira a la DERECHA. estado: 'flota' | 'dispara' | 'duerme'. frame 0-1 para la flotación.
+ */
+export function eco({ estado = 'flota', frame = 0 } = {}) {
+  const fy = estado === 'duerme' ? 0 : frame ? -2 : 0;
+  const cy = -40 + fy;
+  const dorm = estado === 'duerme';
+  let o = '';
+  // haz de flotación
+  if (!dorm) o += `<path d="M -10 ${f(cy + 22)} L 10 ${f(cy + 22)} L 16 ${f(-2)} L -16 ${f(-2)} Z" fill="url(#hover-beam)" opacity="${frame ? 0.55 : 0.4}"/>`;
+  else o += ell(0, -3, 22, 4, P.linea, null, 0, 'opacity="0.25"');
+  // brazo trasero
+  o += g(`translate(-24 ${f(cy + 8)}) rotate(${dorm ? 30 : 18})`,
+    ell(0, 0, 13, 8, 'url(#eco-pod)', '#05060f', 2.5) + rect(-11, -2, 6, 4, 2, dorm ? '#2a3050' : P.cian));
+  // cuerpo
+  o += ell(0, cy, 30, 26, 'url(#eco-body)', '#05060f', 3);
+  // placa superior trasera y circuitos cian
+  o += `<path d="M -26 ${f(cy - 4)} Q -20 ${f(cy - 24)} 2 ${f(cy - 26)}" stroke="#4a5480" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const c = dorm ? '#24406a' : P.cian;
+  o += `<path d="M -22 ${f(cy + 4)} L -12 ${f(cy + 4)} L -6 ${f(cy + 12)} L 4 ${f(cy + 12)}" stroke="${c}" stroke-width="2" fill="none"/>`;
+  o += `<path d="M -18 ${f(cy - 14)} L -8 ${f(cy - 14)} L -4 ${f(cy - 8)}" stroke="${c}" stroke-width="2" fill="none"/>`;
+  // cara oscura con los ojos
+  o += ell(12, cy - 2, 17, 13, '#03040a', '#202640', 2);
+  if (dorm) {
+    o += rect(3, cy - 3, 8, 2, 1, '#2a4a70') + rect(15, cy - 3, 8, 2, 1, '#2a4a70');
+  } else {
+    o += ell(12, cy - 2, 16, 11, 'url(#pu-glow)', null, 0, 'opacity="0.25"');
+    o += `<path d="M 3 ${f(cy - 5)} L 11 ${f(cy - 3)} L 10 ${f(cy)} L 3 ${f(cy - 2)} Z" fill="${P.cianLuz}"/>`;
+    o += `<path d="M 15 ${f(cy - 3)} L 23 ${f(cy - 5)} L 23 ${f(cy - 2)} L 16 ${f(cy)} Z" fill="${P.cianLuz}"/>`;
+  }
+  // brillo del cuerpo y luces rojas
+  o += ell(-10, cy - 14, 10, 5, '#ffffff', null, 0, 'opacity="0.35"');
+  o += circ(-2, cy - 22, 2.6, dorm ? '#5a1a2a' : P.rojo) + rect(-20, cy + 10, 5, 2.5, 1, dorm ? '#5a1a2a' : P.rojo);
+  // brazo delantero (cápsula con barra de luz en la punta); al disparar se estira hacia delante
+  const ax = estado === 'dispara' ? 30 : 24, ar = estado === 'dispara' ? -4 : dorm ? -20 : -10;
+  o += g(`translate(${ax} ${f(cy + 12)}) rotate(${ar})`,
+    ell(0, 0, 15, 9, 'url(#eco-pod)', '#05060f', 2.5) + rect(8, -5, 6, 10, 3, dorm ? '#24406a' : P.cian) +
+    rect(-8, -6, 8, 2, 1, dorm ? '#5a1a2a' : P.rojo));
+  if (estado === 'dispara') o += circ(ax + 20, cy + 11, 9, 'url(#pu-glow)') + circ(ax + 20, cy + 11, 3.5, '#ffffff');
+  return { svg: o, top: cy - 28 };
+}
+
+/** Robot compañero como objeto: ECO dormido sobre su peana (no se mueve hasta que Nova lo toca). */
+export function objetoEco(frame = 0) {
+  const e = eco({ estado: 'duerme' });
+  let o = peana(28) + g('translate(0 -8)', e.svg);
+  if (frame) o += circ(-2, -78, 3, P.rojo, null, 0, 'opacity="0.9"');   // luz de "dormido" que parpadea
+  return { svg: o, top: e.top - 8 };
+}
+
+// ------------------------------------------------------------------ campo de fuerza (desplegado)
+function hexagon(cx, cy, r, fill, fa, stroke, sw) {
+  let d = '';
+  for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; d += `${k ? 'L' : 'M'}${f(cx + Math.cos(a) * r)} ${f(cy + Math.sin(a) * r)} `; }
+  return `<path d="${d}Z" fill="${fill}" fill-opacity="${fa}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`;
+}
+/**
+ * Burbuja de paneles hexagonales azul eléctrico, transparente. R = radio (unidades de dibujo).
+ * frame 0-3: brillo que recorre los paneles. fin = true → parpadeo de los últimos segundos (más tenue).
+ */
+export function campo({ R = 60, frame = 0, fin = false } = {}) {
+  const cy = -R, hex = R / 4.2, dx = hex * Math.sqrt(3), dy = hex * 1.5;
+  const id = `cc${frame}${fin ? 'f' : ''}${Math.round(R)}`;
+  let o = `<clipPath id="${id}"><circle cx="0" cy="${f(cy)}" r="${f(R)}"/></clipPath>`;
+  o += circ(0, cy, R, 'url(#campo-fill)');
+  let cells = '';
+  for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) {
+    const x = i * dx + (j % 2 ? dx / 2 : 0), y = cy + j * dy;
+    const d = Math.hypot(x, y - cy);
+    if (d > R + hex) continue;
+    const lit = (i * 3 + j * 5 + frame * 7) % 11 === 0;
+    const edge = d > R * 0.7;
+    cells += hexagon(x, y, hex * 0.92, lit ? P.campoLuz : P.campo, lit ? 0.45 : edge ? 0.16 : 0.06, P.campoLuz, lit ? 2.2 : 1.2);
+  }
+  o += `<g clip-path="url(#${id})" opacity="${fin ? 0.45 : 1}">${cells}</g>`;
+  o += circ(0, cy, R, 'none', P.campoBorde, 3.5, `opacity="${fin ? 0.5 : 0.9}"`);
+  o += circ(0, cy, R - 3, 'none', P.campoLuz, 1.5, 'opacity="0.8"');
+  o += ell(-R * 0.35, cy - R * 0.5, R * 0.28, R * 0.12, '#ffffff', null, 0, `opacity="${fin ? 0.15 : 0.35}" transform="rotate(-30 ${f(-R * 0.35)} ${f(cy - R * 0.5)})"`);
+  return { svg: o, top: cy - R };
+}

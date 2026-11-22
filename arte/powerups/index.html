@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Power-ups</title>
+<style>
+  :root { --bg:#14102e; --card:#1e1946; --ink:#f4f2fb; --muted:#b8b0e0; --accent:#38d6ff; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; }
+  header, main { max-width:1240px; margin:auto; padding:0 16px; }
+  header { padding-top:32px; }
+  h1 { margin:0; font-size:34px; } h1 span { color:var(--accent); }
+  p.lead { color:var(--muted); max-width:820px; line-height:1.5; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 0; }
+  nav a { color:var(--ink); background:var(--card); padding:6px 12px; border-radius:20px; text-decoration:none; font-size:14px; border:1px solid #3a3470; }
+  section { margin-top:36px; } h2 { font-size:22px; margin:0 0 6px; } h2 small { color:var(--accent); margin-right:8px; }
+  .note { color:var(--muted); margin:0 0 12px; line-height:1.5; }
+  img { width:100%; height:auto; border-radius:16px; display:block; background:#f4f2fb; }
+  .checklist { background:var(--card); border-radius:16px; padding:16px 22px; line-height:1.8; margin-bottom:48px; }
+  .checklist li::marker { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>· Power-ups</span></h1>
+  <p class="lead">Nuevos power-ups: <b>Traje de combate</b> (sustituye al Cristal Estelar y es la nueva Nova grande),
+  <b>Robot compañero ECO</b> (sustituye a la Flor Estelar: dispara él y el traje pasa a negro metálico) y
+  <b>Campo de fuerza</b> (nuevo). Diseño propio; de la referencia de ECO solo se tomaron ideas generales.
+  Todo se genera con <code>generar.mjs</code> a partir de <code>powerups-arte.mjs</code> y <code>nova-arte.mjs</code>.</p>
+  <nav><a href="#objetos">Objetos</a><a href="#traje">Traje</a><a href="#armado">Armado</a><a href="#eco">ECO</a><a href="#campo">Campo</a><a href="#tamanos">Tamaños</a><a href="#revisar">Qué revisar</a></nav>
+</header>
+<main>
+  <section id="objetos"><h2><small>01</small>Objetos en el nivel</h2><p class="note">Salen de la caja ? y se quedan quietos flotando sobre una peana.</p><img src="01-objetos.svg" alt="Objetos"></section>
+  <section id="traje"><h2><small>02</small>Traje de combate</h2><p class="note">La nueva Nova grande: armadura blanca por placas con núcleo de energía cian.</p><img src="02-traje-combate.svg" alt="Traje de combate"></section>
+  <section id="armado"><h2><small>03</small>Armado del traje</h2><p class="note">Al tomarlo, las piezas vuelan y se acoplan al cuerpo de Nova.</p><img src="03-armado.svg" alt="Armado"></section>
+  <section id="eco"><h2><small>04</small>Robot compañero ECO</h2><p class="note">Flota junto a Nova y dispara el plasma; el traje cambia a negro metálico reflejante.</p><img src="04-eco.svg" alt="ECO"></section>
+  <section id="campo"><h2><small>05</small>Campo de fuerza</h2><p class="note">Burbuja hexagonal azul eléctrico, 5 segundos, destruye a los enemigos que choquen.</p><img src="05-campo-fuerza.svg" alt="Campo de fuerza"></section>
+  <section id="tamanos"><h2><small>06</small>Tamaño en el juego</h2><p class="note">Todo junto sobre la cuadrícula de tiles.</p><img src="06-tamanos.svg" alt="Tamaños"></section>
+  <section id="revisar">
+    <h2>Qué revisar</h2>
+    <ul class="checklist">
+      <li>¿La armadura blanca (peto con núcleo, hombreras, guanteletes, rodilleras, placa de mandíbula) se acerca a lo que buscas?</li>
+      <li>¿El armado por piezas al tomar el traje te convence?</li>
+      <li>¿ECO se parece lo suficiente a la referencia (cuerpo redondo negro, ojos-rendija cian, brazos-cápsula)?</li>
+      <li>¿El negro metálico reflejante del traje con ECO te gusta?</li>
+      <li>¿El campo de fuerza hexagonal (color, transparencia, tamaño) es como lo imaginabas?</li>
+      <li>¿Qué caja da el Campo de fuerza? Propuesta: aparece en algunas cajas ? en lugar del traje cuando Nova ya lo tiene.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
