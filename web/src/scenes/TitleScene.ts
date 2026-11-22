@@ -14,24 +14,34 @@ export class TitleScene extends Phaser.Scene {
   private hero!: Phaser.GameObjects.Image;
   private leaving = false;
   private muteText!: Phaser.GameObjects.Text;
+  private logo!: Phaser.GameObjects.Text;
+  private glowT = 0;
+  /** Planetas que cruzan el cielo de derecha a izquierda (cuando uno se acerca a la izquierda, aparece otro). */
+  private planets: { img: Phaser.GameObjects.Image; speed: number; baseY: number; phase: number }[] = [];
+  private planetKinds = ['bg-neptune', 'bg-planet-violet', 'bg-planet'];
+  private nextPlanet = 0;
+  /** Tiempo hasta la próxima estrella fugaz o cometa. */
+  private skyT = 0;
 
   constructor() { super('Title'); }
 
   create() {
     this.leaving = false;
     this.controls = new Controls(this);
-    this.bg = spaceBackground(this, VIEW_W, VIEW_H);
+    this.bg = spaceBackground(this, VIEW_W, VIEW_H, { planet: false });
+    this.planets = [];
+    this.spawnPlanet(VIEW_W * 0.72);
+    this.skyT = 1.5;
 
-    // Logo
-    const logo = txt(this, VIEW_W / 2, 62, 'NOVA', 84, '#ffffff', { strokeThickness: 10, stroke: '#1d0f4a' }).setOrigin(0.5);
-    logo.setShadow(0, 0, '#7ff6ff', 24, true, true);
-    const sub = txt(this, VIEW_W / 2, 122, 'S A L T O   E S T E L A R', 22, '#ffc21f').setOrigin(0.5);
-    this.tweens.add({ targets: logo, scale: 1.04, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    void sub;
+    // Logo: el margen (padding) deja sitio al resplandor para que no se corte en los lados.
+    // El color del resplandor cambia despacio en ciclo (ver update).
+    this.logo = txt(this, VIEW_W / 2, 62, 'NOVA', 84, '#ffffff', { strokeThickness: 10, stroke: '#1d0f4a', padding: { x: 48, y: 32 } }).setOrigin(0.5);
+    this.logo.setShadow(0, 0, '#7ff6ff', 24, true, true);
+    txt(this, VIEW_W / 2, 122, 'S A L T O   E S T E L A R', 22, '#ffc21f').setOrigin(0.5);
 
-    // Heroína flotando
-    this.hero = this.add.image(VIEW_W / 2, 250, 'nova-b-jump').setScale(1.6);
-    this.tweens.add({ targets: this.hero, y: 232, angle: 6, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    // Heroína flotando (textura propia a tamaño real: se ve nítida)
+    this.hero = this.add.image(VIEW_W / 2, 248, 'nova-title');
+    this.tweens.add({ targets: this.hero, y: 232, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     for (let i = 0; i < 6; i++) {
       const c = this.add.image(VIEW_W / 2 - 110 + i * 44, 330 + Math.sin(i) * 10, 'coin');
       this.tweens.add({ targets: c, y: c.y - 8, scaleX: -1, duration: 700 + i * 60, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -90,8 +100,8 @@ export class TitleScene extends Phaser.Scene {
       '↓   Agacharse (potenciada)',
       'Esc / P   Pausa',
       '',
-      '• Pisa Esporas y Gremlins.',
-      '• Patea la coraza del Gremlin.',
+      '• Pisa a Chatarrín y a Blindo.',
+      '• Patea la Cápsula de Blindo.',
       '• Golpea las cajas ? desde abajo.',
       '• Corre para llenar el impulso ▶▶▶ P',
       '• Busca los 3 fragmentos ★ por nivel.',
@@ -107,10 +117,64 @@ export class TitleScene extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('WorldMap'));
   }
 
+  // ---------------------------------------------------------------- cielo animado
+  /** Crea un planeta en la posición x (fuera de pantalla a la derecha para que vaya apareciendo). */
+  private spawnPlanet(x: number) {
+    const key = x < VIEW_W ? 'bg-planet' : this.planetKinds[this.nextPlanet++ % this.planetKinds.length];
+    const baseY = 110 + Math.random() * 60;
+    const img = this.add.image(x, baseY, key).setDepth(-98).setScale(0.85 + Math.random() * 0.3);
+    this.planets.push({ img, speed: 9 + Math.random() * 3, baseY, phase: Math.random() * 6 });
+  }
+
+  private updatePlanets(dt: number, time: number) {
+    for (const p of this.planets) {
+      p.img.x -= p.speed * dt;
+      p.img.y = p.baseY + Math.sin(time * 0.0004 + p.phase) * 4;
+    }
+    // cuando el último planeta se acerca a la izquierda, aparece otro por la derecha
+    const last = this.planets[this.planets.length - 1];
+    if (last && last.img.x < VIEW_W * 0.28) this.spawnPlanet(VIEW_W + 150);
+    // los que ya salieron de la pantalla se eliminan
+    this.planets = this.planets.filter(p => {
+      if (p.img.x < -160) { p.img.destroy(); return false; }
+      return true;
+    });
+  }
+
+  /** Estrella fugaz (rápida, corta) o cometa (lento, con cola larga) cruzando el cielo. */
+  private spawnSkyStreak() {
+    const comet = Math.random() < 0.3;
+    const key = comet ? 'comet' : 'shooting-star';
+    // dirección: hacia la izquierda y hacia abajo (los cometas casi horizontales)
+    const ang = Math.PI + (comet ? 0.08 + Math.random() * 0.12 : 0.3 + Math.random() * 0.35);
+    const dist = comet ? VIEW_W + 400 : 280 + Math.random() * 260;
+    const x0 = comet ? VIEW_W + 200 : VIEW_W * (0.3 + Math.random() * 0.75);
+    const y0 = comet ? 40 + Math.random() * 120 : 20 + Math.random() * 170;
+    const img = this.add.image(x0, y0, key).setOrigin(0, 0.5).setDepth(-98.5)
+      .setRotation(ang - Math.PI).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(comet ? 0.8 + Math.random() * 0.4 : 0.7 + Math.random() * 0.6);
+    const dur = comet ? 7000 + Math.random() * 4000 : 650 + Math.random() * 450;
+    this.tweens.add({ targets: img, x: x0 + Math.cos(ang) * dist, y: y0 + Math.sin(ang) * dist, duration: dur, ease: comet ? 'Linear' : 'Quad.in', onComplete: () => img.destroy() });
+    this.tweens.add({ targets: img, alpha: comet ? 0.85 : 1, duration: dur * 0.2, yoyo: true, hold: dur * 0.55 });
+  }
+
   update(time: number, delta: number) {
+    const dt = Math.min(delta / 1000, 1 / 30);
     this.controls.update();
     this.scroll += delta * 0.06;
     this.bg(this.scroll, time);
+    this.updatePlanets(dt, time);
+    // estrellas fugaces y cometas a intervalos aleatorios
+    this.skyT -= dt;
+    if (this.skyT <= 0) { this.spawnSkyStreak(); this.skyT = 1.2 + Math.random() * 3.3; }
+    // resplandor del título: ciclo lento de colores suaves (≈ 16 s por vuelta)
+    this.glowT += dt;
+    if (this.glowT > 0.08) {
+      this.glowT = 0;
+      const hue = (time / 16000) % 1;
+      const c = Phaser.Display.Color.HSLToColor(hue, 0.6, 0.72);
+      this.logo.setShadow(0, 0, Phaser.Display.Color.RGBToString(c.red, c.green, c.blue), 24, true, true);
+    }
     if (this.controls.confirmPressed) this.go();
   }
 }

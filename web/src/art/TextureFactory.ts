@@ -444,6 +444,40 @@ function makeBackgrounds() {
     c.strokeStyle = 'rgba(255,220,180,0.75)'; c.lineWidth = 5;
     c.beginPath(); c.ellipse(120, 120, 112, 24, -0.3, 0.15 * Math.PI, 0.95 * Math.PI, true); c.stroke();
   });
+  // Neptuno: gigante helado azul con bandas suaves, una mancha oscura y un anillo muy tenue
+  tex('bg-neptune', 220, 220, c => {
+    c.save();
+    c.beginPath(); c.arc(110, 110, 62, 0, Math.PI * 2); c.clip();
+    c.fillStyle = rg(c, 88, 84, 90, [[0, '#d6f2ff'], [0.35, '#6fb8ff'], [0.75, '#2f5fd8'], [1, '#14245e']]); c.fillRect(0, 0, 220, 220);
+    for (const [y, h, a] of [[78, 6, 0.18], [96, 4, 0.12], [124, 8, 0.15], [146, 5, 0.12]]) { c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(40, y, 140, h); }
+    c.fillStyle = 'rgba(10,25,90,0.55)'; c.beginPath(); c.ellipse(128, 120, 13, 7, -0.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(118, 109, 7, 2.5, -0.2, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(190,225,255,0.35)'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(110, 110, 96, 16, 0.25, 0.1 * Math.PI, 0.9 * Math.PI, true); c.stroke();
+  });
+  // Planeta violeta rocoso con cráteres
+  tex('bg-planet-violet', 200, 200, c => {
+    circle(c, 100, 100, 54, lg(c, 60, 50, 150, 160, [[0, '#e3c8ff'], [0.5, '#9a6ad8'], [1, '#3a1f6a']]));
+    for (const [x, y, r] of [[82, 84, 9], [118, 108, 12], [92, 126, 6], [124, 78, 5]]) {
+      circle(c, x, y, r, 'rgba(40,20,80,0.35)'); circle(c, x - r * 0.25, y - r * 0.25, r * 0.6, 'rgba(255,255,255,0.12)');
+    }
+  });
+  // Estrella fugaz: cabeza brillante a la izquierda y estela que se desvanece hacia la derecha
+  tex('shooting-star', 180, 10, c => {
+    c.fillStyle = lg(c, 0, 0, 180, 0, [[0, 'rgba(255,255,255,1)'], [0.15, 'rgba(200,240,255,0.8)'], [1, 'rgba(160,200,255,0)']]);
+    c.beginPath(); c.moveTo(4, 5); c.lineTo(180, 3.8); c.lineTo(180, 6.2); c.closePath(); c.fill();
+    circle(c, 5, 5, 4.5, rg(c, 5, 5, 5, [[0, '#ffffff'], [1, 'rgba(255,255,255,0)']]));
+  });
+  // Cometa: núcleo cian-blanco con halo y cola larga
+  tex('comet', 280, 52, c => {
+    c.fillStyle = lg(c, 20, 0, 280, 0, [[0, 'rgba(180,240,255,0.75)'], [0.4, 'rgba(120,180,255,0.3)'], [1, 'rgba(120,160,255,0)']]);
+    c.beginPath(); c.moveTo(22, 20); c.lineTo(280, 4); c.lineTo(280, 48); c.lineTo(22, 32); c.closePath(); c.fill();
+    c.fillStyle = lg(c, 20, 0, 220, 0, [[0, 'rgba(255,255,255,0.6)'], [1, 'rgba(255,255,255,0)']]);
+    c.beginPath(); c.moveTo(22, 24); c.lineTo(220, 18); c.lineTo(220, 30); c.lineTo(22, 28); c.closePath(); c.fill();
+    circle(c, 22, 26, 20, rg(c, 22, 26, 20, [[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(180,240,255,0.8)'], [1, 'rgba(120,200,255,0)']]));
+    circle(c, 22, 26, 5, '#ffffff');
+  });
   tex('bg-far', VIEW_W, 300, c => hills(c, 300, 5, 120, 70, ['#3a2a8a', '#241a5c'], 1, true));
   tex('bg-near', VIEW_W, 240, c => hills(c, 240, 7, 90, 50, ['#16a08a', '#0a3a4a'], 2, false));
 }

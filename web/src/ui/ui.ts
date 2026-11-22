@@ -20,16 +20,18 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
 }
 
 /** Fondo espacial con parallax; devuelve una función para actualizarlo con el scroll. */
-export function spaceBackground(scene: Phaser.Scene, W: number, H: number) {
+export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts: { planet?: boolean } = {}) {
   scene.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(W, H);
   const stars = scene.add.tileSprite(0, 0, W, H, 'bg-stars').setOrigin(0).setScrollFactor(0).setDepth(-99);
-  const planet = scene.add.image(W * 0.72, 130, 'bg-planet').setScrollFactor(0).setDepth(-98);
+  const planet = opts.planet === false ? null : scene.add.image(W * 0.72, 130, 'bg-planet').setScrollFactor(0).setDepth(-98);
   const far = scene.add.tileSprite(0, H - 300, W, 300, 'bg-far').setOrigin(0).setScrollFactor(0).setDepth(-97);
   const near = scene.add.tileSprite(0, H - 240, W, 240, 'bg-near').setOrigin(0).setScrollFactor(0).setDepth(-96);
   return (scrollX: number, t: number) => {
     stars.tilePositionX = scrollX * 0.04 + t * 0.002;
-    planet.x = W * 0.72 - scrollX * 0.02;
-    planet.y = 130 + Math.sin(t * 0.0004) * 4;
+    if (planet) {
+      planet.x = W * 0.72 - scrollX * 0.02;
+      planet.y = 130 + Math.sin(t * 0.0004) * 4;
+    }
     far.tilePositionX = scrollX * 0.2;
     near.tilePositionX = scrollX * 0.45;
   };

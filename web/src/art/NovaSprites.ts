@@ -53,6 +53,22 @@ export async function rasterizeNova(scene: Phaser.Scene): Promise<void> {
       }));
     }
   }
+  // Nova de la pantalla de inicio: se dibuja ya al tamaño en que se muestra (no se estira → nítida)
+  {
+    const s = PROPORCIONES.potenciada;
+    const targetH = 112;
+    const fig = side('estandar', s, 'salto', { noBob: true, noShadow: true });
+    const scale = targetH / -side('estandar', s, 'reposo', { noBob: true, noShadow: true }).top;
+    const W = Math.ceil(targetH * 0.95) + 8, H = targetH + 30;
+    if (!scene.textures.exists('nova-title')) {
+      jobs.push(loadSvg(frameSVG(fig, W, H, scale)).then(img => {
+        if (scene.textures.exists('nova-title')) return;
+        const t = scene.textures.createCanvas('nova-title', W, H)!;
+        t.context.drawImage(img, 0, 0, W, H);
+        t.refresh();
+      }));
+    }
+  }
   // Si algún frame falla, el juego sigue con el arte provisional de TextureFactory.
   await Promise.allSettled(jobs);
 }
