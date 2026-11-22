@@ -63,7 +63,8 @@ const g = Array.from({ length: H }, () => Array(W).fill(' '));
 const set = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; };
 const fill = (x0, x1, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
 const ground = (x0, x1) => fill(x0, x1, 15, 16, 'G');
-const pipe = (x, h) => { const top = 15 - h; set(x, top, '['); set(x + 1, top, ']'); for (let y = top + 1; y <= 14; y++) { set(x, y, '{'); set(x + 1, y, '}'); } };
+// Silo de 1 tile de ancho: '[' boca y '{' cuerpo
+const pipe = (x, h) => { const top = 15 - h; set(x, top, '['); for (let y = top + 1; y <= 14; y++) set(x, y, '{'); };
 const coins = (x0, x1, y) => { for (let x = x0; x <= x1; x++) set(x, y, 'o'); };
 const stairsUp = (x, n, c = 'S') => { for (let i = 0; i < n; i++) fill(x + i, x + i, 14 - i, 14, c); };
 const stairsDown = (x, n, c = 'S') => { for (let i = 0; i < n; i++) fill(x + i, x + i, 14 - (n - 1 - i), 14, c); };

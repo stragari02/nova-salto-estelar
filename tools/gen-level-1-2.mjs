@@ -13,7 +13,8 @@ const fill = (x0, x1, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x 
 /** Suelo de altura h (en tiles desde abajo) entre x0 y x1. Superficie en la fila 17-h; se está de pie en la fila 16-h. */
 const hill = (x0, x1, h) => fill(x0, x1, H - h, H - 1, 'G');
 const stand = (h) => H - 1 - h; // fila donde se apoya algo sobre una colina de altura h
-const pipe = (x, h) => { const top = 15 - h; set(x, top, '['); set(x + 1, top, ']'); for (let y = top + 1; y <= 14; y++) { set(x, y, '{'); set(x + 1, y, '}'); } };
+// Silo de 1 tile de ancho: '[' boca y '{' cuerpo
+const pipe = (x, h) => { const top = 15 - h; set(x, top, '['); for (let y = top + 1; y <= 14; y++) set(x, y, '{'); };
 const coins = (x0, x1, y) => { for (let x = x0; x <= x1; x++) set(x, y, 'o'); };
 
 // A · inicio

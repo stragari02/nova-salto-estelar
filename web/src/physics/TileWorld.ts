@@ -13,7 +13,7 @@ export enum T {
   Used = 7,
   Solid = 8,
   Platform = 9,   // atravesable desde abajo
-  PipeTL = 10, PipeTR = 11, PipeL = 12, PipeR = 13,
+  SiloTop = 10, SiloBody = 11,   // silo de 1 tile de ancho (boca y cuerpo); 12-13 libres
   // 14 está reservado en el tileset para el suelo de relleno (solo visual)
   Bounce = 15,    // Cristal de rebote: sólido; al caer encima lanza muy alto
 }

@@ -127,8 +127,10 @@ Leyenda del mapa ASCII:
 | `J` | Cristal de rebote | `b` | Bólido (dron volador) |
 | `S` | Bloque sólido | `P` | Inicio del jugador |
 | `=` | Plataforma atravesable | `R` | Baliza intermedia |
-| `[` `]` | Boca de tubo (izq/der) | `F` | Portal Estelar (meta) |
-| `{` `}` | Cuerpo de tubo (izq/der) | ` ` | Vacío |
+| `[` | Boca de silo (1 tile) | `F` | Portal Estelar (meta) |
+| `{` | Cuerpo de silo (1 tile) | ` ` | Vacío |
+
+Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo más anchos (38 px) con la boca baja (20 px).
 
 ---
 

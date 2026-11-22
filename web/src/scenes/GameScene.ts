@@ -15,7 +15,7 @@ import { txt, panel, spaceBackground } from '../ui/ui';
 
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
-  S: T.Solid, '=': T.Platform, '[': T.PipeTL, ']': T.PipeTR, '{': T.PipeL, '}': T.PipeR,
+  S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody,
   J: T.Bounce,
 };
 const CARDS = ['star', 'planet', 'rocket'];
@@ -128,7 +128,7 @@ export class GameScene extends Phaser.Scene {
           case 'g': this.enemies.push(new Blindo(this, px, foot)); break;
           case 'w': this.enemies.push(new Blindo(this, px, foot, true)); break;
           case 'b': this.enemies.push(new Bolido(this, px, foot - 8)); break;
-          case 'p': this.enemies.push(new Garfio(this, (x + 1) * TILE, (y + 1) * TILE)); break;
+          case 'p': this.enemies.push(new Garfio(this, x * TILE + TILE / 2, (y + 1) * TILE)); break; // sobre el silo de esa columna
           case 'P': this.start = { x: px, y: foot }; break;
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
           case 'F': this.portal = new Portal(this, px, foot); break;
@@ -136,6 +136,13 @@ export class GameScene extends Phaser.Scene {
       }
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
+    // Silos: el tile solo da la colisión (1 tile); el dibujo es una imagen algo más ancha, centrada en su columna
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = this.world.get(x, y);
+      if (t === T.SiloTop || t === T.SiloBody) {
+        this.add.image(x * TILE + TILE / 2, y * TILE, t === T.SiloTop ? 'silo-top' : 'silo-body').setOrigin(0.5, 0).setDepth(10);
+      }
+    }
   }
 
   private tileFrame(x: number, y: number): number {

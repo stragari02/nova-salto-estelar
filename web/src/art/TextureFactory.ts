@@ -319,44 +319,61 @@ function drawPlatform(c: Ctx, x: number) {
   c.shadowBlur = 0;
   c.fillStyle = 'rgba(95,245,224,0.18)'; c.fillRect(x + 4, 10, S - 8, 6);
 }
-function drawPipe(c: Ctx, x: number, top: boolean) {
-  // x = inicio del tile izquierdo; se dibujan los dos tiles (64 px) de una vez
-  // Silo de lanzamiento alienígena (mismo estilo que el tubo de Garfio en arte/enemigos):
-  // metal oscuro, paneles violeta metálico, luces rojo-magenta y escotilla de iris.
-  const S = TILE, W = S * 2;
+/**
+ * Silo de lanzamiento alienígena de 1 tile de ancho (mismo diseño que el tubo de Garfio en arte/enemigos):
+ * metal oscuro, paneles violeta metálico, luz rojo-magenta y escotilla con aro rojo.
+ * Proporción del diseño: boca a todo el ancho del tile y cuerpo al ~85 %.
+ */
+/** Ancho visual del silo (px). La colisión sigue siendo de 1 tile (32 px); el dibujo sobresale un poco por los lados. */
+export const SILO_W = 38;
+/** Alto del borde superior (boca) del silo: 1/3 menos que el tile completo. */
+const SILO_RIM_H = 20;
+
+/**
+ * Silo de lanzamiento alienígena (mismo diseño que el tubo de Garfio en arte/enemigos):
+ * metal oscuro, paneles violeta metálico, luz rojo-magenta y escotilla con aro rojo.
+ * Se dibuja en un lienzo de SILO_W × 32: "top" = boca (20 px) + inicio del cuerpo; "body" = cuerpo.
+ */
+function drawSilo(c: Ctx, top: boolean) {
+  const W = SILO_W, S = TILE;
   const LINE = '#0a0b18', VIOLET = '#8f63ff', VIOLET_HI = '#cbb0ff', ACCENT = '#ff2f6d';
-  const grad = lg(c, x, 0, x + W, 0, [[0, '#101222'], [0.3, '#3d4366'], [0.46, '#6d76a2'], [0.72, '#2a2e4c'], [1, '#0a0b16']]);
-  if (top) {
-    // borde superior con banda violeta, remaches y abertura con aro rojo
-    rr(c, x + 1, 2, W - 2, S - 3, 6); c.fillStyle = grad; c.fill();
-    c.strokeStyle = LINE; c.lineWidth = 2; c.stroke();
-    c.fillStyle = VIOLET; c.fillRect(x + 3, S - 11, W - 6, 4);
-    c.fillStyle = VIOLET_HI; c.globalAlpha = 0.6; c.fillRect(x + 3, S - 11, W - 6, 1); c.globalAlpha = 1;
-    for (let i = 0; i < 6; i++) circle(c, x + 7 + i * ((W - 14) / 5), S - 17, 1.4, '#7880aa');
-    c.beginPath(); c.ellipse(x + S, 6, W * 0.34, 3.6, 0, 0, Math.PI * 2);
-    c.fillStyle = '#04040a'; c.fill(); c.strokeStyle = ACCENT; c.lineWidth = 1.4; c.stroke();
-    // hojas de iris recogidas a los lados de la abertura
-    c.fillStyle = '#3d4366'; c.strokeStyle = LINE; c.lineWidth = 1;
-    for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) {
-      const x0 = x + S + sx * (W * 0.34 + 1 + k * 4);
-      c.beginPath(); c.moveTo(x0, 2); c.lineTo(x0 + sx * 4, 2); c.lineTo(x0 + sx * 2, 8); c.lineTo(x0 - sx, 8); c.closePath(); c.fill(); c.stroke();
+  const grad = lg(c, 0, 0, W, 0, [[0, '#101222'], [0.3, '#3d4366'], [0.46, '#6d76a2'], [0.72, '#2a2e4c'], [1, '#0a0b16']]);
+  // cuerpo (~86 % del ancho): paneles violeta a los lados y luz roja en el centro
+  const bw = Math.round(W * 0.86), bx = (W - bw) / 2;
+  const body = (y0: number, light: boolean) => {
+    c.fillStyle = grad; c.fillRect(bx, y0, bw, S - y0);
+    c.fillStyle = LINE; c.fillRect(bx, y0, 1.5, S - y0); c.fillRect(bx + bw - 1.5, y0, 1.5, S - y0);
+    for (const px of [bx + 3.5, bx + bw - 8.5]) {
+      c.fillStyle = VIOLET; c.fillRect(px, y0, 5, S - y0);
+      c.fillStyle = VIOLET_HI; c.globalAlpha = 0.55; c.fillRect(px + 1.2, y0, 1.2, S - y0); c.globalAlpha = 1;
     }
-    // chevrones de advertencia
-    c.strokeStyle = ACCENT; c.lineWidth = 1.5;
-    for (const sx of [-1, 1]) { const cx = x + S + sx * (S - 5); c.beginPath(); c.moveTo(cx, 12); c.lineTo(cx - sx * 3, 15); c.lineTo(cx, 18); c.stroke(); }
-  } else {
-    // cuerpo: paneles violeta a los lados y luz roja en el centro
-    c.fillStyle = grad; c.fillRect(x + 4, 0, W - 8, S);
-    c.fillStyle = LINE; c.fillRect(x + 4, 0, 2, S); c.fillRect(x + W - 6, 0, 2, S);
-    for (const px of [x + 8, x + W - 15]) {
-      c.fillStyle = VIOLET; c.fillRect(px, 0, 7, S);
-      c.fillStyle = VIOLET_HI; c.globalAlpha = 0.55; c.fillRect(px + 1.5, 0, 1.5, S); c.globalAlpha = 1;
-      c.fillStyle = LINE; c.fillRect(px - 1, 0, 1, S); c.fillRect(px + 7, 0, 1, S);
+    if (light) {
+      c.fillStyle = ACCENT; c.globalAlpha = 0.2; rr(c, W / 2 - 5, 9, 10, 14, 3); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = '#0b0c19'; rr(c, W / 2 - 3.5, 10.5, 7, 11, 2); c.fill();
+      c.fillStyle = ACCENT; rr(c, W / 2 - 2, 12, 4, 8, 1.2); c.fill();
     }
-    c.fillStyle = ACCENT; c.globalAlpha = 0.2; rr(c, x + S - 6, 8, 12, 15, 4); c.fill(); c.globalAlpha = 1;
-    c.fillStyle = '#0b0c19'; rr(c, x + S - 4, 10, 8, 11, 2.5); c.fill();
-    c.fillStyle = ACCENT; rr(c, x + S - 2.5, 11.5, 5, 8, 1.5); c.fill();
+  };
+  if (!top) { body(0, true); return; }
+  // bajo la boca asoma el inicio del cuerpo
+  body(SILO_RIM_H - 2, false);
+  // boca: borde con banda violeta, remaches y abertura con aro rojo
+  const R = SILO_RIM_H;
+  rr(c, 0.5, 1.5, W - 1, R - 1.5, 4); c.fillStyle = grad; c.fill();
+  c.strokeStyle = LINE; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = VIOLET; c.fillRect(2, R - 7, W - 4, 3);
+  c.fillStyle = VIOLET_HI; c.globalAlpha = 0.6; c.fillRect(2, R - 7, W - 4, 1); c.globalAlpha = 1;
+  for (let i = 0; i < 5; i++) circle(c, 5 + i * ((W - 10) / 4), R - 11.5, 1, '#7880aa');
+  c.beginPath(); c.ellipse(W / 2, 5, W * 0.3, 2.6, 0, 0, Math.PI * 2);
+  c.fillStyle = '#04040a'; c.fill(); c.strokeStyle = ACCENT; c.lineWidth = 1.2; c.stroke();
+  // hojas de iris recogidas a los lados de la abertura
+  c.fillStyle = '#3d4366'; c.strokeStyle = LINE; c.lineWidth = 0.8;
+  for (const sx of [-1, 1]) {
+    const x0 = W / 2 + sx * (W * 0.3 + 0.5);
+    c.beginPath(); c.moveTo(x0, 2); c.lineTo(x0 + sx * 3, 2); c.lineTo(x0 + sx * 1.5, 7); c.lineTo(x0 - sx, 7); c.closePath(); c.fill(); c.stroke();
   }
+  // chevrones de advertencia
+  c.strokeStyle = ACCENT; c.lineWidth = 1.2;
+  for (const sx of [-1, 1]) { const cx = W / 2 + sx * (W / 2 - 4.5); c.beginPath(); c.moveTo(cx, 8.5); c.lineTo(cx - sx * 2.2, 10.5); c.lineTo(cx, 12.5); c.stroke(); }
 }
 /** Cristal de rebote: gema facetada rosa-cian sobre una base metálica, con brillo. */
 function drawBounce(c: Ctx, x: number) {
@@ -395,13 +412,8 @@ function drawTileset(c: Ctx) {
   drawBox(c, at(7), true);      // 7 Used
   drawSolid(c, at(8));          // 8 Solid
   drawPlatform(c, at(9));       // 9 Platform
-  // 10-11 boca de tubo, 12-13 cuerpo de tubo — se dibujan juntos en un lienzo auxiliar
-  const tmp = document.createElement('canvas'); tmp.width = TILE * 2; tmp.height = TILE * 2;
-  const t = tmp.getContext('2d')!;
-  drawPipe(t, 0, true);
-  t.save(); t.translate(0, TILE); drawPipe(t, 0, false); t.restore();
-  c.drawImage(tmp, 0, 0, TILE * 2, TILE, at(10), 0, TILE * 2, TILE);
-  c.drawImage(tmp, 0, TILE, TILE * 2, TILE, at(12), 0, TILE * 2, TILE);
+  // 10-11 silo: el tile queda transparente (solo colisión); se dibuja con las texturas
+  // 'silo-top' / 'silo-body', más anchas que el tile, que GameScene coloca encima. 12-13 libres.
   drawGroundFill(c, at(14));    // 14 suelo de relleno (debajo de otro suelo)
   drawBounce(c, at(15));        // 15 Cristal de rebote
   // 0 queda transparente.
@@ -492,6 +504,8 @@ export function generateAllTextures(s: Phaser.Scene) {
   makeNova();
   makeItems();
   tex('tiles', TILESET_COUNT * TILE, TILE, drawTileset);
+  tex('silo-top', SILO_W, TILE, c => drawSilo(c, true));
+  tex('silo-body', SILO_W, TILE, c => drawSilo(c, false));
   makeBackgrounds();
   makeUi();
 }
