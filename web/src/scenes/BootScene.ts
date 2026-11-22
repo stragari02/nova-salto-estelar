@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { TILE } from '../config';
-import { generateAllTextures, TILESET_COUNT } from '../art/TextureFactory';
+import { generateAllTextures, TILESET_COUNT, TILE_THEMES } from '../art/TextureFactory';
 import { rasterizeNova } from '../art/NovaSprites';
 import { rasterizeEnemies } from '../art/EnemySprites';
 import { rasterizePortal } from '../art/PortalSprites';
 import { generateMapArt } from '../art/MapArt';
+import { generateBossArt } from '../art/BossArt';
 import { WORLDS } from '../data/levels';
 
 /** Carga los PNG de reemplazo (si hay) y genera el resto del arte por código. */
@@ -31,9 +32,13 @@ export class BootScene extends Phaser.Scene {
     await Promise.all([rasterizeNova(this), rasterizeEnemies(this), rasterizePortal(this)]);   // diseños aprobados
     generateAllTextures(this);   // el resto del arte (y respaldo de Nova si algo falló)
     generateMapArt(this, WORLDS.map(w => w.theme));   // fondos y retos del Mapa Estelar
+    generateBossArt(this);                             // jefes del Imperio Gremlin
     // Frames numerados del tileset (para dibujar un tile suelto, p.ej. al golpear un bloque)
-    const t = this.textures.get('tiles');
-    for (let i = 0; i < TILESET_COUNT; i++) if (!t.has(String(i))) t.add(i, 0, i * TILE, 0, TILE, TILE);
+    for (const key of ['tiles', ...TILE_THEMES.map(th => `tiles-${th}`)]) {
+      if (!this.textures.exists(key)) continue;
+      const t = this.textures.get(key);
+      for (let i = 0; i < TILESET_COUNT; i++) if (!t.has(String(i))) t.add(i, 0, i * TILE, 0, TILE, TILE);
+    }
     this.scene.start('Title');
   }
 }

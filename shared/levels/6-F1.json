@@ -1,0 +1,30 @@
+{
+  "id": "6-F1",
+  "name": "Fortaleza de Escarcha",
+  "world": 6,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 140,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                    SSSSSSS                                                                                                                                                                                                     S",
+    "                    SSSSSSS                                                                                                                                                                                                     S",
+    "                    SSSSSSS                         *                        ooo                                                                                                                                                S",
+    "                    SSSSSSS                                                  ===                                                                          ooo                                                                   S",
+    "                    SSSSSSS                                             ooo        ooo            oo                                                       *                                                                    S",
+    "                    SSSSSSS                                             ===        ===                        *                                           ===                                                                   S",
+    "                    SSSSSSS                                                                      o  o                            SS    SS                                             ooo                                       S",
+    "                    SSSSSSS               BMB                                                                                    SS    SS      SS                                     ===                                       S",
+    "      M                       oo                              GGGGGGGGG                  GGGGGGGG                        R       SS    SS      SS                                ooo        ooo                                 S",
+    "           ooooooo                                         GGGGGGGGGGGG                  GGGGGGGG    GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG   GGGGGGGGGGGG                 ===        ===                                 S",
+    "                     ooooo               w     w    J   GGGGGGGGGGGGGGG                  GGGGGGGG    GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG   GGGGGGGGGGGGGGG                                                             S",
+    "   P            e               GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGG    GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG   GGGGGGGGGGGGGGGGG                                                   X    F  S",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGLLLLGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGLLLLGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

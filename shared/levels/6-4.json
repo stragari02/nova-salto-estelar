@@ -1,0 +1,30 @@
+{
+  "id": "6-4",
+  "name": "Sombra de Caronte",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 115,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                          *                                                             ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                               ooo                                      ",
+    "                                                                                                                                                                                               ===                                      ",
+    "                                                                                                                                                                               B?BMB      ooo               p                           ",
+    "                                                                                                                                                                                          ===               [                           ",
+    "                             ooo                 ooo                                                                                                                                                        {                           ",
+    "                             ===                  *                                                                                        oooooo   B?B?B                 J      e                          {                           ",
+    "                   b    ooo        ooo           ===                                oooooo                *               b                     w                GGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGG                        ",
+    "                        ===        ===                                                 e     oooooooo                       p             GGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGG                      ",
+    "                                                                                   GGGGGGG                                  [             GGGGGGG        e GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGG                    ",
+    "   P        w                                                w                 g GGGGGGGGG          g                R    g {       g   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

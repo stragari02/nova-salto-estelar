@@ -1,0 +1,30 @@
+{
+  "id": "5-F1",
+  "name": "Fortaleza Celeste",
+  "world": 5,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 7,
+  "time": 300,
+  "parTime": 130,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS    *             SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS            *                            SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "                       SSSSSSSSSS                                         SSSSSSSS                                                           SSSSSSSSS                  SSSSSSSSSS                                   S",
+    "      M                SSSSSSSSSS                                         SSSSSSSS                                                  B?B?B                         b                                                  S",
+    "                                     b                                                                             *                                                                                                 S",
+    "                                   oooooo                        SS                                                                           ooooooo                    oooooooo                                    S",
+    "   P                    oooooooo                           SS    SS        oooooo      SS      SS      SS                     R       e e                 J     ee                      eg                   X    F  S",
+    "GGGGGGGGGGGGGGLLL                   w w      J      w  g   SS    SSLLL                 SSLL    SSLLL   SSLLL      LLL     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGLLGGGGGGLLLGGGGGLLLGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

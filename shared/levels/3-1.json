@@ -1,0 +1,30 @@
+{
+  "id": "3-1",
+  "name": "Grietas de Hielo",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 100,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                              oooo                                                                                                                       ",
+    "                                                     *                           g                                                                                                                       ",
+    "                                                                             GGGGGG                                                                ooo                  ooo                              ",
+    "                    ooo                                                      GGGGGG                                                                 *                   ===                              ",
+    "                    ===                                                      GGGGGGGG        *                 GG  G                               ===             ooo       ooo                         ",
+    "              ooo         ooo                                      oooo      GGGGGGGG                         GGG  GG                                     oooo     ===       ===                         ",
+    "              ===         ===                                                GGGGGGGGGG                      GGGG  GGG       ooooooo                                                                     ",
+    "                                                                       e  J  GGGGGGGGGG                 R   GGGGG  GGGG                                    e                                             ",
+    "   P                                                        GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG  GGGGG            e      GGGGGGGGGGGGGGGGGGGGGGG                 GGGG           F      ",
+    "GGGGGGGGGGGGG                   GGGGGGGGG            J   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG                   GGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

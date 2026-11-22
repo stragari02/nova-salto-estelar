@@ -1,0 +1,30 @@
+{
+  "id": "7-2",
+  "name": "Raíces Metálicas",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 115,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                      ooo            ooo                                    o                                                                                                                           ",
+    "                                                      ===             *              oooooo                o o          *                                                       *                                                       ",
+    "                                                ooo                  ===             g w      oooooooo    o   o                           b         oooooooo                          ooo                                               ",
+    "                                                ===                           p     GGGGGGG                                                 p           w                                                                               ",
+    "                                                                              [     GGGGGGG           w                                     [      GGGGGGGGG                                                                            ",
+    "                     b                                                        {   GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGG    R      e {    GGGGGGGGGGG                                                                            ",
+    "             p    oooo    p         GGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                        bK?                        p                      ",
+    "             [            [      GGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                               p                [                      ",
+    "   P       g {       g    {   GGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                            [                {               F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG         J     g         {         e      {    GGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

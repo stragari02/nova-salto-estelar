@@ -13,13 +13,14 @@ export enum T {
   Used = 7,
   Solid = 8,
   Platform = 9,   // atravesable desde abajo
-  SiloTop = 10, SiloBody = 11,   // silo de 1 tile de ancho (boca y cuerpo); 12-13 libres
+  SiloTop = 10, SiloBody = 11,   // silo de 1 tile de ancho (boca y cuerpo)
+  Lava = 12,      // no sólida: tocarla es mortal (fortalezas, Núcleo Gremlin); 13 libre
   // 14 está reservado en el tileset para el suelo de relleno (solo visual)
   Bounce = 15,    // Cristal de rebote: sólido; al caer encima lanza muy alto
 }
 
 export function isSolid(t: number): boolean {
-  return t !== T.Empty && t !== T.Platform;
+  return t !== T.Empty && t !== T.Platform && t !== T.Lava;
 }
 export function isBumpable(t: number): boolean {
   return t === T.Brick || t === T.BoxCoin || t === T.BoxPower || t === T.BoxLife || t === T.BoxMulti;

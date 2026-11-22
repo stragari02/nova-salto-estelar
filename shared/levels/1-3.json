@@ -1,0 +1,30 @@
+{
+  "id": "1-3",
+  "name": "Puentes de Luz",
+  "world": 1,
+  "theme": "pradera",
+  "kind": "nivel",
+  "difficulty": 1,
+  "time": 300,
+  "parTime": 95,
+  "music": "pradera",
+  "rows": [
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                       ooooo                                                                                                    ",
+    "                                                                                                                                                                                                ",
+    "                                                                                      GGGGGGG                                                                        oooo                       ",
+    "                                                                                      GGGGGGG                                                                                                   ",
+    "                             ooo                ooo                       oooooo      GGGGGGGGG                                      ooo            ooo             GGGGGG                      ",
+    "                             ===                 *                                    GGGGGGGGG                                       *             ===             GGGGGG                      ",
+    "             ?B?       ooo         ooo          ===                         e      J  GGGGGGGGGGG        *                 ooooo     ===       ooo                  GGGGGGGG                    ",
+    "                       ===         ===                            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                            e                 ===                  GGGGGGGG                    ",
+    "                                                               GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                       GGGGGG                                    GGGGGGGGGG                  ",
+    "   P           g                                          e  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 R   GGGGGGGG                                 J  GGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

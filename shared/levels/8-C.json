@@ -1,0 +1,30 @@
+{
+  "id": "8-C",
+  "name": "Castillo del Rey Gremlin",
+  "world": 8,
+  "theme": "castillo",
+  "kind": "castillo",
+  "difficulty": 10,
+  "time": 400,
+  "parTime": 170,
+  "music": "castillo",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                    *                         SSSSSS                                                                                            *                  SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                              SSSSSS                                                                                                               SSSSSSSSS          SSSSSSSS                                                 S",
+    "                                                                                 ooo          SSSSSS              o                                                                                                SSSSSSSSS          SSSSSSSS                                                 S",
+    "      M            BbB                                                           ===          SSSSSS             o o         *                b                            ?B?      o                              SSSSSSSSS          SSSSSSSS                                                 S",
+    "           oooo             SS                                              ooo                                 o   o                                            SS                                                                                                                            S",
+    "                            SS   SS                         SS              ===                                                                        SS   SS   SS                o o                                                                                                         S",
+    "   P        we      gge     SS   SS                  SS     SS                                 oooo    GGGGGGGGG                        R       w gg   SS   SS   SS        w e  g                                   ooooooo            oooooo     SS   SS   SS                         Z    F  S",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLL          SSLL   SS      J      LLLLLLLLLLLL              GGGGGGGGGGGLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGLLL          J       LLLL                   LL                 SS   SS   SSLLL   GGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

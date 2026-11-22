@@ -1,0 +1,30 @@
+{
+  "id": "6-6",
+  "name": "Cuevas de Nitrógeno",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 115,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                   ",
+    "                                                                                                                                                                                                                                   ",
+    "                                                                                                                                                                                                                                   ",
+    "                                                                                                                                                                                                                                   ",
+    "                                                              b                                      b                                                                                                                             ",
+    "                                                                                                                                                                                *                                                  ",
+    "                          ooooo                              ooooo                               oooo                                                                                                                              ",
+    "                              g                                g                                  w                                                                                                                                ",
+    "                         GGGGGGG                 ooo        GGGGGGG                             GGGGGG                                                         ooo                                     ooo                         ",
+    "              o          GGGGGGG                  *         GGGGGGG                             GGGGGG                                                         ===                                     ===                         ",
+    "                         GGGGGGGGG     B?bMB     ===        GGGGGGGGG      b         ?K?        GGGGGGGG        *                            B?B?B       ooo        ooo              b           ooo                               ",
+    "             o o         GGGGGGGGG                          GGGGGGGGG        p                  GGGGGGGG                                                 ===        ===                 p        ===                               ",
+    "                         GGGGGGGGGGG                        GGGGGGGGGGG      [                  GGGGGGGGGG                                                                              [                                          ",
+    "                      J  GGGGGGGGGGG      g              J  GGGGGGGGGGG    w {            g  J  GGGGGGGGGG                 R                   g                                J     w {                                          ",
+    "   P            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGG             GGGG           F      ",
+    "GGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

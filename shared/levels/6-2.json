@@ -1,0 +1,30 @@
+{
+  "id": "6-2",
+  "name": "Llanura Helada",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 115,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                         ",
+    "                                                ooo                     ooo                                                                                          *                                                                   ",
+    "                                                 *                      ===                                                                                                                                    ooo                       ",
+    "                                                ===               ooo         ooo         ?B?       b          *               b  p       GG  G                                                                   w                      ",
+    "                                                        oo        ===         ===                 oooooooo                        [      GGG  GG                                                              GGGGG                      ",
+    "                            ooooooo                                                                                               {     GGGG  GGG                             oo                              GGGGG                      ",
+    "                             g   g                                                        w         g                     R     w {    GGGGG  GGGG                                                bMB         GGGGGGG                    ",
+    "                           GGGGGGGG    GGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG       ooooooo            o  o                             GGGGGGG                    ",
+    "                           GGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG                                                          GGGGGGGGG                  ",
+    "   P                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG           g    J                       g          g  J  GGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "1-4",
+  "name": "Cráteres Saltarines",
+  "world": 1,
+  "theme": "pradera",
+  "kind": "nivel",
+  "difficulty": 2,
+  "time": 300,
+  "parTime": 95,
+  "music": "pradera",
+  "rows": [
+    "                                                                                                                                                                                              ",
+    "                                                                                                                                                                                              ",
+    "                                                                                                                                                                                              ",
+    "                                                                                                                                     *                                                        ",
+    "                                                                                                                                                                                              ",
+    "                                             *                    ooooo                                                                                                                       ",
+    "                                                                                                                         ooo                                                                  ",
+    "                                                                 GGGGGGG                                                 ===                                                                  ",
+    "                                                                 GGGGGGG                        *                  ooo                                           p                            ",
+    "                                                    oooooo       GGGGGGGGG                                         ===                                           [                            ",
+    "                       o           ooooo               e         GGGGGGGGG                                                                                       {                            ",
+    "             ooooo                                 GGGGGGG       GGGGGGGGGGG                               R                         J            e     GGGGGGGGGGGGGG                        ",
+    "                      o o         GGGGGG           GGGGGGG    J  GGGGGGGGGGG          GGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG                      ",
+    "            GGGGGG                GGGGGG     J   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG                    ",
+    "   P      GGGGGGGG              GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "3-9",
+  "name": "Costa de Júpiter",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 110,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                          *                             oo                               ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                       o  o                              ",
+    "                                                ooo            ooo                                                                                                                                                       ",
+    "                                                 *             ===                                                                                                                                                       ",
+    "                                      BUB       ===       ooo       ooo           ooooo     B?B?B       *                 p     b      ?K?        p                        GGGGGGGGGGGG    GGGGGG                        ",
+    "                          ooooooo                         ===       ===               w                                   [    oooo               [                     GGGGGGGGGGGGGGG    GGGGGGGG                      ",
+    "                            g                                                    GGGGGG                                   {                       {                   GGGGGGGGGGGGGGGGG    GGGGGGGGGG                    ",
+    "   P                     GGGGGGGG    g                                         GGGGGGGG         g                  R    e {      g      g       e {       J      e  GGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGG         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

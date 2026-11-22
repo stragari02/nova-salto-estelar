@@ -71,4 +71,8 @@ export const Sfx = {
   move() { tone('triangle', 440, 520, 0.05, 0.2); },
   pause() { tone('square', 880, 440, 0.1, 0.15); },
   skid() { noise(0.08, 0.12, 2000); },
+  bossHit() { tone('square', 220, 80, 0.25, 0.4); noise(0.18, 0.4, 900); },
+  bossShot() { tone('sawtooth', 300, 700, 0.12, 0.15); },
+  bossDown() { noise(0.9, 0.5, 300); [392, 330, 262, 196].forEach((f, i) => tone('square', f, f * 0.7, 0.18, 0.25, i * 0.15)); },
+  bossWake() { tone('sawtooth', 110, 220, 0.5, 0.25); tone('square', 165, 330, 0.5, 0.15, 0.1); },
 };

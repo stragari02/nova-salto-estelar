@@ -1,0 +1,30 @@
+{
+  "id": "5-7",
+  "name": "Puente de Hielo Anular",
+  "world": 5,
+  "theme": "cielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 115,
+  "music": "cielo",
+  "rows": [
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                          ooooo                         ",
+    "                                                                                                                                                                                                                                        ",
+    "                                                                       *                                                                                                 ooo            ooo                                             ",
+    "                ooooo                                                                                                                                        oo           *             ===                                             ",
+    "                 e                                                                                                                                B?BMB                  ===       ooo       ooo          B?BMB                         ",
+    "               GGGGGGG                              ooo                                        ooo                                                          o  o                   ===       ===                                        ",
+    "               GGGGGGG                              ===                                        ===                                                                                                                                      ",
+    "               GGGGGGGGG       GG  G           ooo        ooo                 B?B?B       ooo        ooo            *                                    e                                                    e                         ",
+    "               GGGGGGGGG      GGG  GG          ===        ===                             ===        ===                                GGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGG                      ",
+    "               GGGGGGGGGGG   GGGG  GGG                                                                                               GGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGG                    ",
+    "   P        J  GGGGGGGGGGG  GGGGG  GGGG                                J          g                                            R   GGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

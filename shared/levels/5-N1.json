@@ -1,0 +1,30 @@
+{
+  "id": "5-N1",
+  "name": "Nave Gremlin V",
+  "world": 5,
+  "theme": "nave",
+  "kind": "nave",
+  "difficulty": 7,
+  "time": 300,
+  "parTime": 135,
+  "music": "nave",
+  "rows": [
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                          S",
+    "                                                                                                                                                                                                                          S",
+    "                                                                                                                                                                                                                          S",
+    "                                                                                                                                                                                                                          S",
+    "                                             ooo     b             b                                                                                       ooo                                                            S",
+    "                                 b            *                            b                                                                                *                                                             S",
+    "                                    b        ===                p                                  *                                                       ===                b                                           S",
+    "                                   p                            [                                                                 b                                                                                       S",
+    "      M                            [                   g w     e{   e     we             wg                                                                          p               eg                                   S",
+    "                                   {g g            SSSSSSS  SSSSSSSSS   SSSSSSSS  SSSSSSSSSS                  R                                   ww                 [         e e  SSSSSS                                S",
+    "               e       w    g   SSSSSSS   SSSSSSSSSSSSSSSS  SSSSSSSSS   SSSSSSSS  SSSSSSSSSS   SSS   SSSSSSSSSSSSS          ge    w  g       SSSSSSS    SSSSSSSSS g  {    SSSSSSSS  SSSSSS                                S",
+    "   P      SSSSSSSSS   SSSSSSSS  SSSSSSS   SSSSSSSSSSSSSSSS  SSSSSSSSS   SSSSSSSS  SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS  SSSSSSSSS    SSSSSSS    SSSSSSSSSSSSSSSS  SSSSSSSS  SSSSSS   SS                   Y    F  S",
+    "SSSSSSSSSSSSSSSSSSS   SSSSSSSS  SSSSSSS   SSSSSSSSSSSSSSSS  SSSSSSSSS   SSSSSSSS  SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS  SSSSSSSSS    SSSSSSS    SSSSSSSSSSSSSSSS  SSSSSSSS  SSSSSS   SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS   SSSSSSSS  SSSSSSS   SSSSSSSSSSSSSSSS  SSSSSSSSS   SSSSSSSS  SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS  SSSSSSSSS    SSSSSSS    SSSSSSSSSSSSSSSS  SSSSSSSS  SSSSSS   SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

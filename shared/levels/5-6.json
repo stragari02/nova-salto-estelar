@@ -1,0 +1,30 @@
+{
+  "id": "5-6",
+  "name": "División de Cassini",
+  "world": 5,
+  "theme": "cielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 115,
+  "music": "cielo",
+  "rows": [
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                              ooo                                                                    ",
+    "                                                                                                                                                               *                                                                     ",
+    "                                                                                                                                       ooo                    ===                                                                    ",
+    "                                               *                                          ooo                                                                                                                                        ",
+    "                                                                                          ===                                b                                                   oooooo     b p                                      ",
+    "                oooo                                                         p       ooo                  *                                                                        e  w       [        p                             ",
+    "                 e                                                           [       ===                                    ooooooo    ?b?            GGGGGGGGGGGGGG            GGGGGGG       {        [                             ",
+    "               GGGGGG                                                        {                                              gg                     GGGGGGGGGGGGGGGGGGG        GGGGGGGGG     g {      g {                             ",
+    "               GGGGGG                                 oooooooo             w {                                             GGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                          ",
+    "               GGGGGGGG              oo                     w       GGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGG    R   GGGGGGGGGG        e GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                        ",
+    "               GGGGGGGG     ooooo                    GGGGGGGGG    GGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      ",
+    "               GGGGGGGGGG                      J   GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P        J  GGGGGGGGGG    e         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

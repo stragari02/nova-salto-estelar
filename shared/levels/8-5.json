@@ -1,0 +1,30 @@
+{
+  "id": "8-5",
+  "name": "Laberinto de Tubos",
+  "world": 8,
+  "theme": "nucleo",
+  "kind": "nivel",
+  "difficulty": 9,
+  "time": 400,
+  "parTime": 125,
+  "music": "nucleo",
+  "rows": [
+    "                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                             ",
+    "                   b                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                             ",
+    "                oooo                                                                                                                                                                                                                                         ",
+    "                   e                                                                                                                                                                                                                                         ",
+    "               GGGGGG                ooo               ooo                                    ooo                                                  ooo                                                                                                       ",
+    "               GGGGGG                ===                *                                     ===                                                  ===                               ooo                                        ooo                          ",
+    "               GGGGGGGG        ooo         ooo         ===                               ooo       ooo                     *                  ooo                  p      o           *                                         ===                          ",
+    "               GGGGGGGG        ===         ===                  SS    SS      SS         ===       ===            p                           ===                  [                 ===               ??                  ooo                               ",
+    "               GGGGGGGGGG                                       SS    SS      SS                                  [                                                {     o o                   p                           ===                               ",
+    "   P        J  GGGGGGGGGG                                       SS    SS      SS                                  {                   R                            {                           [                                                      F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGLLGGGGGGLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGLLL                   {      e        LLL        LLLLLLLLLLL      GGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGLLGGGGGGLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

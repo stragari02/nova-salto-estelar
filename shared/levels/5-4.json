@@ -1,0 +1,30 @@
+{
+  "id": "5-4",
+  "name": "Islas Flotantes",
+  "world": 5,
+  "theme": "cielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 110,
+  "music": "cielo",
+  "rows": [
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                          ooo                oo                                               ",
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                    ooo                                                       ",
+    "                                                                                  oooo                                                ooo                            *                                                        ",
+    "                                                                                   e                                                                      ?B?b      ===      ??       oooooo        b                         ",
+    "                   ooo                             ooo            ooo            GGGGGG               ooo                                                                                w     oooooooo                       ",
+    "                   ===                oo            *             ===            GGGGGG               ===                                                                            GGGGGGG                                  ",
+    "              ooo       ooo                        ===       ooo                 GGGGGGGG        ooo                *                 ?b?                  g                 g     GGGGGGGGG         g                        ",
+    "              ===       ===          o  o                    ===                 GGGGGGGG        ===                                            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      ",
+    "                                                                                 GGGGGGGGGG                                                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P                                                                          J  GGGGGGGGGG                                    R      g     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG                GGGGGGGG    GGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG                GGGGGGGG    GGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

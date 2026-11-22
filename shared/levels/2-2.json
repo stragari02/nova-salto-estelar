@@ -1,0 +1,30 @@
+{
+  "id": "2-2",
+  "name": "Torbellinos",
+  "world": 2,
+  "theme": "desierto",
+  "kind": "nivel",
+  "difficulty": 2,
+  "time": 300,
+  "parTime": 95,
+  "music": "desierto",
+  "rows": [
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                                                                            ",
+    "                                                                                                                                        *                                                   ",
+    "                                                                                                                                                                                            ",
+    "                                                                      ooo                                             GG  G                                                                 ",
+    "                            GG  G            ooo                      ===                                            GGG  GG                                                                ",
+    "                           GGG  GG            *       ooooo      ooo        ooo            *                        GGGG  GGG                                                               ",
+    "                          GGGG  GGG          ===         g       ===        ===                                    GGGGG  GGGG                        ?K?       GG  G                       ",
+    "                         GGGGG  GGGG                 GGGGGG                                                 GGGGGGGGGGGG  GGGGG                                GGG  GG                      ",
+    "                   GGGGGGGGGGG  GGGGG                GGGGGG                                           R   GGGGGGGGGGGGGG  GGGGGG                              GGGG  GGG                     ",
+    "   P        e   GGGGGGGGGGGGGG  GGGGGG             GGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG       J        g    g      GGGGG  GGGG             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

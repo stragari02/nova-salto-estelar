@@ -1,0 +1,30 @@
+{
+  "id": "8-7",
+  "name": "Puertas del Núcleo",
+  "world": 8,
+  "theme": "nucleo",
+  "kind": "nivel",
+  "difficulty": 10,
+  "time": 400,
+  "parTime": 135,
+  "music": "nucleo",
+  "rows": [
+    "                                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                               ooo                                                                                                           ",
+    "                                                                                                                                                                                          *                                                                                  ",
+    "                                                              *                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                                                             ",
+    "                                                                                                                                                               bMB      p                                                              ooo                                   ",
+    "                                                                      o                                ooo                                                              [                         oo                                   ===                                   ",
+    "                                                                                      o                ===                                                              {                                             BMB        ooo         ooo                             ",
+    "                                                 oooooooo            o o      oooo                ooo        ooo             *                           g      e     g {                        o  o        ooooo               ===         ===                             ",
+    "                                                 g      g                            o o          ===        ===                                  GGGGGGGGGGGGGGGGGGGGGGGGGG                                                                                                 ",
+    "              SS   SS                           GGGGGGGGG                      g                                                               GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           J                    g        w                                                    ",
+    "              SS   SS      SS                   GGGGGGGGG     J         GGGGGGGGGGGGG                                                   R   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGG                    ",
+    "   P          SS   SS      SS                 GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGG   GGGGGGGGG                  GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGLLGGGGGGLLLGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGLLLGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGLLGGGGGGLLLGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGLLLGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

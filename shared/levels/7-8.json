@@ -1,0 +1,30 @@
+{
+  "id": "7-8",
+  "name": "Nido de Bólidos",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 120,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                   *                                                                                                                            *                                                          ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                           ",
+    "                                                                                                       ooo                                                                                                                                 ",
+    "                                 o                                                                     ===                                                                                              b                                  ",
+    "             ooooooo      p                ??                                                    ooo        ooo           *                                ooooooo     BMB             GG  G                                               ",
+    "             w w          [     o o                        p      oo                 oo          ===        ===                              p      p        g   w                    GGG  GG          oooooooo                            ",
+    "            GGGGGGGG      {                                [                                                                                 [      [     GGGGGGGG                   GGGG  GGG           w    w       p                    ",
+    "            GGGGGGGG   g  {               g        J       {                   g                                                     R       {      {   GGGGGGGGGG          e   J   GGGGG  GGGG       GGGGGGGGG       [                    ",
+    "   P      GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGG  GGGGGGGGG                  GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG    GGGGGGGGGGG       {             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGG  GGGGGGGGG                  GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGG  GGGGGGGGG                  GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

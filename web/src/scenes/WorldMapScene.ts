@@ -16,7 +16,10 @@ const TILE_COLORS: Record<string, number> = {
   G: 0xa8a4c6,B: 0x6a7ee0, '?': 0xffc21f, M: 0xffc21f, U: 0xffc21f, K: 0x6a7ee0, S: 0xc0c8e8, '=': 0x5ff5e0,
   J: 0xff7ad8, '[': 0x6a4ccf, ']': 0x6a4ccf, '{': 0x4a3a8a, '}': 0x4a3a8a, o: 0xffe680, '*': 0xff7af0,
   e: 0xd872ff, g: 0x8ef25a, w: 0xffffff, p: 0xff6ab0, F: 0x7ff6ff, R: 0x4cff7a, P: 0xff8a3d,
+  L: 0xff6a2a, X: 0xff2b6a, Y: 0xff2b6a, Z: 0xff2b6a, b: 0xff7ab0,
 };
+/** Jefe que espera al final de cada tipo de reto. */
+const BOSS_OF: Record<string, string> = { fortaleza: 'Guardián Gremlin', nave: 'Capitán Gremlin', castillo: 'Rey Gremlin' };
 
 // Distribución de la pantalla
 const TOP_H = 32;                       // barra superior
@@ -151,6 +154,8 @@ export class WorldMapScene extends Phaser.Scene {
       img.on('pointerdown', () => { if (this.sel === idx) this.play(); else this.select(idx); });
       const label = nd.type === 'nivel' ? nd.id : nd.type === 'fortaleza' ? 'Fortaleza' : nd.type === 'castillo' ? '♛ Castillo' : '✈ Nave';
       txt(this, x, y + 20, label, 11, unlocked ? '#ffffff' : '#a8a0c8').setOrigin(0.5, 0).setDepth(3);
+      // Retos con jefe (fortalezas, naves, castillo): marca de peligro
+      if (nd.type !== 'nivel') txt(this, x + 20, y - 26, '☠', 13, '#ff4c6d').setOrigin(0.5).setDepth(3);
       // Retos logrados: estrellas (obligatorios) y moneda (contrarreloj opcional)
       const lv = getLevel(nd.level);
       [rec.cleared, rec.fragments.every(Boolean)].forEach((d, k) => { if (d) this.add.image(x - 22 + k * 11, y - 18, 'fragment').setScale(0.28).setDepth(3); });
@@ -246,7 +251,12 @@ export class WorldMapScene extends Phaser.Scene {
     const c = this.card;
     c.worldTitle.setText(`MUNDO ${w.id} · ${w.name.toUpperCase()}`);
     c.name.setText(`${n.data.id}  ${n.data.name}`);
-    c.type.setText(`${TYPE_LABEL[n.data.type]}${unlocked ? '' : '  ·  Bloqueado'}`);
+    // Tipo · dificultad (1-10, en 5 puntos) · jefe
+    const dif = lv?.difficulty ?? 1;
+    const dots = '●'.repeat(Math.ceil(dif / 2)) + '○'.repeat(5 - Math.ceil(dif / 2));
+    const boss = BOSS_OF[n.data.type] ? `  ·  Jefe: ${BOSS_OF[n.data.type]}` : '';
+    c.type.setText(`${TYPE_LABEL[n.data.type]}  ·  Dificultad ${dots}${boss}${unlocked ? '' : '  ·  Bloqueado'}`);
+    c.type.setColor(n.data.type === 'nivel' ? '#ffc21f' : '#ff7ab0');
     // Requisitos: ✔ cumplido · ○ pendiente
     if (!n.data.requires.length) {
       c.req.setText('Punto de partida: sin requisitos').setColor('#4cff7a');

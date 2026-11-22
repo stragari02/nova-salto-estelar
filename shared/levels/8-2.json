@@ -1,0 +1,30 @@
+{
+  "id": "8-2",
+  "name": "Lluvia de Meteoros",
+  "world": 8,
+  "theme": "nucleo",
+  "kind": "nivel",
+  "difficulty": 9,
+  "time": 400,
+  "parTime": 125,
+  "music": "nucleo",
+  "rows": [
+    "                                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                                           ",
+    "                                                                                                                     b                                                                                                                                     ",
+    "                                                                                                                                                                              ooooo                                                                        ",
+    "                                                                                                      ooo         ooo                                                            w             *                                                           ",
+    "                                                                                                                    g                                                        GGGGGGG                                                                       ",
+    "                                             ooo        ooo                        ooo                           GGGGG                                                       GGGGGGG                                                                       ",
+    "                                              w          *                         ===                           GGGGG                                                    J  GGGGGGGGG                                                                     ",
+    "                                            GGGGG       ===       BMB        ooo         ooo          ?B?        GGGGGGG        *                  BMB            GGGGGGGGGGGGGGGGGGGG                                                                     ",
+    "             GG  G             o            GGGGG                            ===         ===                     GGGGGGG                                        GGGGGGGGGGGGGGGGGGGGGGGG                           GGGGGGGGGG                              ",
+    "            GGG  GG           o o           GGGGGGG                                                              GGGGGGGGG                                   GGGGGGGGGGGGGGGGGGGGGGGGGGG                        GGGGGGGGGGGGG    GGGG                      ",
+    "           GGGG  GGG         o   o          GGGGGGG             w                                        e    J  GGGGGGGGG                 R      g       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    GGGGGGGGGGGGGGG    GGGGGG                    ",
+    "   P      GGGGG  GGGG                       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     J          GGGGGGGGGGGGGGGGGGG    GGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGLLGGGGGGGGGGGGLLLLL       J  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGLLGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "1-6",
+  "name": "Cielo Nocturno",
+  "world": 1,
+  "theme": "pradera",
+  "kind": "nivel",
+  "difficulty": 2,
+  "time": 300,
+  "parTime": 100,
+  "music": "pradera",
+  "rows": [
+    "                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                      ",
+    "                                                                                                                                      ooo                                                             ",
+    "                                                                                                                                       *                                                              ",
+    "                                                                                                                         oooooooo     ===              oooooooo      o                                ",
+    "                          oooo                                                                                                g              oooooo          e                                        ",
+    "                                                                                                                        GGGGGGGGG                     GGGGGGGGG     o o                               ",
+    "                         GGGGGG         ooo                                                                           GGGGGGGGGGG               e   GGGGGGGGGGG                                       ",
+    "                         GGGGGG          *                                                 *                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                  ",
+    "             ?K?         GGGGGGGG       ===        o                                                           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGG                        ",
+    "                         GGGGGGGG                             B?BMB                                         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGG                      ",
+    "                         GGGGGGGGGG               o o                              g                  R   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG                    ",
+    "   P            e     J  GGGGGGGGGG                                     GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG              e     GGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

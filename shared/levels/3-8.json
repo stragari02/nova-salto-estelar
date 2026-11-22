@@ -1,0 +1,30 @@
+{
+  "id": "3-8",
+  "name": "Faro de Europa",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 110,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                     *      ooo                                                          ",
+    "                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                  ooo                                    ",
+    "                                                                                                                                                                                  ===                                    ",
+    "                                           oooo                                                                                                            bBUB      p       ooo       ooo                               ",
+    "                                               w                                                                                           oooooo                    [       ===       ===                               ",
+    "                    ooo                   GGGGGG         ooo             ooo          o                                     p                                        {                                                   ",
+    "                    ===                   GGGGGG          *              ===                    *                           [                   e    J          g  g {                                                   ",
+    "              ooo                         GGGGGGGG       ===       ooo               o o                                 e  {         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGG                        ",
+    "              ===              ooooo      GGGGGGGG                 ===                                            GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGG                      ",
+    "                                          GGGGGGGGGG                                                       R   GGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG                    ",
+    "   P                             w     J  GGGGGGGGGG                                    GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGG   GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGG   GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

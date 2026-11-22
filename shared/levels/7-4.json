@@ -1,0 +1,30 @@
+{
+  "id": "7-4",
+  "name": "Pantano de Aceite",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 115,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                                                       ",
+    "                            ooooo                  ooo            ooo                                                                o                                                                                                 ",
+    "                                 e                  *             ===                      o                                                      p               GG  G            ooo                                                 ",
+    "                           GGGGGGG                 ===       ooo                          o o           p        *                  o o           [        p     GGG  GG            *                                                  ",
+    "                           GGGGGGG         p                 ===                 p       o   o          [                                         {        [    GGGG  GGG          ===       p       oooooooo      p                   ",
+    "                           GGGGGGGGG       [                                     [                      {                                         {        {   GGGGG  GGGG                   [              e      [                   ",
+    "                           GGGGGGGGG     w {                                  g  {                      {                   R          GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG                  {      GGGGGGGGG      {                   ",
+    "   P                       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG                 {    GGGGGGGGGGG      {            F      ",
+    "GGGGGGGGGGGG            J  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

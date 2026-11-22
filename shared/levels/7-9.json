@@ -1,0 +1,30 @@
+{
+  "id": "7-9",
+  "name": "Claro Estelar",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 135,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                *                                                                                        ",
+    "                                                             *                                                                                          ooooo                                                                    ooo                                     ",
+    "                ooooo                                                                                                                                                                                                            ===                                     ",
+    "                 w                                                                                                                                                                                                         ooo         ooo                               ",
+    "               GGGGGGG                                                                                                                                             oo                                                      ===         ===                               ",
+    "               GGGGGGG                                                                                                                           b      B?B?B                           ?K?        p     b                                                               ",
+    "               GGGGGGGGG        p                 oooooo                          p         o                                        oo                           o  o                             [    oooo                                                             ",
+    "               GGGGGGGGG        [     oooooooo        w             p             [        o o                     *                                                                               {            GGGGGGGGGG                   GGGGGG                      ",
+    "               GGGGGGGGGGG      {                GGGGGGG            [             {       o   o           p                                          e     e                    J     e            {        gGGGGGGGGGGGGG                   GGGGGGGG                    ",
+    "   P        J  GGGGGGGGGGG      {        g     GGGGGGGGG     J      {     e       {                       [                   R        GGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                {               GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

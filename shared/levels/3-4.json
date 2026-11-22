@@ -1,0 +1,30 @@
+{
+  "id": "3-4",
+  "name": "Corrientes Profundas",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 100,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                         oooo                                                                                             ooooo                                                          ",
+    "                                             g                                                                                              e                                                            ",
+    "                                        GGGGGG                                                       *                                   GGGGGGG                                                         ",
+    "                                        GGGGGG                                          oooooooo                                p        GGGGGGG                                                         ",
+    "                                        GGGGGGGG         ooo                                                         ooooooo    [        GGGGGGGGG         ooo                                           ",
+    "                                     J  GGGGGGGG          *                                g                                    {        GGGGGGGGG          *                                            ",
+    "                            GGGGGGGGGGGGGGGGGGGGGG       ===    B?B?B           GGGGGGGGGGGGGGGGGGGG   GGGGG    R     g       g {     J  GGGGGGGGGGG       ===               GG  G                       ",
+    "           oooooooo      GGGGGGGGGGGGGGGGGGGGGGGGG                           GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                        GGG  GG                      ",
+    "                      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                     GGGG  GGG                     ",
+    "   P             g  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                g  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                g   GGGGG  GGGG             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

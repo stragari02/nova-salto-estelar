@@ -1,0 +1,30 @@
+{
+  "id": "7-7",
+  "name": "Cascada de Engranajes",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 120,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                                ",
+    "                                                    *                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                                ",
+    "                                     b                                                                                                                                                                                                          ",
+    "                                                                                                                                                            oo                                                                                  ",
+    "                                  ooooo                    GG  G                                                                                oooooooo                            ooo                                                         ",
+    "                                   ge        p            GGG  GG                                                                                                                    *                                                          ",
+    "                                 GGGGGG      [           GGGG  GGG             o                                                                   g          GGGGGGG               ===                p                                        ",
+    "               p               GGGGGGGG    e {      J   GGGGG  GGGG                         ?K?                  *                      GGGGGGGGGGGGGGGGGGGG  GGGGGGGGG                                [        GGGGGGGG                        ",
+    "               [         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG          o o                   oooooooo                          GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGG                              {      GGGGGGGGGGGG                      ",
+    "               {       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG                                                              GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGG                      w    {   GGGGGGGGGGGGGGGGG                    ",
+    "   P         e {    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                      e             e                 R   GGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

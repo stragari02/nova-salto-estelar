@@ -1,0 +1,30 @@
+{
+  "id": "6-10",
+  "name": "Frontera del Cinturón",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 125,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                                                      ",
+    "                                                                                                                                                            ooo                                                                                       ",
+    "                                                   *                                                                                                                                                                                                  ",
+    "                                          oo                                                                                                                            ooo                                                                           ",
+    "                                                                                                                                                                         w                                                                            ",
+    "                                                                                             ooo                                                            ?K?        GGGGG                                                                          ",
+    "                                                                                             ===                                                     p                 GGGGG                                                                          ",
+    "                                          ??                       b        ooooo      ooo                   *                                       [                 GGGGGGG         ooo                          ooo                               ",
+    "                                                                 ooooooo               ===                                                       g   {      g       J  GGGGGGG          *         o                 ===                               ",
+    "                      BMB                                                  GGGGGG                                                         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG       ===       o o           ooo        ooo                         ",
+    "                                            g      J          e      e   GGGGGGGG                                       R              GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                o   o          ===        ===                         ",
+    "                                GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                                    ",
+    "   P              w  e       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

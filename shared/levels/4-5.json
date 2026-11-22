@@ -1,0 +1,30 @@
+{
+  "id": "4-5",
+  "name": "Cañón del Kraken",
+  "world": 4,
+  "theme": "gigante",
+  "kind": "nivel",
+  "difficulty": 5,
+  "time": 300,
+  "parTime": 110,
+  "music": "gigante",
+  "rows": [
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                              *                                                         ",
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                   oooo                                                                                 ",
+    "                                                *                                                                                   e                                                                                   ",
+    "                                                                         b                                                        GGGGGG                                                                                ",
+    "                                                           b                                                                      GGGGGG                                                                                ",
+    "                             ooo                                         ooooo   B?BMB      p        *                            GGGGGGGG                         oooooooo                                             ",
+    "                             ===                       ooooo             e                  [                        ooooooo      GGGGGGGG                                                                              ",
+    "                        ooo       ooo                    e              GGGGGG              {                                     GGGGGGGGGG                  J       g                                                 ",
+    "               p        ===       ===                 GGGGGG            GGGGGG    e         {                   R      g       J  GGGGGGGGGG          GGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGG                              ",
+    "               [                                      GGGGGG      e   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGG                            ",
+    "   P           {                                J   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGG                   F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGG      GGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

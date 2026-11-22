@@ -1,0 +1,30 @@
+{
+  "id": "2-4",
+  "name": "Oasis Perdido",
+  "world": 2,
+  "theme": "desierto",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 95,
+  "music": "desierto",
+  "rows": [
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                ",
+    "                                                  ooo                  ooo                                                                                                                      ",
+    "                                                   *                     g                                                                       *                                              ",
+    "                                                  ===      ?K?        GGGGG                                                                                                                     ",
+    "                                                                      GGGGG                                                                                                                     ",
+    "                                                                      GGGGGGG                   *                 p      GG  G                                                                  ",
+    "                      ooooo                                    e   J  GGGGGGG                                     [     GGG  GG                                                                 ",
+    "              p         g        p        GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                   {    GGGG  GGG                        GG  G                                   ",
+    "              [      GGGGGG      [     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                            R      {   GGGGG  GGGG                      GGG  GG                                  ",
+    "              {      GGGGGG    e {   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG                    GGGG  GGG                                 ",
+    "   P        e {    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG          e   J   GGGGG  GGGG          GGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

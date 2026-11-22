@@ -1,0 +1,30 @@
+{
+  "id": "8-6",
+  "name": "Cielo Rojo",
+  "world": 8,
+  "theme": "nucleo",
+  "kind": "nivel",
+  "difficulty": 9,
+  "time": 400,
+  "parTime": 125,
+  "music": "nucleo",
+  "rows": [
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                             *                                                           ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                       o                                                 ",
+    "                                                            ooo                                                                                                                                       o o       b                                        ",
+    "                                                             *                                                                                                                                       o   o          p                                    ",
+    "                                                  ooooo     ===        p         oo                          o                                                      o                                               [                                    ",
+    "                        ?B?                          e                 [                   GG  G            o o         *                 oooooo     GG  G                                   J                    g {                                    ",
+    "               p                  SS      SS     GGGGGG                {        o  o      GGG  GG          o   o                            e       GGG  GG        o o             GGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG                            ",
+    "               [                  SS      SS     GGGGGG              e {                 GGGG  GGG                                       GGGGGGG   GGGG  GGG                    GGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG    GGGG                    ",
+    "   P        e  {              e   SS      SS   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG        GGGGG  GGGG                                R   GGGGGGGGG  GGGGG  GGGG                GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG    GGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGLLGGGGGGGGGGGGLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGLLGGGGGGGGGGGGLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

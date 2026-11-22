@@ -1,0 +1,30 @@
+{
+  "id": "1-N1",
+  "name": "Nave Gremlin I",
+  "world": 1,
+  "theme": "nave",
+  "kind": "nave",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 125,
+  "music": "nave",
+  "rows": [
+    "                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                       ",
+    "                                                                                                                                                                                                      S",
+    "                                                                                                                                                                                                      S",
+    "                                                                                                                                                                                                      S",
+    "                                                                                                                                                                                                      S",
+    "                                             ooo          b              ooo                                                            ooo                                                           S",
+    "                                              *                          ===                           b         b                       *           b               b                                S",
+    "                     b                       ===                   ooo                 *                p                               ===                                                           S",
+    "                    p                                              ===                                  [                                                                                             S",
+    "      M      p      [                                  g                                               e{               g         g                    e             g                                S",
+    "             [      {   g             e            SSSSSSSSS                                      R   SSSSSS  SSSSSSSSSSS   SSSSSSS           SSSSSSSSSS   SSSSSSSSSSSS                               S",
+    "            g{    SSSSSSS  SSSSSSSSSSSS   SSSSSSSSSSSSSSSSSS   SSS            SSSSSSSS   SSSSSSSSSSSSSSSSSSS  SSSSSSSSSSS   SSSSSSS  SSSSSSSSSSSSSSSSSSS   SSSSSSSSSSSS                               S",
+    "   P      SSSSSS  SSSSSSS  SSSSSSSSSSSS   SSSSSSSSSSSSSSSSSS   SSS            SSSSSSSS   SSSSSSSSSSSSSSSSSSS  SSSSSSSSSSS   SSSSSSS  SSSSSSSSSSSSSSSSSSS   SSSSSSSSSSSS  SS                   Y    F  S",
+    "SSSSSSSSSSSSSSSS  SSSSSSS  SSSSSSSSSSSS   SSSSSSSSSSSSSSSSSS   SSS            SSSSSSSS   SSSSSSSSSSSSSSSSSSS  SSSSSSSSSSS   SSSSSSS  SSSSSSSSSSSSSSSSSSS   SSSSSSSSSSSS  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS  SSSSSSS  SSSSSSSSSSSS   SSSSSSSSSSSSSSSSSS   SSS            SSSSSSSS   SSSSSSSSSSSSSSSSSSS  SSSSSSSSSSS   SSSSSSS  SSSSSSSSSSSSSSSSSSS   SSSSSSSSSSSS  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

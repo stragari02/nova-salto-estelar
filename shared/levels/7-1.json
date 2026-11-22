@@ -1,0 +1,30 @@
+{
+  "id": "7-1",
+  "name": "Selva de Silos",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 115,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                                       *                                             ",
+    "                                                      *                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                     ",
+    "                                                                                                                                                                          ooo                                                        ",
+    "                                                                                                                                                                          ===                                                        ",
+    "                          o                                          GG  G                    oo                                                       oooooooo      ooo                       p      BMB      p                     ",
+    "             ooooo       o o                   p            oo      GGG  GG          p                     p        *                         ??            w w      ===                       [               [                     ",
+    "                 g      o   o      ooooooo     [                   GGGG  GGG         [       o  o          [                                          GGGGGGGGG                                {               {                     ",
+    "            GGGGGG                             {                  GGGGG  GGGG        {                     {                                          GGGGGGGGG                        J    w  {       e     w {                     ",
+    "   P      GGGGGGGG                   w       g {      J       GGGGGGGGG  GGGGG       {                   w {                   R       w          g GGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "3-2",
+  "name": "Géiseres Helados",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 400,
+  "parTime": 110,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                     ooo                                      ",
+    "                                                                                                                                                                                     ===                                      ",
+    "                                                                                                                                                                               ooo                                            ",
+    "                                            *                                                                                                                                  ===                                            ",
+    "                                                                                                                                 ooo                 ooo                                                                      ",
+    "                                                                                              *                                  ===                  *                                                                       ",
+    "                                                         ooo                                                                ooo        ooo           ===            GGGGGGGGGG             GGGGG                              ",
+    "                    ooo            o                     ===                                                                ===        ===                       GGGGGGGGGGGGG             GGGGGGG                            ",
+    "                    ===                             ooo                                                                                                       GGGGGGGGGGGGGGGG             GGGGGGGGG                          ",
+    "              ooo                 o o               ===               oooooo      GGGGGGGGGGG   GGGGG    R                                                 GGGGGGGGGGGGGGGGGGG             GGGGGGGGGGG                        ",
+    "              ===                                                              GGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGG                      ",
+    "                                            J                              e GGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGG                    ",
+    "   P                                 GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG             GGGGGGGG   GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG             GGGGGGGG   GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "3-3",
+  "name": "Bahía Congelada",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 105,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                    ",
+    "                                             *                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                    ",
+    "                                                       ooo                                                                                       *                                                                  ",
+    "                                                          g                                                                                                                                                         ",
+    "                                   B?BMB              GGGGG                                                                                                                                                         ",
+    "                                                      GGGGG                                                                                                                                                         ",
+    "                                                      GGGGGGG                                                                                           ooooooo                     GGGG                            ",
+    "             o                        g      J     J  GGGGGGG                                                                 ooooo                           g        GGGGGGGGGG   GGGGGG                          ",
+    "                           GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   o                            GG  G          e       ooooooo          GGGGGGGG     GGGGGGGGGGGGG   GGGGGGGG                        ",
+    "            o o         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                              *                GGG  GG        GGGGGG                    GGGGGGGG  GGGGGGGGGGGGGGGG   GGGGGGGGGG                      ",
+    "                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                o o                         GGGG  GGG       GGGGGG       e      J   GGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGG                    ",
+    "   P               GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG          e                            R   GGGGG  GGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGG   GGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

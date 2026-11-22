@@ -1,0 +1,30 @@
+{
+  "id": "2-5",
+  "name": "Tormenta de Polvo",
+  "world": 2,
+  "theme": "desierto",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 105,
+  "music": "desierto",
+  "rows": [
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                    ooo                                                                                                                                      ",
+    "                              oo      GG  G                            g                                                                                                                                     ",
+    "                                     GGG  GG            ooo        GGGGG                                                                        ooo                 oooooooo                                 ",
+    "                                    GGGG  GGG            *         GGGGG                                                                         *                                                           ",
+    "                   GGGGGGGGGGG  GGGGGGGG  GGGG          ===        GGGGGGG        ?B?        *                          GG  G                   ===                     g                                    ",
+    "                GGGGGGGGGGGGGG  GGGGGGGG  GGGGG                    GGGGGGG                                      p      GGG  GG       ooooooo                GGGGGGGGGGGGGGGGG                                ",
+    "             GGGGGGGGGGGGGGGGG  GGGGGGGG  GGGGGG                   GGGGGGGGG                                    [     GGGG  GGG                          GGGGGGGGGGGGGGGGGGGGGG                              ",
+    "   P      GGGGGGGGGGGGGGGGGGGG  GGGGGGGG  GGGGGGG               J  GGGGGGGGG    g                       R       {    GGGGG  GGGG           e          GGGGGGGGGGGGGGGGGGGGGGGGGGGG                    F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG      GGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

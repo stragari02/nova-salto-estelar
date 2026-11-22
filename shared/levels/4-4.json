@@ -1,0 +1,30 @@
+{
+  "id": "4-4",
+  "name": "Dunas de Hidrocarburo",
+  "world": 4,
+  "theme": "gigante",
+  "kind": "nivel",
+  "difficulty": 5,
+  "time": 300,
+  "parTime": 105,
+  "music": "gigante",
+  "rows": [
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                                                                                                                                                                             ",
+    "                                                         *                                                                        ooooo                                                                      ",
+    "                                                                                                                                       g                                                                     ",
+    "             ooo                                                                                o                                GGGGGGG                                                                     ",
+    "                                                                                     oooooo                  *                   GGGGGGG                                                                     ",
+    "                                                                                               o o                               GGGGGGGGG                  ooo             ooo                              ",
+    "                      ooooooo                                   ooooooo                  e                                       GGGGGGGGG                   *              ===                              ",
+    "             ?b?         w          p        oo                    e         GGGGGGGGGGGGGGGGGG                         R     J  GGGGGGGGGGG                ===       ooo         ooo                        ",
+    "                     GGGGGGGG       [                          GGGGGGGG    GGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG     ooooooo              ===         ===                        ",
+    "                     GGGGGGGG   w   {                    J   GGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                               ",
+    "   P              eGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    w                                                   F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

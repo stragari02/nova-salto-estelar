@@ -1,0 +1,30 @@
+{
+  "id": "3-F2",
+  "name": "Fortaleza Abisal",
+  "world": 3,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 5,
+  "time": 300,
+  "parTime": 130,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                                                         SSSSSSSS                                                                            *                         SSSSSSSSSS                              S",
+    "                                                         SSSSSSSS                                                                                                      SSSSSSSSSS                              S",
+    "                                 ooo              ooo    SSSSSSSS                                                                                                      SSSSSSSSSS                              S",
+    "                                 ===               *     SSSSSSSS                                                                                                      SSSSSSSSSS                              S",
+    "                            ooo       ooo         ===                                             *                                                                    SSSSSSSSSS                              S",
+    "                            ===       ===                            SS      SS                                                                     ?B?                SSSSSSSSSS                              S",
+    "                                                          oooooo     SS      SS                                              SS      SS                                                                        S",
+    "                                                                     SS      SS          e  g                       SS       SS      SS                                                                        S",
+    "      M           GGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG   GGGGGGGGGGGGGGG   GGGGG    R      SS       SS      SS      J        g  g              oooooooo                               S",
+    "               GGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG   GGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                 S",
+    "            GGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG   GGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG                             S",
+    "   P      GGGGGGGGGGGGGGGGG                GGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG   GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG   GGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG                   X    F  S",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGLLLGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGLLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGLLLGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGLLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

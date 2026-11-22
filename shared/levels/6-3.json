@@ -1,0 +1,30 @@
+{
+  "id": "6-3",
+  "name": "Montes de Hielo",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 300,
+  "parTime": 110,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                         *                                                 ",
+    "                                                                                                                                                                                                                           ",
+    "                                                                                                                                                                                   ooooo                                   ",
+    "                                                                                      ooooooo      BMB        *                                                                       e                                    ",
+    "                                                                                       g  g                                                                                       GGGGGGG                                  ",
+    "                                             oooo        ooo                         GGGGGGGG                                   oooooo              GGGGGGGGG            J     J  GGGGGGG                                  ",
+    "                                                e         *                        GGGGGGGGGG        w                           g   g            GGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                                ",
+    "                                            GGGGGG       ===     oo          GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG          GGGGGGG          GGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                                ",
+    "             GG  G                          GGGGGG                         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGG    R   GGGGGGGGG     g  GGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG       ooooo                  ",
+    "            GGG  GG                         GGGGGGGG                    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG           e                  ",
+    "           GGGG  GGG                        GGGGGGGG               GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGG                  ",
+    "   P      GGGGG  GGGG                       GGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGG  GGGGGGGGGGGG            J  GGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGG  GGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

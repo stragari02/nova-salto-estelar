@@ -268,28 +268,70 @@ function drawCard(c: Ctx, kind: 'star' | 'planet' | 'rocket') {
 export const TILESET_COUNT = 16;
 export const TILE_GROUND_FILL = 14;
 
-function drawGroundTop(c: Ctx, x: number) {
+/**
+ * Paleta del suelo de cada tema: corteza superior (3 tonos), cuerpo (2 tonos), piedras claras y oscuras,
+ * y si el cuerpo lleva paneles de metal (fortalezas, naves).
+ */
+interface GroundPal { crust: [string, string, string]; body: [string, string]; light: string; dark: string; metal?: boolean }
+export const GROUND_PAL: Record<string, GroundPal> = {
+  pradera: { crust: ['#e4e0f6', '#a8a4c6', '#6e6a92'], body: ['#4a4668', '#2c2848'], light: 'rgba(170,166,210,0.25)', dark: 'rgba(12,10,30,0.45)' },
+  desierto: { crust: ['#ffd2a8', '#e88a52', '#a8462a'], body: ['#7a3020', '#4a1c14'], light: 'rgba(255,170,120,0.25)', dark: 'rgba(40,10,5,0.45)' },
+  oceano: { crust: ['#ffffff', '#bfe4fa', '#6fa8d8'], body: ['#2a5a8a', '#163a66'], light: 'rgba(190,230,255,0.3)', dark: 'rgba(5,20,50,0.45)' },
+  gigante: { crust: ['#ffe2a0', '#e0a850', '#9a6424'], body: ['#5a3a1a', '#3a2410'], light: 'rgba(255,210,140,0.25)', dark: 'rgba(30,15,5,0.45)' },
+  cielo: { crust: ['#ffffff', '#ffeab8', '#e8b860'], body: ['#8a6ab8', '#5a3a8a'], light: 'rgba(255,230,180,0.25)', dark: 'rgba(30,15,60,0.4)' },
+  hielo: { crust: ['#ffffff', '#d8f0ff', '#94c8ec'], body: ['#5a8ab8', '#36608e'], light: 'rgba(230,248,255,0.35)', dark: 'rgba(10,30,60,0.4)' },
+  jungla: { crust: ['#c8ff8a', '#62d65a', '#24884a'], body: ['#4a3420', '#2a1c10'], light: 'rgba(170,140,90,0.25)', dark: 'rgba(15,8,2,0.5)' },
+  nucleo: { crust: ['#ffb08a', '#c8463a', '#5a1a24'], body: ['#2e1824', '#180c14'], light: 'rgba(255,90,60,0.3)', dark: 'rgba(5,0,5,0.5)' },
+  fortaleza: { crust: ['#e0e6ff', '#9aa2cc', '#5a6290'], body: ['#3e3e62', '#24243e'], light: 'rgba(200,210,255,0.2)', dark: 'rgba(5,5,20,0.5)', metal: true },
+  nave: { crust: ['#f0f2ff', '#b4b8dc', '#6a6e98'], body: ['#4c4c70', '#2c2c48'], light: 'rgba(255,80,120,0.35)', dark: 'rgba(5,5,20,0.5)', metal: true },
+  castillo: { crust: ['#d8d0ff', '#8a80c0', '#463c80'], body: ['#2e2850', '#1a1634'], light: 'rgba(255,60,100,0.3)', dark: 'rgba(5,0,15,0.5)', metal: true },
+};
+/** Temas con tileset propio ('tiles-<tema>'); 'pradera' usa el tileset base 'tiles'. */
+export const TILE_THEMES = Object.keys(GROUND_PAL);
+
+function groundBody(c: Ctx, x: number, p: GroundPal, R: () => number, y0: number) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, p.body[0]], [1, p.body[1]]]); c.fillRect(x, 0, S, S);
+  if (p.metal) {
+    // paneles remachados
+    c.strokeStyle = p.dark; c.lineWidth = 2; c.strokeRect(x + 1, 1, S - 2, S - 2);
+    for (const [dx, dy] of [[5, y0 + 4], [S - 5, y0 + 4], [5, S - 5], [S - 5, S - 5]]) circle(c, x + dx, dy, 1.6, p.light);
+  } else {
+    for (let i = 0; i < 6; i++) circle(c, x + 4 + R() * 24, y0 + 3 + R() * (S - y0 - 6), 1 + R() * 2, i % 2 ? p.dark : p.light);
+  }
+}
+function drawGroundTop(c: Ctx, x: number, p: GroundPal = GROUND_PAL.pradera) {
   const S = TILE, R = rng(3 + x);
-  // roca lunar: cuerpo gris-violeta oscuro con piedras incrustadas
-  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#4a4668'], [1, '#2c2848']]); c.fillRect(x, 0, S, S);
-  for (let i = 0; i < 6; i++) circle(c, x + 4 + R() * 24, 16 + R() * 14, 1 + R() * 2, i % 2 ? 'rgba(12,10,30,0.45)' : 'rgba(170,166,210,0.25)');
-  // corteza de regolito gris claro con borde inferior irregular (empieza y acaba a la misma altura → sin costuras)
-  c.fillStyle = lg(c, 0, 0, 0, 13, [[0, '#e4e0f6'], [0.35, '#a8a4c6'], [1, '#6e6a92']]);
-  c.beginPath(); c.moveTo(x, 0); c.lineTo(x + S, 0); c.lineTo(x + S, 10);
-  for (const [px, py] of [[27, 12], [22, 9], [17, 13], [11, 10], [6, 12], [0, 10]]) c.lineTo(x + px, py);
-  c.closePath(); c.fill();
-  // pequeños cráteres y guijarros en la corteza
-  c.fillStyle = 'rgba(60,56,90,0.55)'; c.beginPath(); c.ellipse(x + 9, 5, 3.2, 1.4, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(x + 9.6, 6, 2.2, 0.7, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = 'rgba(60,56,90,0.45)'; c.beginPath(); c.ellipse(x + 23, 6, 2.2, 1, 0, 0, Math.PI * 2); c.fill();
-  circle(c, x + 16, 4, 1.1, 'rgba(80,76,110,0.6)');
+  groundBody(c, x, p, R, 13);
+  if (p.metal) {
+    // placa superior lisa con franja de aviso
+    c.fillStyle = lg(c, 0, 0, 0, 10, [[0, p.crust[0]], [0.5, p.crust[1]], [1, p.crust[2]]]); c.fillRect(x, 0, S, 10);
+    c.fillStyle = p.light; for (let k = 0; k < 4; k++) c.fillRect(x + k * 8 + 2, 10, 4, 2);
+  } else {
+    // corteza con borde inferior irregular (empieza y acaba a la misma altura → sin costuras)
+    c.fillStyle = lg(c, 0, 0, 0, 13, [[0, p.crust[0]], [0.35, p.crust[1]], [1, p.crust[2]]]);
+    c.beginPath(); c.moveTo(x, 0); c.lineTo(x + S, 0); c.lineTo(x + S, 10);
+    for (const [px, py] of [[27, 12], [22, 9], [17, 13], [11, 10], [6, 12], [0, 10]]) c.lineTo(x + px, py);
+    c.closePath(); c.fill();
+    // pequeños cráteres y guijarros en la corteza
+    c.fillStyle = p.dark; c.beginPath(); c.ellipse(x + 9, 5, 3.2, 1.4, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(x + 9.6, 6, 2.2, 0.7, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = p.dark; c.beginPath(); c.ellipse(x + 23, 6, 2.2, 1, 0, 0, Math.PI * 2); c.fill();
+    circle(c, x + 16, 4, 1.1, p.dark);
+  }
   // filo iluminado
   c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(x, 0, S, 2);
 }
-function drawGroundFill(c: Ctx, x: number) {
-  const S = TILE, R = rng(11 + x);
-  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#302c4e'], [1, '#2c2848']]); c.fillRect(x, 0, S, S);
-  for (let i = 0; i < 7; i++) circle(c, x + 3 + R() * 26, 3 + R() * 26, 1 + R() * 2.5, i % 3 ? 'rgba(12,10,30,0.4)' : 'rgba(160,156,200,0.25)');
+function drawGroundFill(c: Ctx, x: number, p: GroundPal = GROUND_PAL.pradera) {
+  groundBody(c, x, p, rng(11 + x), 0);
+}
+/** Lava: magma brillante con burbujas (mortal al tocarla). */
+function drawLava(c: Ctx, x: number) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#ffe680'], [0.25, '#ff8a2a'], [0.7, '#e0302a'], [1, '#7a1020']]); c.fillRect(x, 0, S, S);
+  c.fillStyle = 'rgba(255,255,200,0.7)';
+  c.beginPath(); c.moveTo(x, 4); for (let k = 0; k <= 4; k++) c.lineTo(x + k * 8, k % 2 ? 2 : 6); c.lineTo(x + S, 0); c.lineTo(x, 0); c.closePath(); c.fill();
+  for (const [dx, dy, r] of [[8, 14, 2.5], [22, 20, 3], [14, 26, 1.8]]) circle(c, x + dx, dy, r, 'rgba(255,230,140,0.55)');
 }
 function drawBrick(c: Ctx, x: number) {
   const S = TILE;
@@ -409,9 +451,9 @@ function drawBounce(c: Ctx, x: number) {
   c.beginPath(); c.moveTo(x + S / 2, 11); c.lineTo(x + S / 2 + 4, 16); c.lineTo(x + S / 2 - 4, 16); c.closePath(); c.fill();
 }
 
-function drawTileset(c: Ctx) {
+function drawTileset(c: Ctx, pal: GroundPal = GROUND_PAL.pradera) {
   const at = (i: number) => i * TILE;
-  drawGroundTop(c, at(1));      // 1 Ground (superficie; el relleno se elige al renderizar)
+  drawGroundTop(c, at(1), pal); // 1 Ground (superficie; el relleno se elige al renderizar)
   drawBrick(c, at(2));          // 2 Brick
   drawBox(c, at(3), false);     // 3 BoxCoin
   drawBox(c, at(4), false);     // 4 BoxPower
@@ -421,8 +463,9 @@ function drawTileset(c: Ctx) {
   drawSolid(c, at(8));          // 8 Solid
   drawPlatform(c, at(9));       // 9 Platform
   // 10-11 silo: el tile queda transparente (solo colisión); se dibuja con las texturas
-  // 'silo-top' / 'silo-body', más anchas que el tile, que GameScene coloca encima. 12-13 libres.
-  drawGroundFill(c, at(14));    // 14 suelo de relleno (debajo de otro suelo)
+  // 'silo-top' / 'silo-body', más anchas que el tile, que GameScene coloca encima. 13 libre.
+  drawLava(c, at(12));          // 12 Lava (mortal)
+  drawGroundFill(c, at(14), pal); // 14 suelo de relleno (debajo de otro suelo)
   drawBounce(c, at(15));        // 15 Cristal de rebote
   // 0 queda transparente.
 }
@@ -537,6 +580,238 @@ function makeBackgrounds() {
   tex('bg-far', VIEW_W, 300, c => hills(c, 300, 5, 120, 70, ['#3a2a8a', '#241a5c'], 1, true));
   tex('bg-near', VIEW_W, 240, c => hills(c, 240, 7, 90, 50, ['#16a08a', '#0a3a4a'], 2, false));
   makeLunarValley();
+  makeThemeBackgrounds();
+}
+
+// ------------------------------------------------------------------ Fondos de nivel de los mundos 2-8, fortalezas, naves y castillo
+/** Rellena bajo un perfil (altura f(x) medida desde abajo) con un degradado vertical. */
+function underProfile(c: Ctx, H: number, f: (x: number) => number, top: string, bot: string, from = H - 260) {
+  c.fillStyle = lg(c, 0, from, 0, H, [[0, top], [1, bot]]);
+  c.beginPath(); c.moveTo(0, H);
+  for (let x = 0; x <= VIEW_W; x += 4) c.lineTo(x, H - f(x));
+  c.lineTo(VIEW_W, H); c.closePath(); c.fill();
+}
+/** Franja iluminada en las laderas que suben hacia la derecha. */
+function litSlopes(c: Ctx, H: number, f: (x: number) => number, col: string, w = 3) {
+  c.strokeStyle = col; c.lineWidth = w;
+  for (let x = 0; x < VIEW_W; x += 4) if (f(x + 4) > f(x)) { c.beginPath(); c.moveTo(x, H - f(x) + 2); c.lineTo(x + 4, H - f(x + 4) + 2); c.stroke(); }
+}
+function crest(c: Ctx, H: number, f: (x: number) => number, col: string, w = 2) {
+  c.strokeStyle = col; c.lineWidth = w;
+  c.beginPath(); for (let x = 0; x <= VIEW_W; x += 4) (x ? c.lineTo(x, H - f(x) + 1) : c.moveTo(x, H - f(x) + 1)); c.stroke();
+}
+/** Pinchos de hielo / cristal. */
+function spike(c: Ctx, x: number, y: number, w: number, h: number, a: string, b: string) {
+  c.fillStyle = a; c.beginPath(); c.moveTo(x, y - h); c.lineTo(x + w / 2, y); c.lineTo(x - w / 2, y); c.closePath(); c.fill();
+  c.fillStyle = b; c.beginPath(); c.moveTo(x, y - h); c.lineTo(x + w / 2, y); c.lineTo(x, y); c.closePath(); c.fill();
+}
+function cloud(c: Ctx, x: number, y: number, s: number, col: string) {
+  c.fillStyle = col;
+  for (const [dx, dy, r] of [[0, 0, 1], [0.9, 0.2, 0.75], [-0.9, 0.25, 0.7], [0.45, -0.45, 0.7], [-0.4, -0.35, 0.6]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
+}
+/** Pared interior de metal a pantalla completa (fortalezas, castillo). */
+function interiorWall(c: Ctx, base: [string, string], light: string, accent: string, seed: number) {
+  const H = VIEW_H, R = rng(seed);
+  c.fillStyle = lg(c, 0, 0, 0, H, [[0, base[0]], [1, base[1]]]); c.fillRect(0, 0, VIEW_W, H);
+  // paneles
+  c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2;
+  for (let y = 0; y < H; y += 64) for (let x = (y / 64) % 2 ? 0 : 60; x < VIEW_W; x += 120) c.strokeRect(x + 2, y + 2, 116, 60);
+  // columnas con luces
+  for (let k = 0; k < 4; k++) {
+    const x = 60 + k * 240;
+    c.fillStyle = lg(c, x - 22, 0, x + 22, 0, [[0, 'rgba(0,0,0,0.5)'], [0.5, light], [1, 'rgba(0,0,0,0.5)']]); c.fillRect(x - 22, 0, 44, H);
+    for (let y = 80; y < H; y += 140) {
+      c.fillStyle = rg(c, x, y, 26, [[0, accent], [1, 'rgba(0,0,0,0)']]); c.fillRect(x - 26, y - 26, 52, 52);
+      circle(c, x, y, 5, '#ffffff');
+    }
+  }
+  // ventanas con estrellas
+  for (let k = 0; k < 4; k++) {
+    const x = 180 + k * 240, y = 120 + (k % 2) * 60;
+    c.fillStyle = '#07061a'; rr(c, x - 34, y - 46, 68, 92, 30); c.fill();
+    for (let i = 0; i < 14; i++) circle(c, x - 26 + R() * 52, y - 38 + R() * 76, 0.6 + R(), 'rgba(255,255,255,0.8)');
+    c.strokeStyle = light; c.lineWidth = 4; rr(c, x - 34, y - 46, 68, 92, 30); c.stroke();
+  }
+}
+
+function makeThemeBackgrounds() {
+  // ---------- Dunas de Marte: mesetas rojas a lo lejos, dunas y rocas cerca
+  tex('bg-far-desierto', VIEW_W, 300, c => {
+    const H = 300;
+    const back = ridge(41, 150, [[2, 30], [3, 20], [7, 8]]);
+    const mesa = (x: number) => Math.min(back(x), 168) - (back(x) > 168 ? 0 : 0);
+    underProfile(c, H, mesa, '#a04a3a', '#5a2026');
+    crest(c, H, mesa, 'rgba(255,190,150,0.45)', 3);
+    const front = ridge(43, 90, [[1, 18], [2, 14], [5, 8]]);
+    underProfile(c, H, x => Math.min(front(x), 112), '#c0603a', '#6a2a22');
+    litSlopes(c, H, x => Math.min(front(x), 112), 'rgba(255,200,150,0.4)');
+  });
+  tex('bg-near-desierto', VIEW_W, 240, c => {
+    const H = 240, R = rng(45);
+    const g = ridge(47, 118, [[1, 16], [2, 10], [3, 6]]);
+    underProfile(c, H, g, '#e88a52', '#7a3020', H - 150);
+    crest(c, H, g, 'rgba(255,220,180,0.6)');
+    // ondulaciones de arena
+    c.strokeStyle = 'rgba(120,40,20,0.3)'; c.lineWidth = 2;
+    for (let i = 0; i < 26; i++) {
+      const x = R() * VIEW_W, dy = 14 + R() * 90, len = 40 + R() * 70;
+      wrapped(xx => { c.beginPath(); c.moveTo(xx, H - g(xx) + dy); c.quadraticCurveTo(xx + len / 2, H - g(xx) + dy - 5, xx + len, H - g(xx) + dy); c.stroke(); }, x, len);
+    }
+    for (let i = 0; i < 10; i++) { const x = R() * VIEW_W, s = 4 + R() * 10, dy = 6 + R() * 60; wrapped(xx => lunarRock(c, xx, H - g(xx) + dy, s, rng(i * 13 + 5)), x, s * 1.3); }
+  });
+
+  // ---------- Océano de Europa: acantilados de hielo y placas heladas con grietas
+  tex('bg-far-oceano', VIEW_W, 300, c => {
+    const H = 300, R = rng(51);
+    const back = ridge(53, 140, [[2, 26], [5, 16], [11, 9], [23, 5]]);
+    underProfile(c, H, back, '#a8d4f0', '#3a6a9a');
+    litSlopes(c, H, back, 'rgba(255,255,255,0.6)');
+    for (let i = 0; i < 12; i++) { const x = R() * VIEW_W; wrapped(xx => spike(c, xx, H - back(xx) + 30, 18, 40 + R() * 30, '#e8f6ff', '#9ccaeb'), x, 12); }
+  });
+  tex('bg-near-oceano', VIEW_W, 240, c => {
+    const H = 240, R = rng(55);
+    const g = ridge(57, 110, [[1, 10], [2, 8], [4, 4]]);
+    underProfile(c, H, g, '#dff2ff', '#4a82b8', H - 140);
+    crest(c, H, g, 'rgba(255,255,255,0.9)');
+    // pozas de agua y grietas rojizas (como en Europa)
+    for (let i = 0; i < 7; i++) { const x = R() * VIEW_W, rx = 16 + R() * 26, dy = 22 + R() * 60; wrapped(xx => { c.fillStyle = 'rgba(40,110,200,0.65)'; c.beginPath(); c.ellipse(xx, H - g(xx) + dy, rx, rx * 0.22, 0, 0, Math.PI * 2); c.fill(); }, x, rx); }
+    c.strokeStyle = 'rgba(160,80,60,0.45)'; c.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++) {
+      const x = R() * VIEW_W, dy = 10 + R() * 80; const pts = Array.from({ length: 5 }, (_, k) => [k * 18, (R() - 0.5) * 10]);
+      wrapped(xx => { c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(xx + px, H - g(xx) + dy + py) : c.moveTo(xx + px, H - g(xx) + dy + py))); c.stroke(); }, x, 80);
+    }
+  });
+
+  // ---------- Planeta Titán: colinas en la bruma naranja y lagos oscuros de metano
+  tex('bg-far-gigante', VIEW_W, 300, c => {
+    const H = 300;
+    const back = ridge(61, 150, [[1, 24], [3, 18], [6, 8]]);
+    underProfile(c, H, back, '#c88a3a', '#7a4a1a');
+    const front = ridge(63, 96, [[2, 16], [3, 12], [7, 6]]);
+    underProfile(c, H, front, '#a86a2a', '#5a3412');
+    litSlopes(c, H, front, 'rgba(255,220,150,0.35)');
+    // bruma
+    c.fillStyle = lg(c, 0, 0, 0, H, [[0, 'rgba(255,180,90,0)'], [0.6, 'rgba(255,180,90,0.25)'], [1, 'rgba(255,180,90,0.1)']]); c.fillRect(0, 0, VIEW_W, H);
+  });
+  tex('bg-near-gigante', VIEW_W, 240, c => {
+    const H = 240, R = rng(65);
+    const g = ridge(67, 112, [[1, 12], [2, 10], [5, 4]]);
+    underProfile(c, H, g, '#d8a050', '#5a3412', H - 140);
+    crest(c, H, g, 'rgba(255,230,170,0.55)');
+    for (let i = 0; i < 6; i++) { const x = R() * VIEW_W, rx = 30 + R() * 40, dy = 30 + R() * 60; wrapped(xx => { c.fillStyle = 'rgba(30,24,50,0.75)'; c.beginPath(); c.ellipse(xx, H - g(xx) + dy, rx, rx * 0.18, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,200,120,0.25)'; c.beginPath(); c.ellipse(xx - rx * 0.2, H - g(xx) + dy - 2, rx * 0.5, 2, 0, 0, Math.PI * 2); c.fill(); }, x, rx); }
+    for (let i = 0; i < 8; i++) { const x = R() * VIEW_W, s = 4 + R() * 8, dy = 6 + R() * 50; wrapped(xx => lunarRock(c, xx, H - g(xx) + dy, s, rng(i * 7 + 3)), x, s * 1.3); }
+  });
+
+  // ---------- Anillos de Saturno: bancos de nubes doradas
+  tex('bg-far-cielo', VIEW_W, 300, c => {
+    const R = rng(71);
+    for (let i = 0; i < 16; i++) { const x = R() * VIEW_W, y = 150 + R() * 90, s = 30 + R() * 30; wrapped(xx => cloud(c, xx, y, s, 'rgba(255,220,150,0.35)'), x, s * 2); }
+    for (let i = 0; i < 14; i++) { const x = R() * VIEW_W, y = 220 + R() * 70, s = 34 + R() * 26; wrapped(xx => cloud(c, xx, y, s, 'rgba(255,240,210,0.55)'), x, s * 2); }
+  });
+  tex('bg-near-cielo', VIEW_W, 240, c => {
+    const H = 240, R = rng(73);
+    c.fillStyle = lg(c, 0, 130, 0, H, [[0, 'rgba(255,250,235,0.95)'], [1, 'rgba(230,190,120,0.95)']]); c.fillRect(0, 150, VIEW_W, H - 150);
+    for (let i = 0; i < 20; i++) { const x = R() * VIEW_W, y = 140 + R() * 30, s = 22 + R() * 20; wrapped(xx => cloud(c, xx, y, s, '#fffaf0'), x, s * 2); }
+    for (let i = 0; i < 30; i++) { const x = R() * VIEW_W, y = 168 + R() * 60; circle(c, x, y, 2 + R() * 3, 'rgba(255,210,140,0.5)'); }
+  });
+
+  // ---------- Glaciar de Plutón: picos helados y ventisqueros
+  tex('bg-far-hielo', VIEW_W, 300, c => {
+    const H = 300;
+    const back = ridge(81, 160, [[2, 30], [4, 20], [9, 12], [19, 6]]);
+    underProfile(c, H, back, '#b8d8f0', '#5a7ea8');
+    litSlopes(c, H, back, 'rgba(255,255,255,0.8)', 4);
+    const front = ridge(83, 96, [[3, 20], [5, 12], [13, 6]]);
+    underProfile(c, H, front, '#e0f0ff', '#7aa2c8');
+    litSlopes(c, H, front, 'rgba(255,255,255,0.9)', 4);
+  });
+  tex('bg-near-hielo', VIEW_W, 240, c => {
+    const H = 240, R = rng(85);
+    const g = ridge(87, 116, [[1, 12], [2, 10], [3, 6]]);
+    underProfile(c, H, g, '#ffffff', '#8ab4dc', H - 140);
+    for (let i = 0; i < 18; i++) { const x = R() * VIEW_W, dy = 8 + R() * 70, s = 6 + R() * 10; wrapped(xx => spike(c, xx, H - g(xx) + dy, s, s * 2.2, 'rgba(230,248,255,0.95)', 'rgba(140,190,235,0.9)'), x, s); }
+    for (let i = 0; i < 60; i++) circle(c, R() * VIEW_W, H - 120 + R() * 120, 1 + R() * 1.5, 'rgba(255,255,255,0.7)');
+  });
+
+  // ---------- Jungla de Tubos: siluetas de silos gigantes y árboles alienígenas
+  tex('bg-far-jungla', VIEW_W, 300, c => {
+    const H = 300, R = rng(91);
+    for (let i = 0; i < 9; i++) {
+      const x = R() * VIEW_W, w = 30 + R() * 26, h = 120 + R() * 140;
+      wrapped(xx => {
+        c.fillStyle = 'rgba(40,30,90,0.75)'; c.fillRect(xx - w / 2, H - h, w, h);
+        c.fillStyle = 'rgba(70,56,140,0.8)'; c.fillRect(xx - w / 2 - 6, H - h, w + 12, 16);
+      }, x, w);
+    }
+    const canopy = ridge(93, 110, [[3, 20], [7, 14], [15, 8]]);
+    underProfile(c, H, canopy, '#1f6a3a', '#0e3a20');
+    crest(c, H, canopy, 'rgba(140,255,140,0.35)', 3);
+  });
+  tex('bg-near-jungla', VIEW_W, 240, c => {
+    const H = 240, R = rng(95);
+    const g = ridge(97, 104, [[2, 12], [5, 8], [11, 5]]);
+    underProfile(c, H, g, '#2e8a46', '#123a22', H - 140);
+    // matorrales, hojas grandes y lianas
+    for (let i = 0; i < 26; i++) { const x = R() * VIEW_W, dy = R() * 40, s = 10 + R() * 14; wrapped(xx => { c.fillStyle = R() < 0.5 ? 'rgba(90,220,120,0.7)' : 'rgba(40,150,80,0.8)'; c.beginPath(); c.ellipse(xx, H - g(xx) + dy, s, s * 0.5, -0.4, 0, Math.PI * 2); c.fill(); }, x, s); }
+    c.strokeStyle = 'rgba(150,255,130,0.4)'; c.lineWidth = 2;
+    for (let i = 0; i < 10; i++) { const x = R() * VIEW_W; wrapped(xx => { c.beginPath(); c.moveTo(xx, 0); c.bezierCurveTo(xx + 20, 50, xx - 20, 90, xx + 6, 130); c.stroke(); }, x, 24); }
+  });
+
+  // ---------- Núcleo Gremlin: agujas de obsidiana y grietas de magma
+  tex('bg-far-nucleo', VIEW_W, 300, c => {
+    const H = 300, R = rng(101);
+    const back = ridge(103, 160, [[3, 30], [7, 20], [17, 12], [29, 6]]);
+    underProfile(c, H, back, '#3a1a2e', '#14080e');
+    crest(c, H, back, 'rgba(255,80,80,0.5)', 2);
+    for (let i = 0; i < 10; i++) { const x = R() * VIEW_W, h = 60 + R() * 90; wrapped(xx => spike(c, xx, H - back(xx) + 20, 22, h, '#2a1220', '#160810'), x, 12); }
+    c.fillStyle = lg(c, 0, H - 80, 0, H, [[0, 'rgba(255,60,40,0)'], [1, 'rgba(255,60,40,0.35)']]); c.fillRect(0, H - 80, VIEW_W, 80);
+  });
+  tex('bg-near-nucleo', VIEW_W, 240, c => {
+    const H = 240, R = rng(105);
+    const g = ridge(107, 108, [[1, 12], [3, 10], [6, 5]]);
+    underProfile(c, H, g, '#3e2030', '#12060c', H - 140);
+    crest(c, H, g, 'rgba(255,120,80,0.6)');
+    for (let i = 0; i < 8; i++) {
+      const x = R() * VIEW_W, dy = 16 + R() * 70; const pts = Array.from({ length: 6 }, (_, k) => [k * 16, (R() - 0.5) * 14]);
+      wrapped(xx => {
+        for (const [w, col] of [[6, 'rgba(255,60,40,0.35)'], [2.5, 'rgba(255,160,60,0.9)']] as [number, string][]) {
+          c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+          pts.forEach(([px, py], k) => (k ? c.lineTo(xx + px, H - g(xx) + dy + py) : c.moveTo(xx + px, H - g(xx) + dy + py))); c.stroke();
+        }
+      }, x, 90);
+    }
+  });
+
+  // ---------- Fortalezas y castillo: interiores de metal a pantalla completa
+  tex('bg-far-fortaleza', VIEW_W, VIEW_H, c => interiorWall(c, ['#2c2a4a', '#16142a'], 'rgba(140,130,220,0.35)', 'rgba(127,246,255,0.45)', 111));
+  tex('bg-far-castillo', VIEW_W, VIEW_H, c => {
+    interiorWall(c, ['#2a1430', '#120814'], 'rgba(200,80,140,0.3)', 'rgba(255,43,106,0.5)', 121);
+    // estandartes del Imperio Gremlin
+    for (let k = 0; k < 4; k++) {
+      const x = 180 + k * 240;
+      c.fillStyle = '#7a0a30'; c.beginPath(); c.moveTo(x - 24, 250); c.lineTo(x + 24, 250); c.lineTo(x + 24, 360); c.lineTo(x, 340); c.lineTo(x - 24, 360); c.closePath(); c.fill();
+      circle(c, x, 290, 10, '#ffc21f'); circle(c, x, 290, 5, '#ff2b6a');
+    }
+  });
+  // ---------- Naves Gremlin: flota lejana entre nubes al atardecer, mar de nubes debajo
+  tex('bg-far-nave', VIEW_W, 300, c => {
+    const R = rng(131);
+    for (let i = 0; i < 6; i++) {
+      const x = R() * VIEW_W, y = 60 + R() * 120, s = 0.5 + R() * 0.6;
+      wrapped(xx => {
+        c.fillStyle = 'rgba(40,30,80,0.7)';
+        c.beginPath(); c.ellipse(xx, y, 60 * s, 14 * s, 0, 0, Math.PI * 2); c.fill();
+        c.fillRect(xx - 20 * s, y - 26 * s, 40 * s, 16 * s);
+        for (let k = -2; k <= 2; k++) circle(c, xx + k * 18 * s, y + 4 * s, 2.5 * s, 'rgba(255,43,106,0.8)');
+      }, x, 70);
+    }
+    for (let i = 0; i < 12; i++) { const x = R() * VIEW_W, y = 230 + R() * 60, s = 28 + R() * 20; wrapped(xx => cloud(c, xx, y, s, 'rgba(255,190,200,0.3)'), x, s * 2); }
+  });
+  tex('bg-near-nave', VIEW_W, 240, c => {
+    const H = 240, R = rng(133);
+    c.fillStyle = lg(c, 0, 150, 0, H, [[0, 'rgba(255,200,220,0.85)'], [1, 'rgba(160,100,180,0.95)']]); c.fillRect(0, 170, VIEW_W, H - 170);
+    for (let i = 0; i < 18; i++) { const x = R() * VIEW_W, y = 160 + R() * 26, s = 20 + R() * 18; wrapped(xx => cloud(c, xx, y, s, 'rgba(255,225,235,0.95)'), x, s * 2); }
+  });
 }
 
 // ------------------------------------------------------------------ Fondo de nivel: Pradera Lunar (valle lunar)
@@ -674,7 +949,8 @@ export function generateAllTextures(s: Phaser.Scene) {
   scene = s;
   makeNova();
   makeItems();
-  tex('tiles', TILESET_COUNT * TILE, TILE, drawTileset);
+  tex('tiles', TILESET_COUNT * TILE, TILE, c => drawTileset(c));
+  for (const th of TILE_THEMES) if (th !== 'pradera') tex(`tiles-${th}`, TILESET_COUNT * TILE, TILE, c => drawTileset(c, GROUND_PAL[th]));
   tex('silo-top', SILO_W, TILE, c => drawSilo(c, true));
   tex('silo-body', SILO_W, TILE, c => drawSilo(c, false));
   makeBackgrounds();

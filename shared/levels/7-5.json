@@ -1,0 +1,30 @@
+{
+  "id": "7-5",
+  "name": "Laberinto Verde",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 120,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                                                              ",
+    "                                                                                                         o                                    ooo                              ooo                                                            ",
+    "                                                                                                        o o          *                        ===                               *                                                             ",
+    "                                                                                                       o   o                            ooo        ooo                    b    ===       ?B?                                                  ",
+    "                                       b                      ooo                                                                       ===        ===           p    ooooo                                                                   ",
+    "                                                    o          *                 o                                                                               [                                                                            ",
+    "                                     ooooooo       o o        ===               o o             GGGGGGG     GGGGGGGG   GGGGG    R                              g {     e                  g                                                   ",
+    "                                     w            o   o                p       o   o         GGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGG                      ",
+    "                                    GGGGGGGG                           [                   GGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGG                    ",
+    "   P                                GGGGGGGG                           {                 GGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG       GGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGG  GGGGGGGGG         GGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGG  GGGGGGGGG     GGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

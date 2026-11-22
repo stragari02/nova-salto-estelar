@@ -1,0 +1,30 @@
+{
+  "id": "8-F3",
+  "name": "Último Bastión",
+  "world": 8,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 10,
+  "time": 400,
+  "parTime": 145,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                                                                                                                                                                                 SSSSSSSSS                                                    S",
+    "                                                                                                                                                                                 SSSSSSSSS                                                    S",
+    "                                                                                                                                                                                 SSSSSSSSS                                                    S",
+    "                                                                                                                                                                                 SSSSSSSSS                                                    S",
+    "                                                  *                                                                                                                         *    SSSSSSSSS                                                    S",
+    "                                                                                                                                                                                 SSSSSSSSS                                                    S",
+    "                                                                                                                                            ooo                                  SSSSSSSSS                                                    S",
+    "                                                                        o                                                                   ===                                  SSSSSSSSS                                                    S",
+    "      M       o                                                                                                     *                  ooo                                       SSSSSSSSS                                                    S",
+    "             o o                         ??                            o o                               oooooo                        ===                              b                                                                     S",
+    "            o   o       SS    SS                          SS   SS                  SS    SS     SS                                                                                                          SS                                S",
+    "   P                    SS    SS                          SS   SS                  SS    SS     SS          w w                R                                                  ooooooo      SS   SS      SS                        X    F  S",
+    "GGGGGGGGGGGGLLLLL       SS    SSLL     g          J       SS   SS      LLLGGGGGGGGGGGGGGGGGLLGGGGGLLLGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGLLLLLLLLLLLGGGGGGGGGGLL        e g    J                  SS   SSLL    SSLL   GGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGLLGGGGGLLLGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGLLLLLLLLLLLGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

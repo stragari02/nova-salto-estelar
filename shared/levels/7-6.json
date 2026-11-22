@@ -1,0 +1,30 @@
+{
+  "id": "7-6",
+  "name": "Copa de los Tubos",
+  "world": 7,
+  "theme": "jungla",
+  "kind": "nivel",
+  "difficulty": 8,
+  "time": 400,
+  "parTime": 120,
+  "music": "jungla",
+  "rows": [
+    "                                                                                                                                                                                                                                            ",
+    "                                                                                                                                                                                                                                            ",
+    "                                                                                                                                                                                                                                            ",
+    "                                                                                                                                                                                                                                            ",
+    "                                                                       *                                                                                                                                                                    ",
+    "                                     oo                                                     ooooo                                                                                 *                                                         ",
+    "                                                                                             g                                                            oooo         ooooo                oooo                                            ",
+    "                                                    ooo                                    GGGGGGG                                                          w                                   e                                           ",
+    "                                                    ===                                    GGGGGGG                                                       GGGGGG                            GGGGGG                                           ",
+    "                              p      ??        ooo        ooo                 oooooo       GGGGGGGGG                                                     GGGGGG                            GGGGGG                                           ",
+    "                              [                ===        ===                      w       GGGGGGGGG         oo                             oooooo       GGGGGGGG      b?BMB               GGGGGGGG                                         ",
+    "                              {                                              GGGGGGG       GGGGGGGGGGG                    *                     ee       GGGGGGGG                          GGGGGGGG         p     ooooooo                   ",
+    "            oo                {     w                                  J   GGGGGGGGG    J  GGGGGGGGGGG      o  o                           GGGGGGG       GGGGGGGGGG                        GGGGGGGGGG       [                               ",
+    "                     GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                   GGGGGGG    J  GGGGGGGGGG          g    J     J  GGGGGGGGGG       {           g                   ",
+    "   P              GGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                             R   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

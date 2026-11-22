@@ -1,0 +1,30 @@
+{
+  "id": "2-F1",
+  "name": "Fortaleza de Óxido",
+  "world": 2,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 125,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                  SSSSSS                          SSSSSSSSS                                                 SSSSSSSSSS                                   SSSSSSSSSS                                        S",
+    "                  SSSSSS                          SSSSSSSSS                                                 SSSSSSSSSS                                   SSSSSSSSSS                                        S",
+    "                  SSSSSS                     *    SSSSSSSSS                                                 SSSSSSSSSS                                   SSSSSSSSSS                                        S",
+    "                  SSSSSS                          SSSSSSSSS                                                 SSSSSSSSSS                                   SSSSSSSSSS                                        S",
+    "                  SSSSSS                          SSSSSSSSS                                                 SSSSSSSSSS                                   SSSSSSSSSS                                        S",
+    "                  SSSSSS                          SSSSSSSSS                                                 SSSSSSSSSS                 ooo               SSSSSSSSSS                                        S",
+    "                  SSSSSS                          SSSSSSSSS                    o                            SSSSSSSSSS                  *                SSSSSSSSSS                                        S",
+    "                  SSSSSS                                                                    *                                          ===               SSSSSSSSSS                                        S",
+    "      M                              oooo                              SS     o o                                          oo                                                                              S",
+    "           ooooo                                   ooooooo     SS      SS                                    oooooooo                                                   SS   SS                            S",
+    "                   oooo               g      J                 SS      SS                              R                                                  oooooooo      SS   SS                            S",
+    "   P        e                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGG   GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGG                       SS   SS                    X    F  S",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

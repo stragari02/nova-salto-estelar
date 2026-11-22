@@ -1,0 +1,30 @@
+{
+  "id": "6-1",
+  "name": "Corazón de Plutón",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 110,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                ",
+    "                                                                                                                                                                                                                                ",
+    "                                                                                               ooooo                                                                                                                            ",
+    "                                                                                                 g                                                              *                                                               ",
+    "                         b                                        ooo                         GGGGGGG                                                                                                                           ",
+    "                b                                                   w                         GGGGGGG                                                                                                                           ",
+    "                        oooooooo     GG  G            ooo        GGGGG                        GGGGGGGGG                                                b                                                                        ",
+    "             oooooo                 GGG  GG            *         GGGGG                        GGGGGGGGG                                                                          o                                              ",
+    "                 ww    GGGGGGGGG   GGGG  GGG          ===        GGGGGGG                   J  GGGGGGGGGGG        *                         ?B?      ooooooo           B?BMB                   p                                 ",
+    "            GGGGGGG    GGGGGGGGG  GGGGG  GGGG                    GGGGGGG         GGGGGGGGGGGGGGGGGGGGGGGG                          oo                 g  w                      o o           [                                 ",
+    "            GGGGGGG  GGGGGGGGGGGGGGGGGG  GGGGG                   GGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGG                                        GGGGGGGG                                   {      GGGGGGG                    ",
+    "   P      GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG               J  GGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 R                 w  GGGGGGGGGG     J         g                 w {    GGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

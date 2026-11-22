@@ -6,6 +6,7 @@ import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
 import { PowerUp, Plasma, PowerKind } from '../entities/Items';
 import { Portal } from '../entities/Portal';
+import { Boss } from '../entities/Boss';
 import { Sfx } from '../audio/Sfx';
 import { getLevel, LevelData } from '../data/levels';
 import { load, persist, levelRecord } from '../data/save';
@@ -16,8 +17,10 @@ import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
   S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody,
-  J: T.Bounce,
+  J: T.Bounce, L: T.Lava,
 };
+/** Jefes en el mapa ASCII. */
+const BOSS_CHAR = { X: 'guardian', Y: 'capitan', Z: 'rey' } as const;
 const CARDS = ['star', 'planet', 'rocket'];
 
 interface Fragment { img: Phaser.GameObjects.Image; idx: number; x: number; y: number; taken: boolean }
@@ -46,6 +49,13 @@ export class GameScene extends Phaser.Scene {
   private beacon: { img: Phaser.GameObjects.Image; x: number; y: number } | null = null;
   private portal: Portal | null = null;
   private cardIdx = 0; private cardT = 0;
+  /** Jefe del nivel (si hay): el portal está oculto hasta derrotarlo. */
+  private boss: Boss | null = null;
+  private portalLocked = false;
+  private bossUi: { name: Phaser.GameObjects.Text; bar: Phaser.GameObjects.Graphics } | null = null;
+  /** Enemigos creados durante la actualización (disparos, refuerzos): se añaden al empezar el siguiente paso. */
+  private pendingEnemies: Enemy[] = [];
+  private tilesKey = 'tiles';
   private bg!: (x: number, t: number) => void;
   private streaks!: (dt: number) => void;
   private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
@@ -65,6 +75,7 @@ export class GameScene extends Phaser.Scene {
     this.enemies = []; this.powerups = []; this.plasmas = [];
     this.coins = new Map(); this.fragments = []; this.multi = new Map();
     this.beacon = null; this.portal = null; this.pauseUi = null;
+    this.boss = null; this.portalLocked = false; this.bossUi = null; this.pendingEnemies = [];
     this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
     this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
     this.stats = load().stats;
@@ -108,7 +119,9 @@ export class GameScene extends Phaser.Scene {
     const H = rows.length, W = Math.max(...rows.map(r => r.length));
     this.world = new TileWorld(W, H);
     const map = this.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: W, height: H });
-    const ts = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0)!;
+    // Tileset del tema (suelo de arena, hielo, metal…); la Pradera Lunar usa el base
+    this.tilesKey = this.textures.exists(`tiles-${this.level.theme}`) ? `tiles-${this.level.theme}` : 'tiles';
+    const ts = map.addTilesetImage('tiles', this.tilesKey, TILE, TILE, 0, 0)!;
     this.layer = map.createBlankLayer('main', ts)!.setDepth(10);
 
     let fragIdx = 0;
@@ -136,9 +149,14 @@ export class GameScene extends Phaser.Scene {
           case 'P': this.start = { x: px, y: foot }; break;
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
           case 'F': this.portal = new Portal(this, px, foot); break;
+          case 'X': case 'Y': case 'Z':
+            this.boss = new Boss(this, px, foot, BOSS_CHAR[ch]);
+            this.enemies.push(this.boss);
+            break;
         }
       }
     }
+    if (this.boss && this.portal) { this.portal.setHidden(true); this.portalLocked = true; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
     // Silos: el tile solo da la colisión (1 tile); el dibujo es una imagen algo más ancha, centrada en su columna
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -215,6 +233,48 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- API usada por las entidades
+  /** Añade un enemigo creado en tiempo de juego (disparos, refuerzos de un jefe). */
+  spawnEnemy(e: Enemy) { e.active = true; this.pendingEnemies.push(e); }
+
+  private touchesLava(x: number, y: number, w: number, h: number) {
+    const l = Math.floor(x / TILE), r = Math.floor((x + w) / TILE);
+    const t = Math.floor(y / TILE), b = Math.floor((y + h) / TILE);
+    for (let ty = t; ty <= b; ty++) for (let tx = l; tx <= r; tx++) if (this.world.get(tx, ty) === T.Lava) return true;
+    return false;
+  }
+
+  /** El jefe despertó: aparece su nombre y su barra de vida. */
+  onBossWake(b: Boss) {
+    Sfx.bossWake();
+    this.cameras.main.shake(250, 0.005);
+    const name = txt(this, VIEW_W / 2, 72, b.stats.name.toUpperCase(), 16, '#ff7ab0').setOrigin(0.5).setScrollFactor(0).setDepth(101);
+    const bar = this.add.graphics().setScrollFactor(0).setDepth(101);
+    this.bossUi = { name, bar };
+    this.bossHpChanged(b);
+  }
+
+  bossHpChanged(b: Boss) {
+    if (!this.bossUi) return;
+    const g = this.bossUi.bar; g.clear();
+    const n = b.stats.hp, w = 26, x0 = VIEW_W / 2 - (n * (w + 6) - 6) / 2;
+    for (let i = 0; i < n; i++) {
+      g.fillStyle(0x100c30, 0.8); g.fillRoundedRect(x0 + i * (w + 6) - 1, 86, w + 2, 10, 4);
+      g.fillStyle(i < b.hp ? 0xff2b6a : 0x3a3470, 1); g.fillRoundedRect(x0 + i * (w + 6), 87, w, 8, 3);
+    }
+  }
+
+  /** Jefe derrotado: puntos, se quita su barra y aparece el Portal Estelar. */
+  onBossDefeated(b: Boss) {
+    this.addScore(5000, b.cx, b.body.y);
+    this.bossUi?.name.destroy(); this.bossUi?.bar.destroy(); this.bossUi = null;
+    this.boss = null;
+    if (this.portal && this.portalLocked) {
+      this.portalLocked = false;
+      this.portal.reveal();
+      Sfx.powerup();
+      this.cameras.main.flash(300, 255, 200, 230);
+    }
+  }
   isOnScreen(x: number, margin = 0) { return x > this.camX - margin && x < this.camX + VIEW_W + margin; }
 
   dust(x: number, y: number) { this.fx.dust.explode(3, x, y - 2); }
@@ -316,7 +376,7 @@ export class GameScene extends Phaser.Scene {
   private bounceTile(tx: number, ty: number, newT: T) {
     this.world.set(tx, ty, newT);
     this.layer.removeTileAt(tx, ty);
-    const img = this.add.image(tx * TILE + TILE / 2, ty * TILE + TILE / 2, 'tiles', newT).setDepth(11);
+    const img = this.add.image(tx * TILE + TILE / 2, ty * TILE + TILE / 2, this.tilesKey, newT).setDepth(11);
     this.tweens.add({
       targets: img, y: img.y - 12, duration: 70, yoyo: true, ease: 'Quad.out',
       onComplete: () => { img.destroy(); this.renderTile(tx, ty); },
@@ -388,7 +448,7 @@ export class GameScene extends Phaser.Scene {
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
     // Portal Estelar: luces, giro del anillo y superficie de agua
-    if (this.portal && !p.dead) this.portal.update(dt, p.cx);
+    if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
 
     this.updateCamera(dt);
     this.updateHud();
@@ -397,6 +457,7 @@ export class GameScene extends Phaser.Scene {
   private updateEntities(dt: number, prevBottom: number) {
     const p = this.player;
     const camR = this.camX + VIEW_W;
+    if (this.pendingEnemies.length) { this.enemies.push(...this.pendingEnemies); this.pendingEnemies = []; }
 
     // Activación de enemigos cercanos
     for (const e of this.enemies) {
@@ -415,6 +476,13 @@ export class GameScene extends Phaser.Scene {
 
     if (p.dead) return;
     const pb = p.body;
+
+    // Lava: tocarla es mortal (se mira un poco dentro del cuerpo para no morir por rozar el borde)
+    if (this.touchesLava(pb.x + 4, pb.y + 6, pb.w - 8, pb.h - 6)) {
+      this.fx.spark.setParticleTint(0xff8a2a); this.fx.spark.explode(18, p.cx, p.bottom);
+      p.die();
+      return;
+    }
 
     // Jugador vs enemigos
     for (const e of this.enemies) {
@@ -515,7 +583,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Ruleta del portal
-    if (this.portal && this.state === 'play') {
+    if (this.portal && this.state === 'play' && !this.portalLocked) {
       this.cardT += dt;
       if (this.cardT > 0.12) { this.cardT = 0; this.cardIdx = (this.cardIdx + 1) % 3; this.portal.card.setTexture(`card-${CARDS[this.cardIdx]}`); }
       if (p.cx > this.portal.x - 18) this.startClear();

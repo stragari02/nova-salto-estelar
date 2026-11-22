@@ -1,0 +1,30 @@
+{
+  "id": "5-8",
+  "name": "Tormenta Hexagonal",
+  "world": 5,
+  "theme": "cielo",
+  "kind": "nivel",
+  "difficulty": 6,
+  "time": 400,
+  "parTime": 115,
+  "music": "cielo",
+  "rows": [
+    "                                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                                                    ",
+    "                                       oooo                                                                                                                                                                                         ",
+    "                                         e             *                                                                                                                                                                            ",
+    "                                      GGGGGG                  ooo                                                                                                                                                                   ",
+    "                                      GGGGGG                                                                                                                                                                                        ",
+    "                                      GGGGGGGG                                          ooo                                                                        ooo                          B?BMB    b                          ",
+    "                                      GGGGGGGG                                          ===                                                      o                  *                                       p                       ",
+    "                                      GGGGGGGGGG              ?Kb        p        ooo                                                ?B?  b                        ===                                      [                       ",
+    "                                   J  GGGGGGGGGG                         [        ===                              *                            o o                           GGGGGGGG          g         e {                       ",
+    "                           GGGGGGGGGGGGGGGGGGGGGGG                       {                                                                                                 GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P                    GGGGGGGGGGGGGGGGGGGGGGGGGG     J       w         {                                                    R     g                          w         GGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG        GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGG  GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "2-6",
+  "name": "Pirámide Solar",
+  "world": 2,
+  "theme": "desierto",
+  "kind": "nivel",
+  "difficulty": 3,
+  "time": 300,
+  "parTime": 105,
+  "music": "desierto",
+  "rows": [
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                               *                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                    ooo                          ",
+    "                                                                       ooo                                                        ooo          ooo                 o                ===                          ",
+    "                                                                       ===                                                        ===           *                             ooo                                ",
+    "             GG  G                                     ?B?        ooo              GG  G           *                         ooo               ===       BMB      o o         ===                                ",
+    "            GGG  GG                    p                          ===             GGG  GG                          ooooo     ===                                                                                 ",
+    "           GGGG  GGG                   [                                         GGGG  GGG                                                                                                                       ",
+    "   P      GGGGG  GGGG           g      {       J          g                     GGGGG  GGGG                   R       g                                        g     GGGGGGGG             GGGGG           F      ",
+    "GGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGG  GGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGG  GGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

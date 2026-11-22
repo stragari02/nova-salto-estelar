@@ -1,21 +1,22 @@
 // Acceso a los datos compartidos (../shared). Los mismos JSON los usa la versión nativa.
 import worldsJson from '../../../shared/worlds.json';
-import level11 from '../../../shared/levels/1-1.json';
-import level12 from '../../../shared/levels/1-2.json';
 
 export interface LevelData {
   id: string; name: string; world: number; theme: string;
   time: number; parTime: number; rows: string[];
+  /** 'nivel' | 'fortaleza' | 'nave' | 'castillo' (los hechos a mano no lo traen: son niveles) */
+  kind?: string;
+  /** Dificultad 1-10 (se muestra en el Mapa Estelar) */
+  difficulty?: number;
 }
 /** requires: retos que deben estar completados para desbloquear este (todos). */
 export interface NodeData { id: string; type: 'nivel' | 'fortaleza' | 'nave' | 'castillo'; name: string; level: string | null; requires: string[] }
 export interface WorldData { id: number; name: string; theme: string; color: string; nodes: NodeData[] }
 
-// Para añadir un nivel: importar su JSON y registrarlo aquí.
-const LEVELS: Record<string, LevelData> = {
-  '1-1': level11 as LevelData,
-  '1-2': level12 as LevelData,
-};
+// Todos los niveles de shared/levels/*.json se cargan solos (los genera tools/gen-levels.mjs;
+// 1-1 y 1-2 están hechos a mano).
+const files = import.meta.glob<LevelData>('../../../shared/levels/*.json', { eager: true, import: 'default' });
+const LEVELS: Record<string, LevelData> = Object.fromEntries(Object.values(files).map(l => [l.id, l]));
 
 export const WORLDS: WorldData[] = (worldsJson as { worlds: WorldData[] }).worlds;
 

@@ -1,0 +1,30 @@
+{
+  "id": "3-5",
+  "name": "Témpanos a la Deriva",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 100,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                        ",
+    "                                                                                                                                                      *                                                 ",
+    "                                                                                       ooooo                                                                                                            ",
+    "                oooo                                                                     g                                                                                                              ",
+    "                    g                                                                 GGGGGGG                                   ooo                                         ooo                         ",
+    "               GGGGGG                       ooo               ooo                     GGGGGGG                                   ===                                         ===                         ",
+    "               GGGGGG                       ===                *       oooooooo       GGGGGGGGG        *                  ooo               ooooo                      ooo                              ",
+    "               GGGGGGGG               ooo        ooo          ===          e          GGGGGGGGG                           ===                              ooooooo     ===                              ",
+    "               GGGGGGGG       p       ===        ===                  GGGGGGGGG       GGGGGGGGGGG                                          GGGGGG                                                       ",
+    "               GGGGGGGGGG     [                                       GGGGGGGGG    J  GGGGGGGGGGG                 R                      GGGGGGGG     J           e                                     ",
+    "   P        J  GGGGGGGGGG     {                                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

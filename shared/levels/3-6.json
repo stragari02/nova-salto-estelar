@@ -1,0 +1,30 @@
+{
+  "id": "3-6",
+  "name": "Arrecife de Cristal",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 100,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                                                      *                                                  ",
+    "                                                                                                                                                                                                         ",
+    "                                                                                                                               B?BMb                                                                     ",
+    "                                                                                                                                                                                                         ",
+    "                   ooo                        ooo            ooo                                                                                                                                         ",
+    "                   ===                         *             ===                                                                     g                       oooooooo             p                      ",
+    "              ooo       ooo                   ===       ooo       ooo                 B?BMB      *                      GGGGGGGGGGGGGG                          e       oooo      [                      ",
+    "              ===       ===            p                ===       ===                                                GGGGGGGGGGGGGGGGGGG                    GGGGGGGGG             {                      ",
+    "                                       [                                                                           GGGGGGGGGGGGGGGGGGGGGGGG           J   GGGGGGGGGGG       g   g {                      ",
+    "   P                                 g {                                          g        e                R   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "3-F1",
+  "name": "Fortaleza Glaciar",
+  "world": 3,
+  "theme": "fortaleza",
+  "kind": "fortaleza",
+  "difficulty": 5,
+  "time": 300,
+  "parTime": 130,
+  "music": "fortaleza",
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "                                                *    SSSSSSSSSS                                                     SSSSSSSSSS                                                                                     S",
+    "                                                     SSSSSSSSSS          ooo                                        SSSSSSSSSS                 *                                                                   S",
+    "                                                     SSSSSSSSSS          ===                                        SSSSSSSSSS                                                                                     S",
+    "                                                                    ooo       ooo            *                      SSSSSSSSSS                                                                                     S",
+    "                                       oo                           ===       ===                                   SSSSSSSSSS                                                                                     S",
+    "                                                      oooooooo                                                                    oo                                                                               S",
+    "              o                                 J                                                                                                                        b       oo                                S",
+    "                              GGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG   GGGGG                 oooooooo    o  o                 SS     SS                                                    S",
+    "      M      o o           GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG   GGGGG    R       ge                                    SS     SS                 o  o                               S",
+    "                         GGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG              J      SS     SS          g                                         S",
+    "                      GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGG  GGGGG  GGGGGGGGGGGGGGG                                   S",
+    "   P            GGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGG  GGGGG  GGGGGGGGGGGGGGG    GGGG                   X    F  S",
+    "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGLLGGGGGLLGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGLLGGGGGLLGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

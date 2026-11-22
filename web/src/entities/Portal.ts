@@ -92,6 +92,21 @@ export class Portal {
     this.scene.cameras.main.shake(180, 0.004);
   }
 
+  /** Oculta / muestra el portal entero (en niveles con jefe aparece al derrotarlo). */
+  setHidden(hidden: boolean) {
+    for (const o of [this.dark, this.swirl, this.water, this.inner, this.front, this.glow, this.card]) o.setVisible(!hidden);
+  }
+
+  /** El portal aparece de golpe con un destello. */
+  reveal() {
+    this.setHidden(false);
+    this.flash();
+    for (const o of [this.dark, this.inner, this.front, this.card]) {
+      const a = o.alpha; o.setAlpha(0);
+      this.scene.tweens.add({ targets: o, alpha: a, duration: 500 });
+    }
+  }
+
   /** Destello cuando Nova entra. */
   flash() {
     const f = this.scene.add.image(this.x, this.cy, 'spark').setDepth(45).setBlendMode(Phaser.BlendModes.ADD).setScale(2);

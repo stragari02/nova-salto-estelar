@@ -1,0 +1,30 @@
+{
+  "id": "5-1",
+  "name": "Mar de Nubes",
+  "world": 5,
+  "theme": "cielo",
+  "kind": "nivel",
+  "difficulty": 5,
+  "time": 400,
+  "parTime": 110,
+  "music": "cielo",
+  "rows": [
+    "                                                                                                                                                                                                                               ",
+    "                                                                                                                                                                                                                               ",
+    "                                                                                                                                                                                                                               ",
+    "                                                                                                                                                                                                                               ",
+    "                                                                                                                                                                                                                               ",
+    "                                                                                                                                                                                                                               ",
+    "                                                 *                                                                                                                ooo                    ooo                                   ",
+    "                                ooooo                                                 ooo                                                                          *                     ===                                   ",
+    "                                                                                                                                                                  ===       p       ooo       ooo                              ",
+    "                                                                         ooo                          ooo                                                                   [       ===       ===                              ",
+    "                                                                         ===                          ===                                                                   {                                                  ",
+    "                                B?BMB                   bK?        ooo                BUB       ooo                 *                   oo                                  {                                                  ",
+    "                          p               p                        ===                          ===                                                     GGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGG                      ",
+    "                          [               [                                                                                            o  o           GGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGG                    ",
+    "   P                      {        g      {      J           g                           g                                     R                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGG             GGGGGGG   GGGGGGGGGGGGGGGGG         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGG             GGGGGGG   GGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

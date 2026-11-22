@@ -1,0 +1,30 @@
+{
+  "id": "3-7",
+  "name": "Puente de Escarcha",
+  "world": 3,
+  "theme": "oceano",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 105,
+  "music": "oceano",
+  "rows": [
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                     ooo                                                    ooo                 ooo                                                   ",
+    "                                                                                     ===                                                    ===                  *                  oooooooo                          ",
+    "                                                                   ooooooo      ooo       ooo           *                  ?B?        ooo         ooo           ===      B?B?B           g                            ",
+    "                    ooo                         ooo                   g         ===       ===                                         ===         ===                              GGGGGGGGG                          ",
+    "                    ===                          *                GGGGGGGG                                                                                                         GGGGGGGGG                          ",
+    "              ooo         ooo          ??b      ===               GGGGGGGG                                         R          e                                           g      GGGGGGGGGGGGG                        ",
+    "              ===         ===                                   GGGGGGGGGGGGGGG                GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      ",
+    "                                                         GGGGGGGGGGGGGGGGGGGGGG                GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P                                      e           GGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

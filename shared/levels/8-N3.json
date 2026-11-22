@@ -1,0 +1,30 @@
+{
+  "id": "8-N3",
+  "name": "Tanques Gremlin II",
+  "world": 8,
+  "theme": "nave",
+  "kind": "nave",
+  "difficulty": 10,
+  "time": 400,
+  "parTime": 140,
+  "music": "nave",
+  "rows": [
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                         S",
+    "                                                                                                                                                                                                                                         S",
+    "                                                                                                                                                                                                                                         S",
+    "                                                                                                                                                                                                                                         S",
+    "                                                  ooo                                                                                                                                                                                    S",
+    "                                                   *            b                                                                                              ooo                                                                       S",
+    "                                                  ===        p                 b                                  *                                             *                          p                                             S",
+    "                     b       p                               [                                                                                        b        ===     p                   [                                             S",
+    "      M     p                [                           g   {  e                                        gg                                                            [                  w{                                             S",
+    "            [              gg{     g    w               SSSSSSSSSSS         gw         g   e     SSSSSSSSSS                  R         g    e                          { w     w    SSSSSSSSSS                                           S",
+    "           e{  w   eg     SSSSSS  SSSSSSSSS    SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS  SSSSSSSSSS    SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS      e  g              SSSSSSSSSSS    SSSSSSSSSS       g g                                 S",
+    "   P      SSSSSS  SSSSSS  SSSSSS  SSSSSSSSS    SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS  SSSSSSSSSS    SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS   SSSSSSSSS   SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS   SSSSSSSSS                       Y    F  S",
+    "SSSSSSSSSSSSSSSS  SSSSSS  SSSSSS  SSSSSSSSS    SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS  SSSSSSSSSS    SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS   SSSSSSSSS   SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS   SSSSSSSSS    SSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS  SSSSSS  SSSSSS  SSSSSSSSS    SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS  SSSSSSSSSS    SSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSSS   SSSSSSSSS   SSSSSSSSSSSSSSSSSSSS    SSSSSSSSSS   SSSSSSSSS    SSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "6-8",
+  "name": "Ventisca",
+  "world": 6,
+  "theme": "hielo",
+  "kind": "nivel",
+  "difficulty": 7,
+  "time": 400,
+  "parTime": 115,
+  "music": "hielo",
+  "rows": [
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                              b                                                                                                                                           ",
+    "                                                                                                                                                                                                                                          ",
+    "                                                                                           oooo                                              ooo                                                                                          ",
+    "                                                                                            w                                                   e                                                                                         ",
+    "                                                                                          GGGGGG                                            GGGGG                                 ooo                         o                           ",
+    "                                                                                          GGGGGG                                            GGGGG                                  *                                                      ",
+    "                      o                                 ooo              ?K?              GGGGGGGG              *                           GGGGGGG                  oooooooo     ===      p                 o o                          ",
+    "                                 BMB        oo           *                      oooo      GGGGGGGG     oooo                                 GGGGGGG                    w w                 [                                              ",
+    "             p       o o                                ===                               GGGGGGGGGG                                        GGGGGGGGG               GGGGGGGGG              {      GGGGGGGGGGG                             ",
+    "             [                             o  o                              w   w     J  GGGGGGGGGG       g               R             J  GGGGGGGGG               GGGGGGGGG              {   GGGGGGGGGGGGGG   GGGGGG                    ",
+    "   P         {                  w                                GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

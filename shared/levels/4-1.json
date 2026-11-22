@@ -1,0 +1,30 @@
+{
+  "id": "4-1",
+  "name": "Bruma Naranja",
+  "world": 4,
+  "theme": "gigante",
+  "kind": "nivel",
+  "difficulty": 4,
+  "time": 300,
+  "parTime": 105,
+  "music": "gigante",
+  "rows": [
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                 *                                                                                                                  oo                                           ",
+    "                                                                                      ooooo                                                                                                                      ",
+    "                                                                                       w                                                                   ooo                                                   ",
+    "                                                               ooo                   GGGGGGG        *                 oooooooo       oo                     *                                                    ",
+    "            B?BbB      o                                       ===                   GGGGGGG                            e                        ooooo     ===      ??      GG  G                                ",
+    "                                 ?B?      b              ooo         ooo             GGGGGGGGG                       GGGGGGGGG      o  o                                   GGG  GG          p                    ",
+    "                      o o                oooo            ===         ===             GGGGGGGGG                 R   GGGGGGGGGGG                  GGGGGG                    GGGG  GGG         [                    ",
+    "   P          e                                                                      GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG          GGGGGGGG                e  GGGGG  GGGG        {             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGG          e           g    J                                J  GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                   GGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

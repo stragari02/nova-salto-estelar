@@ -19,8 +19,16 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   return g;
 }
 
-/** Planeta del cielo según el tema del mundo (desde la Luna se ve la Tierra). */
-const THEME_PLANET: Record<string, string> = { pradera: 'bg-earth' };
+/** Planeta del cielo según el tema (desde la Luna se ve la Tierra, desde Europa Júpiter, desde Titán Saturno…). */
+const THEME_PLANET: Record<string, string> = {
+  pradera: 'bg-earth', desierto: 'bg-planet-violet', oceano: 'bg-jupiter', gigante: 'bg-planet', cielo: 'bg-planet',
+  hielo: 'bg-planet-violet', jungla: 'bg-neptune', nucleo: 'bg-mars', nave: 'bg-mars',
+};
+/** Tinte del cielo por tema (bruma de Titán, polvo de Marte, resplandor del Núcleo…). */
+const THEME_SKY: Record<string, [number, number]> = {
+  desierto: [0xff7a3c, 0.2], oceano: [0x4aa0ff, 0.12], gigante: [0xff9a3c, 0.3], cielo: [0xffc870, 0.15],
+  hielo: [0x9ad0ff, 0.12], jungla: [0x3cff8a, 0.08], nucleo: [0xff2840, 0.2], nave: [0xff7aa0, 0.15],
+};
 
 /**
  * Fondo espacial con parallax; devuelve una función para actualizarlo con el scroll.
@@ -31,9 +39,14 @@ export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts:
   const planetKey = (opts.theme && THEME_PLANET[opts.theme]) || 'bg-planet';
   scene.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(W, H);
   const stars = scene.add.tileSprite(0, 0, W, H, 'bg-stars').setOrigin(0).setScrollFactor(0).setDepth(-99);
+  const tint = opts.theme ? THEME_SKY[opts.theme] : undefined;
+  if (tint) scene.add.rectangle(0, 0, W, H, tint[0], tint[1]).setOrigin(0).setScrollFactor(0).setDepth(-99.5);
   const planet = opts.planet === false ? null : scene.add.image(W * 0.72, 130, planetKey).setScrollFactor(0).setDepth(-98);
-  const far = scene.add.tileSprite(0, H - 300, W, 300, themed('bg-far')).setOrigin(0).setScrollFactor(0).setDepth(-97);
-  const near = scene.add.tileSprite(0, H - 240, W, 240, themed('bg-near')).setOrigin(0).setScrollFactor(0).setDepth(-96);
+  // Capas: su alto sale de la textura (las de interior ocupan toda la pantalla); 'near' puede no existir
+  const farKey = themed('bg-far'), farH = scene.textures.get(farKey).getSourceImage().height;
+  const far = scene.add.tileSprite(0, H - farH, W, farH, farKey).setOrigin(0).setScrollFactor(0).setDepth(-97);
+  const nearKey = opts.theme && !scene.textures.exists(`bg-near-${opts.theme}`) && farH >= H ? null : themed('bg-near');
+  const near = nearKey ? scene.add.tileSprite(0, H - 240, W, 240, nearKey).setOrigin(0).setScrollFactor(0).setDepth(-96) : null;
   return (scrollX: number, t: number) => {
     stars.tilePositionX = scrollX * 0.04 + t * 0.002;
     if (planet) {
@@ -41,7 +54,7 @@ export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts:
       planet.y = 130 + Math.sin(t * 0.0004) * 4;
     }
     far.tilePositionX = scrollX * 0.2;
-    near.tilePositionX = scrollX * 0.45;
+    if (near) near.tilePositionX = scrollX * 0.45;
   };
 }
 

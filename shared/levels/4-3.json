@@ -1,0 +1,30 @@
+{
+  "id": "4-3",
+  "name": "Colinas Gigantes",
+  "world": 4,
+  "theme": "gigante",
+  "kind": "nivel",
+  "difficulty": 5,
+  "time": 300,
+  "parTime": 105,
+  "music": "gigante",
+  "rows": [
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                                                                                                 ",
+    "                                                                                                                                     o                            *                                              ",
+    "                                                                         ooo                    p       *                                                                                                        ",
+    "                                                                                                [                                   o o         GG  G                                                            ",
+    "                                                       ooo                                      {                                              GGG  GG                                                           ",
+    "                                                        *                                       {                         GGGGGGGGGG          GGGG  GGG                               ooooooo                    ",
+    "                       ?K?              GG  G          ===               BUB            GGGGGGGGGGGGGGG   GGGGG    R   GGGGGGGGGGGGG   GGGGGGGGGGG  GGGG                              w                          ",
+    "           oooooooo              p     GGG  GG                oooooo                  GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG  GGGGG                 oo         GGGGGGGG                    ",
+    "                                 [    GGGG  GGG                                    GGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG  GGGGGG                           GGGGGGGG                    ",
+    "   P          e             g  e {   GGGGG  GGGG                 g      g       GGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG  GGGGGGG       J                GGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "8-4",
+  "name": "Puente Final",
+  "world": 8,
+  "theme": "nucleo",
+  "kind": "nivel",
+  "difficulty": 9,
+  "time": 400,
+  "parTime": 125,
+  "music": "nucleo",
+  "rows": [
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                                                                                         ",
+    "                                                                                                                                                                                    *                                                                    ",
+    "                                                                                                                                                             ooo           oo                                                 oooo                       ",
+    "                                                                                                                                                              g                                                                   w                      ",
+    "                                   ooo                    ooo                                                                                               GGGGG                                                            GGGGGG                      ",
+    "                                   ===                     *                                         ??                 *                 GG  G             GGGGG                                      o                     GGGGGG                      ",
+    "                             ooo                          ===      BMB                  SS   SS                                          GGG  GG            GGGGGGG        ??                p                      p        GGGGGGGG                    ",
+    "             SS              ===                                                        SS   SS                                         GGGG  GGG           GGGGGGG                          [        o o           [        GGGGGGGG                    ",
+    "             SS     SS                                                                  SS   SS        e         e                 R   GGGGG  GGGG          GGGGGGGGG                        {                      {        GGGGGGGGGG                  ",
+    "   P         SS     SS                                                 g       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG  GGGGG      J  GGGGGGGGG     g         J        {                      {     J  GGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

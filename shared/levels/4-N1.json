@@ -1,0 +1,30 @@
+{
+  "id": "4-N1",
+  "name": "Nave Gremlin IV",
+  "world": 4,
+  "theme": "nave",
+  "kind": "nave",
+  "difficulty": 6,
+  "time": 300,
+  "parTime": 135,
+  "music": "nave",
+  "rows": [
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                        ",
+    "                                                                                                                                                                                                                       S",
+    "                                                                                                                                                                                                                       S",
+    "                                                                                                                                                                                                                       S",
+    "                                                                                                                                                                                                                       S",
+    "                                                                    ooo                                                                          ooo                                                                   S",
+    "                              ooo          ooo                      ===                                                                           *                                b                                   S",
+    "                              ===           *      b          ooo                                                                                ===                   b                                               S",
+    "           b            ooo                ===                ===               b               b         *                p                                p                                                          S",
+    "      M                 ===                                                      p                                         [              g                 [                                                          S",
+    "                                                  g                              [                                         { e        SSSSSS             w  {                     w                                    S",
+    "           e                                     SSSSSS   SSS            SSSS    { w            g                    R   SSSSSSSSSSS  SSSSSS  SSSSSSSSSSSSSSSSSS          e     SSSSSSS                                S",
+    "   P      SSSSSSS   SSS            SSSSSSSSSSSSSSSSSSSS   SSS            SSSSSSSSSSSSS  SSSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSS  SSSSSS  SSSSSSSSSSSSSSSSSS   SSSSSSSSSSS  SSSSSSS   SS                   Y    F  S",
+    "SSSSSSSSSSSSSSSSS   SSS            SSSSSSSSSSSSSSSSSSSS   SSS            SSSSSSSSSSSSS  SSSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSS  SSSSSS  SSSSSSSSSSSSSSSSSS   SSSSSSSSSSS  SSSSSSS   SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS   SSS            SSSSSSSSSSSSSSSSSSSS   SSS            SSSSSSSSSSSSS  SSSSSSSSSSS   SSS   SSSSSSSSSSSSSSSSSSSSSSSS  SSSSSS  SSSSSSSSSSSSSSSSSS   SSSSSSSSSSS  SSSSSSS   SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}
