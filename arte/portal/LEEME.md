@@ -5,15 +5,16 @@ La meta de cada nivel. Abrir `index.html` para revisar las hojas.
 | Archivo | Contenido |
 |---|---|
 | `01-diseno.svg` | Portal activo, sus partes y la paleta |
-| `02-estados.svg` | Apagado, activando (4/12 y 8/12 luces), activo y Nova entrando |
-| `03-animacion.svg` | 4 frames de la superficie de agua |
-| `04-tamano.svg` | Tamaño en el juego junto a Nova |
-| `portal-arte.mjs` | Dibujo paramétrico: `portal({ estado, luces, frame, sinBase })` |
+| `02-estados.svg` | Apagado, activando (3/8 y 6/8 luces), activo y Nova entrando |
+| `03-animacion.svg` | 4 frames de la superficie de agua y giro del anillo interior |
+| `04-tamano.svg` | Tamaño en el juego (144 px) junto a Nova |
+| `portal-arte.mjs` | Dibujo paramétrico: `portal({ estado, luces, giro, frame, sinBase })` |
 | `generar.mjs` | Genera las hojas: `node arte/portal/generar.mjs` (o `npm run arte`) |
 
 ## Diseño
-- **Anillo** de piedra-metal en 36 segmentos con **constelaciones** grabadas que brillan en cian al activarse.
-- **12 cristales de luz ámbar** en las posiciones de las horas; se encienden en sentido horario.
+- **Anillo exterior** fijo de piedra-metal en 24 segmentos, que sostiene las luces.
+- **Anillo interior que gira** mientras se encienden las luces, con **constelaciones** grabadas que brillan en cian.
+- **8 luces en forma de trapecio simétrico** (lado largo hacia el centro), ámbar con **borde fucsia**; se encienden en sentido horario.
 - **Superficie como agua**: ondas concéntricas deformadas con ruido, red de cáusticas brillantes y un fuerte resplandor central.
 - **Pedestal** de dos escalones con soportes.
 

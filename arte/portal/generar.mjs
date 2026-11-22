@@ -39,10 +39,10 @@ function hojaDiseno() {
   body += rect(700, 130, 760, 600, 18, '#ffffff', '#d8d4ee', 2);
   body += text(730, 172, 'Partes del portal', 24, '#1c2350', 'font-weight="800"');
   const parts = [
-    ['Anillo', 'Piedra-metal oscura dividida en 36 segmentos, con borde claro y aro interior en sombra.'],
-    ['Constelaciones', 'Entre cada par de luces, un grupo de estrellas grabado. Se iluminan en cian al activarse.'],
-    ['Luces horarias', '12 cristales ámbar en las posiciones de las horas, sujetos por abrazaderas que sobresalen.'],
-    ['Superficie', 'Como agua: ondas concéntricas deformadas, destellos de cáustica y un resplandor blanco central.'],
+    ['Anillo exterior (fijo)', 'Piedra-metal oscura en 24 segmentos con borde claro. Sostiene las 8 luces.'],
+    ['Anillo interior (gira)', 'Separado por una ranura, con constelaciones grabadas que brillan en cian. Gira mientras se encienden las luces.'],
+    ['Luces horarias', '8 luces en forma de trapecio simétrico (lado largo hacia el centro), ámbar con borde fucsia.'],
+    ['Superficie', 'Como agua: ondas concéntricas deformadas, red de cáusticas y un resplandor blanco central.'],
     ['Pedestal', 'Dos escalones de piedra y dos soportes que sostienen el anillo.'],
   ];
   parts.forEach(([n, d], i) => {
@@ -56,12 +56,12 @@ function hojaDiseno() {
     lines.forEach((l, k) => { body += text(770, y + 24 + k * 20, l, 14.5, '#3a3f70'); });
   });
   // paleta
-  const sw = [['Piedra', PALETA_PORTAL.piedra], ['Piedra clara', PALETA_PORTAL.piedraHi], ['Sombra', PALETA_PORTAL.piedraSombra], ['Luz ámbar', PALETA_PORTAL.luz], ['Grabado activo', PALETA_PORTAL.grabadoLuz], ['Agua', PALETA_PORTAL.agua[2]], ['Agua profunda', PALETA_PORTAL.agua[4]]];
+  const sw = [['Piedra', PALETA_PORTAL.piedra], ['Piedra clara', PALETA_PORTAL.piedraHi], ['Sombra', PALETA_PORTAL.piedraSombra], ['Luz ámbar', PALETA_PORTAL.luz], ['Borde fucsia', PALETA_PORTAL.bordeLuz], ['Grabado activo', PALETA_PORTAL.grabadoLuz], ['Agua', PALETA_PORTAL.agua[2]], ['Agua profunda', PALETA_PORTAL.agua[4]]];
   sw.forEach(([n, c], i) => {
     const x = 730 + (i % 4) * 180, y = 690 - (i < 4 ? 40 : 0);
     body += circ(x + 12, y - 5, 11, c, '#1c2350', 2) + text(x + 30, y, `${n} ${c.toUpperCase()}`, 12.5, '#3a3f70');
   });
-  return doc(1500, 770, 'Portal Estelar', 'La meta de cada nivel · anillo con constelaciones, 12 luces horarias y superficie de agua luminosa', body);
+  return doc(1500, 770, 'Portal Estelar', 'La meta de cada nivel · anillo interior que gira, 8 luces horarias y superficie de agua luminosa', body);
 }
 
 // ------------------------------------------------------------------ 02 estados
@@ -69,8 +69,8 @@ function hojaEstados() {
   const W = 276, H = 380;
   const estados = [
     [portal({ estado: 'apagado' }), 'Apagado', 'Al empezar el nivel'],
-    [portal({ estado: 'activando', luces: 4, frame: 1 }), 'Activando 4/12', 'Nova se acerca: las luces'],
-    [portal({ estado: 'activando', luces: 8, frame: 2 }), 'Activando 8/12', 'se encienden en sentido horario'],
+    [portal({ estado: 'activando', luces: 3, giro: 70, frame: 1 }), 'Activando 3/8', 'Nova se acerca: luces y giro'],
+    [portal({ estado: 'activando', luces: 6, giro: 150, frame: 2 }), 'Activando 6/8', 'el anillo interior sigue girando'],
     [portal({ estado: 'activo', frame: 0 }), 'Activo', 'Se abre la superficie de agua'],
     [portal({ estado: 'entrando', frame: 2 }), 'Nova entra', 'Destello y fin del nivel'],
   ];
@@ -84,7 +84,7 @@ function hojaEstados() {
   });
   body += rect(40, 530, 1420, 120, 18, '#ffffff', '#d8d4ee', 2);
   body += text(64, 566, 'Propuesta de uso en el juego', 20, '#1c2350', 'font-weight="800"');
-  body += notes(70, 600, ['Empieza apagado. A medida que Nova se acerca (últimos ~12 tiles) se enciende una luz cada pocos tiles.', 'Con las 12 luces encendidas se abre la superficie de agua (con sonido) y la ruleta de cartas aparece encima.'], 14);
+  body += notes(70, 600, ['Empieza apagado. Al acercarse Nova el anillo interior empieza a girar y se enciende una luz cada pocos tiles.', 'Con las 8 luces encendidas el anillo se detiene y se abre la superficie de agua (con sonido).'], 14);
   body += notes(800, 600, ['Al cruzarlo: destello blanco, Nova desaparece en el agua y empieza el resumen del nivel.', 'La superficie se anima en bucle (4 frames) mientras está activo.'], 14);
   return doc(1500, 690, 'Portal Estelar — Estados', 'Del portal apagado a la entrada de Nova', body);
 }
@@ -100,7 +100,16 @@ function hojaAnimacion() {
     body += label(x + W / 2, 130 + H - 22, `Frame ${fr + 1}`, 18, '#ffffff');
   }
   body += text(40, 545, 'Las ondas se desplazan hacia fuera, el ruido del agua cambia de semilla y los rayos de luz giran despacio. A ~8 fps da sensación de agua viva.', 15, '#3a3f70');
-  return doc(1440, 580, 'Portal Estelar — Animación de la superficie', 'Bucle de 4 frames mientras el portal está activo', body);
+  // giro del anillo interior mientras se encienden las luces
+  body += text(40, 600, 'Giro del anillo interior', 24, '#1c2350', 'font-weight="800"');
+  body += text(40, 628, 'Mientras Nova se acerca, el anillo interior gira (la marca cian de arriba permite verlo) y cada luz se enciende al pasar.', 15, '#5a5f8f');
+  [0, 2, 4, 6, 8].forEach((l, i) => {
+    const W2 = 268, x = 40 + i * (W2 + 10), y = 650;
+    body += night(x, y, W2, 320);
+    body += place(portal({ estado: l === 8 ? 'activo' : l ? 'activando' : 'apagado', luces: l, giro: l * 22.5, frame: i % 4, sinBase: true }), x + W2 / 2, y + 320 - 70 + 38, 0.98);
+    body += label(x + W2 / 2, y + 300, `${l}/8 luces · ${l * 22.5}°`, 16, '#ffffff');
+  });
+  return doc(1440, 1010, 'Portal Estelar — Animación', 'Superficie en bucle (4 frames) y giro del anillo interior al activarse', body);
 }
 
 // ------------------------------------------------------------------ 04 tamaño en el juego

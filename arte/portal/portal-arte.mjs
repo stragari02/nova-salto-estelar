@@ -2,25 +2,30 @@
 // Sin dependencias de Node: lo usan generar.mjs (hojas de diseño) y, tras aprobarse, el juego.
 // Convenciones: suelo en y = 0 (base del pedestal), centrado en x = 0.
 //
-// Diseño propio: anillo de piedra-metal con CONSTELACIONES grabadas, 12 CRISTALES de luz en las
-// posiciones de las horas (se encienden en sentido horario) y una superficie central como de agua
-// con un fuerte resplandor.
+// Diseño propio: anillo exterior de piedra-metal con 8 LUCES TRAPEZOIDALES (ámbar, borde fucsia) en
+// posiciones horarias que se encienden en sentido horario; anillo interior con CONSTELACIONES que
+// GIRA mientras se encienden; y una superficie central como de agua con un fuerte resplandor.
 import { f, rect, circ, ell, g } from '../personajePrincipal/nova-arte.mjs';
 
-/** Altura del sprite en el juego (px) y tamaño del lienzo. */
-export const ALTURA_JUEGO = 168;
+/** Altura del sprite en el juego (px). */
+export const ALTURA_JUEGO = 144;
+
+/** Número de luces horarias (repartidas a intervalos iguales, la primera a las 12). */
+export const LUCES = 8;
 
 export const PALETA_PORTAL = {
   piedra: '#5a6080', piedraHi: '#8e96bd', piedraSombra: '#2c3050', line: '#0a0b18',
   ranura: '#1a1c30',
-  luzApagada: '#3a3350', luz: '#ffb347', luzHi: '#fff1c9',          // cristales horarios (ámbar)
+  luzApagada: '#3a3350', luz: '#ffb347', luzHi: '#fff1c9',          // luces horarias (ámbar)
+  bordeLuz: '#ff3dc8',                                              // borde fucsia de las luces encendidas
   grabado: '#1c2040', grabadoLuz: '#6ff2ff',                        // constelaciones
   agua: ['#ffffff', '#d8fbff', '#7fe3ff', '#3b9dff', '#1a3fb8'],     // centro → borde
 };
 const P = PALETA_PORTAL;
 
 // Geometría (unidades de dibujo)
-export const GEO = { cy: -150, rOut: 104, rIn: 72, rHorizon: 70, rLuz: 101 };
+// rIn..rGiro = anillo interior que GIRA (constelaciones) · rGiro..rOut = anillo exterior fijo (luces)
+export const GEO = { cy: -150, rOut: 104, rGiro: 88, rIn: 70, rHorizon: 68, rLuz: 97 };
 
 let uid = 0;
 const nid = (p) => `${p}${++uid}`;
@@ -70,7 +75,7 @@ function constelaciones(cx, cy, activo) {
   for (let s = 0; s < 12; s++) {
     const base = s * 30 + 15;
     const n = 3 + Math.floor(R() * 2);
-    const pts = Array.from({ length: n }, () => pt(cx, cy, 80 + R() * 14, base - 9 + R() * 18));
+    const pts = Array.from({ length: n }, () => pt(cx, cy, GEO.rIn + 4 + R() * (GEO.rGiro - GEO.rIn - 8), base - 11 + R() * 22));
     const col = activo ? P.grabadoLuz : P.grabado;
     o += `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'} ${f(p[0])} ${f(p[1])}`).join(' ')}" stroke="${col}" stroke-width="1.4" fill="none" opacity="${activo ? 0.85 : 0.7}"/>`;
     pts.forEach(([x, y], i) => { o += circ(x, y, i === 0 ? 2.2 : 1.5, col, null, 0, `opacity="${activo ? 1 : 0.8}"`); });
@@ -78,18 +83,24 @@ function constelaciones(cx, cy, activo) {
   return o;
 }
 
-/** Cristal de luz en una posición horaria (h = 0..11, 0 = las 12). */
-function luzHoraria(cx, cy, h, encendida) {
-  const deg = h * 30;
+/**
+ * Luz horaria i (0..LUCES-1, 0 = las 12, en sentido horario).
+ * Forma de TRAPECIO SIMÉTRICO: el lado largo mira al centro del portal y el corto hacia fuera.
+ * Encendida: ámbar con borde fucsia.
+ */
+function luzHoraria(cx, cy, i, encendida) {
+  const deg = (i * 360) / LUCES;
   const [x, y] = pt(cx, cy, GEO.rLuz, deg);
+  // en coordenadas locales, -y apunta hacia fuera del anillo y +y hacia el centro
+  const trap = (wOut, wIn, hOut, hIn) => `M ${-wOut} ${hOut} L ${wOut} ${hOut} L ${wIn} ${hIn} L ${-wIn} ${hIn} Z`;
   let o = '';
-  // abrazadera que sujeta el cristal y sobresale del anillo
-  const clamp = `<path d="M -11 -14 L 11 -14 L 8 12 L -8 12 Z" fill="${P.piedraSombra}" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
-    rect(-9, -14, 18, 3.5, 1.5, P.piedraHi, null, 0, 'opacity="0.6"');
-  const gem = `<path d="M 0 -10 L 6 -1 L 0 9 L -6 -1 Z" fill="${encendida ? 'url(#pt-luz)' : P.luzApagada}" stroke="${encendida ? P.luzHi : P.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
-    (encendida ? `<path d="M 0 -10 L 0 9 M -6 -1 L 6 -1" stroke="#ffffff" stroke-width="0.9" opacity="0.7"/>` : '');
-  if (encendida) o += circ(x, y, 18, 'url(#pt-luz)', null, 0, 'opacity="0.55"');
-  o += g(`translate(${f(x)} ${f(y)}) rotate(${deg})`, clamp + gem);
+  // carcasa que sujeta la luz (sobresale del anillo)
+  const housing = `<path d="${trap(9, 17, -15, 13)}" fill="${P.piedraSombra}" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<path d="M -9 -15 L 9 -15" stroke="${P.piedraHi}" stroke-width="2.5" opacity="0.6"/>`;
+  const lamp = `<path d="${trap(5.5, 12.5, -10, 8.5)}" fill="${encendida ? 'url(#pt-luz)' : P.luzApagada}" stroke="${encendida ? P.bordeLuz : P.line}" stroke-width="${encendida ? 2.2 : 1.6}" stroke-linejoin="round"/>` +
+    (encendida ? `<path d="M 0 -8 L 0 6" stroke="${P.luzHi}" stroke-width="1.2" opacity="0.8"/>` : '');
+  if (encendida) o += circ(x, y, 20, 'url(#pt-luz)', null, 0, 'opacity="0.55"');
+  o += g(`translate(${f(x)} ${f(y)}) rotate(${f(deg)})`, housing + lamp);
   return o;
 }
 
@@ -135,14 +146,15 @@ function horizonte(cx, cy, frame, intensidad = 1) {
  * Portal Estelar.
  * Opciones:
  *  estado: 'apagado' | 'activando' | 'activo' | 'entrando'
- *  luces: 0..12 cristales encendidos (sentido horario desde las 12). Por defecto: 0, 12 si activo.
+ *  luces: 0..LUCES encendidas (sentido horario desde las 12). Por defecto: 0, o todas si activo.
+ *  giro: grados que ha girado el anillo interior (gira mientras se encienden las luces)
  *  frame: 0..3 (animación de la superficie)
  *  sinBase: omite el pedestal
  */
 export function portal(o = {}) {
   const estado = o.estado || 'activo';
   const activo = estado === 'activo' || estado === 'entrando';
-  const luces = o.luces ?? (activo ? 12 : 0);
+  const luces = o.luces ?? (activo ? LUCES : 0);
   const fr = o.frame || 0;
   const { cy, rOut, rIn } = GEO, cx = 0;
   let out = '';
@@ -158,23 +170,36 @@ export function portal(o = {}) {
     for (let i = 0; i < 22; i++) { const [x, y] = pt(cx, cy, R() * 62, R() * 360); out += circ(x, y, 0.6 + R() * 1.1, '#ffffff', null, 0, `opacity="${f(0.3 + R() * 0.5)}"`); }
     if (estado === 'activando') {
       // remolino tenue que crece con las luces encendidas
-      const k = luces / 12;
+      const k = luces / LUCES;
       out += circ(cx, cy, rIn * (0.3 + 0.7 * k), 'url(#pt-remolino)');
       for (let i = 0; i < 3; i++) out += `<path d="M ${f(cx)} ${f(cy)} m ${f(-20 - i * 14)} 0 a ${20 + i * 14} ${20 + i * 14} 0 0 1 ${f(40 + i * 28)} 0" stroke="#7fe3ff" stroke-width="2" fill="none" opacity="${f(0.2 + 0.4 * k)}" transform="rotate(${fr * 25 + i * 60} ${cx} ${cy})"/>`;
     }
   }
-  // anillo
-  out += `<path d="${annulus(cx, cy, rIn, rOut)}" fill="url(#pt-piedra)" fill-rule="evenodd" stroke="${P.line}" stroke-width="3.5"/>`;
-  out += `<path d="${annulus(cx, cy, rIn, rIn + 6)}" fill="${P.piedraSombra}" fill-rule="evenodd"/>`;
+  const { rGiro } = GEO;
+  // anillo exterior (fijo): sostiene las luces
+  out += `<path d="${annulus(cx, cy, rGiro, rOut)}" fill="url(#pt-piedra)" fill-rule="evenodd" stroke="${P.line}" stroke-width="3.5"/>`;
   out += `<path d="${annulus(cx, cy, rOut - 5, rOut)}" fill="${P.piedraHi}" fill-rule="evenodd" opacity="0.55"/>`;
-  out += circ(cx, cy, rIn, 'none', P.line, 2.5) + circ(cx, cy, rOut - 5, 'none', P.line, 1.2, 'opacity="0.6"');
-  // divisiones del anillo (36 segmentos)
-  for (let i = 0; i < 36; i++) {
-    const [x1, y1] = pt(cx, cy, rIn + 7, i * 10 + 5), [x2, y2] = pt(cx, cy, rOut - 6, i * 10 + 5);
+  for (let i = 0; i < 24; i++) {
+    const [x1, y1] = pt(cx, cy, rGiro + 2, i * 15 + 7.5), [x2, y2] = pt(cx, cy, rOut - 6, i * 15 + 7.5);
     out += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${P.ranura}" stroke-width="1.6" opacity="0.6"/>`;
   }
-  out += constelaciones(cx, cy, activo || luces > 0);
-  for (let h = 0; h < 12; h++) out += luzHoraria(cx, cy, h, h < luces);
+  // anillo interior (gira): constelaciones grabadas
+  let inner = `<path d="${annulus(cx, cy, rIn, rGiro - 2)}" fill="${P.piedra}" fill-rule="evenodd" stroke="${P.line}" stroke-width="2.5"/>`;
+  inner += `<path d="${annulus(cx, cy, rIn, rIn + 5)}" fill="${P.piedraSombra}" fill-rule="evenodd"/>`;
+  inner += `<path d="${annulus(cx, cy, rGiro - 6, rGiro - 2)}" fill="${P.piedraHi}" fill-rule="evenodd" opacity="0.45"/>`;
+  for (let i = 0; i < 36; i++) {
+    const [x1, y1] = pt(cx, cy, rIn + 5, i * 10 + 5), [x2, y2] = pt(cx, cy, rGiro - 6, i * 10 + 5);
+    inner += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${P.ranura}" stroke-width="1.3" opacity="0.55"/>`;
+  }
+  // marca de referencia: deja ver que el anillo gira
+  const [mx, my] = pt(cx, cy, (rIn + rGiro) / 2, 0);
+  inner += `<path d="M ${f(mx - 4)} ${f(my + 3)} L ${f(mx + 4)} ${f(my + 3)} L ${f(mx)} ${f(my - 4)} Z" fill="${P.grabadoLuz}" opacity="${activo || luces > 0 ? 1 : 0.5}"/>`;
+  inner += constelaciones(cx, cy, activo || luces > 0);
+  out += g(`rotate(${f(o.giro || 0)} ${cx} ${cy})`, inner);
+  // ranura entre anillos
+  out += circ(cx, cy, rGiro - 1, 'none', P.line, 3);
+  out += circ(cx, cy, rIn, 'none', P.line, 2.5);
+  for (let i = 0; i < LUCES; i++) out += luzHoraria(cx, cy, i, i < luces);
   // destello al entrar
   if (estado === 'entrando') {
     out += circ(cx, cy, rOut + 40, 'url(#pt-resplandor)', null, 0, 'opacity="0.85"');
