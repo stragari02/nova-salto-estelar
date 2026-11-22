@@ -4,6 +4,8 @@ export interface LevelRecord {
   bestTime: number | null;       // segundos
   fragments: [boolean, boolean, boolean];
   bestScore: number;
+  /** Logros conseguidos en este reto, del más reciente al más antiguo (t = fecha en ms). */
+  log?: { t: number; text: string }[];
 }
 
 export interface SaveData {
@@ -65,6 +67,16 @@ export function challengesDone(id: string): number {
 export function timeChallengeDone(id: string, parTime: number | undefined): boolean {
   const r = levelRecord(id);
   return !!parTime && r.bestTime !== null && r.bestTime <= parTime;
+}
+
+/** Un reto está desbloqueado cuando todos sus requisitos están completados. */
+export function nodeUnlocked(requires: string[]): boolean {
+  return requires.every(id => levelRecord(id).cleared);
+}
+
+/** Los últimos n logros de un reto (más reciente primero). */
+export function recentAchievements(id: string, n = 3) {
+  return (levelRecord(id).log ?? []).slice(0, n);
 }
 
 export function resetSave() { cache = fresh(); persist(); }

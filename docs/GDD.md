@@ -82,9 +82,18 @@ y solo tras probar la sensación de juego.
 ### 1.3 Pantallas
 1. **Pantalla de inicio**: logo, fondo animado, **estadísticas** guardadas (monedas totales, enemigos derrotados,
    niveles completados, retos logrados, muertes, tiempo jugado) y **tutorial resumido** (controles y consejos).
-2. **Mapa de mundos**: 8 mundos en paneles con **scroll lateral**. Cada mundo muestra sus nodos (retos) unidos por un camino.
-   Al seleccionar un nodo se ve su **tarjeta**: nombre, tipo, **vista previa del nivel**, y sus **retos** con estado.
-   Los nodos se desbloquean al completar el anterior.
+2. **Mapa de mundos**: 8 mundos en paneles con **scroll lateral**. Cada mundo tiene un **fondo temático**
+   (Pradera Lunar: suelo lunar con cráteres; Dunas de Marte: dunas rojas; Europa: hielo agrietado sobre el océano;
+   Titán: bruma y lagos de metano; Saturno: nubes y anillos; Plutón: glaciar; Jungla de Tubos; Núcleo: ríos de magma).
+   Los retos son **lugares del terreno**: valles/cráteres (niveles), torres (fortalezas), platillos (naves) y el castillo;
+   se unen con senderos de puntos y una bandera marca los completados.
+   - **Requisitos**: cada reto lista en `shared/worlds.json` (`requires`) los retos que deben estar completados
+     (todos) para desbloquearlo. Así el jugador **elige su camino**: p. ej. en el mundo 1, 1-3 requiere 1-1 y 1-2,
+     la Fortaleza requiere 1-2, y 1-6 requiere 1-3, 1-4 y 1-5. El primer reto de cada mundo requiere la nave del
+     mundo anterior. Los requisitos los genera `tools/gen-world-graph.mjs` (mundo 1 a mano; el resto, a partir del orden).
+   - Navegación: flechas al reto más cercano en esa dirección; Q/E cambia de mundo.
+   - **Ficha** del reto seleccionado: vista previa del nivel; nombre, tipo y requisitos (✔/○); sus retos con estado;
+     y los **3 últimos logros** conseguidos en ese reto (completado, fragmentos, contrarreloj, mejor tiempo, récord).
 3. **Nivel** con HUD: mundo-nivel, puntuación, monedas, vidas, tiempo, fragmentos estelares, medidor de impulso.
 4. **Pausa**, **Nivel completado** (resumen de retos) y **Fin de partida**.
 

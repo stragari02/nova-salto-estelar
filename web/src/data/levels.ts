@@ -7,7 +7,8 @@ export interface LevelData {
   id: string; name: string; world: number; theme: string;
   time: number; parTime: number; rows: string[];
 }
-export interface NodeData { id: string; type: 'nivel' | 'fortaleza' | 'nave' | 'castillo'; name: string; level: string | null }
+/** requires: retos que deben estar completados para desbloquear este (todos). */
+export interface NodeData { id: string; type: 'nivel' | 'fortaleza' | 'nave' | 'castillo'; name: string; level: string | null; requires: string[] }
 export interface WorldData { id: number; name: string; theme: string; color: string; nodes: NodeData[] }
 
 // Para añadir un nivel: importar su JSON y registrarlo aquí.
@@ -24,4 +25,8 @@ export function getLevel(id: string | null): LevelData | null {
 
 export function allNodes(): NodeData[] {
   return WORLDS.flatMap(w => w.nodes);
+}
+
+export function findNode(id: string): NodeData | undefined {
+  return allNodes().find(n => n.id === id);
 }

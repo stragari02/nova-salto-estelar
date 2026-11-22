@@ -7,7 +7,7 @@ import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
 import { PowerUp, Plasma, PowerKind } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Sfx } from '../audio/Sfx';
-import { getLevel, LevelData, allNodes } from '../data/levels';
+import { getLevel, LevelData } from '../data/levels';
 import { load, persist, levelRecord } from '../data/save';
 import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
 import { TILE_GROUND_FILL } from '../art/TextureFactory';
@@ -621,15 +621,25 @@ export class GameScene extends Phaser.Scene {
       bestTime: prev.bestTime === null ? time : Math.min(prev.bestTime, time),
       fragments: prev.fragments.map((v, i) => v || this.attempt.fragments[i]) as [boolean, boolean, boolean],
       bestScore: Math.max(prev.bestScore, this.run.score),
+      log: [...(prev.log ?? [])],
     };
+    // Logros nuevos de esta partida (se muestran en el mapa: los 3 últimos de cada reto)
+    const now = Date.now();
+    const got: string[] = [];
+    if (!prev.cleared) got.push('Reto completado');
+    rec.fragments.forEach((v, i) => { if (v && !prev.fragments[i]) got.push(`Fragmento ★${i + 1} encontrado`); });
+    if (rec.fragments.every(Boolean) && !prev.fragments.every(Boolean)) got.push('¡Los 3 fragmentos!');
+    const par = this.level.parTime;
+    if (par && time <= par && !(prev.bestTime !== null && prev.bestTime <= par)) got.push(`Contrarreloj superado (${time} s)`);
+    else if (prev.bestTime !== null && time < prev.bestTime) got.push(`Nuevo mejor tiempo: ${time} s`);
+    if (prev.cleared && this.run.score > prev.bestScore) got.push(`Nuevo récord: ${this.run.score} pts`);
+    got.forEach(text => rec.log.unshift({ t: now, text }));
+    rec.log = rec.log.slice(0, 12);
     if (!prev.cleared) s.stats.levelsCleared++;
     s.levels[id] = rec;
-    // Desbloquear el siguiente nodo
-    const nodes = allNodes();
-    const i = nodes.findIndex(n => n.id === id);
-    const next = nodes[i + 1];
-    if (next && !s.unlocked.includes(next.id)) s.unlocked.push(next.id);
-    s.lastNode = next?.id ?? id;
+    // Los retos se desbloquean por requisitos (ver nodeUnlocked); el mapa vuelve a este reto
+    if (!s.unlocked.includes(id)) s.unlocked.push(id);
+    s.lastNode = id;
     persist();
   }
 
