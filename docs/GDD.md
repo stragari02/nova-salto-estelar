@@ -138,6 +138,16 @@ Leyenda del mapa ASCII:
 | `=` | Plataforma atravesable | `R` | Baliza intermedia |
 | `[` | Boca de silo (1 tile) | `F` | Portal Estelar (meta) |
 | `{` | Cuerpo de silo (1 tile) | ` ` | Vacío |
+| `L` | Lava (mortal) | `X` | Guardián Gremlin (jefe de fortaleza) |
+| `Y` | Capitán Gremlin (jefe de nave) | `Z` | Rey Gremlin (jefe final) |
+
+**Niveles generados** (`tools/gen-levels.mjs`): todos los retos salvo 1-1 y 1-2. Se encadenan tramos con semilla = id
+del reto; cada tema cambia la mezcla (Marte: pirámides; Europa: témpanos; Titán: mesetas; Saturno: islas de nubes;
+Plutón: huecos y cristales; Jungla: silos con Garfio; Núcleo: lava). Dificultad 1-10 según mundo y posición
+(se ve en la ficha del mapa). **Fortalezas**: +1 grado, interior con techo, lava, pilares, ~1,6× enemigos y el
+Guardián (2 golpes). **Naves**: cubiertas sobre el vacío con Bólidos y el Capitán (3 golpes, dispara).
+**Castillo**: el Rey Gremlin (5 golpes, disparo triple, llama refuerzos). En los niveles con jefe el portal
+aparece al derrotarlo. El generador valida huecos (≤ 5), escalones (≤ 3) y que haya P, F y 3 fragmentos.
 
 Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo más anchos (42 px) con la boca baja (20 px).
 

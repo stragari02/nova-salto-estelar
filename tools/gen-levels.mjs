@@ -77,7 +77,7 @@ class Builder {
   /** fila donde se apoya algo sobre suelo de altura h */
   stand(h = this.h) { return H - 1 - h; }
   surf(h = this.h) { return H - h; }
-  column(x, h, ch = this.kind === 'nave' ? 'S' : 'G') { for (let y = H - h; y < H; y++) this.set(x, y, ch); }
+  column(x, h, ch = 'G') { for (let y = H - h; y < H; y++) this.set(x, y, ch); }
   ground(len, h = this.h) { for (let i = 0; i < len; i++) this.column(this.x + i, h); this.h = h; this.x += len; }
   pit(len) {
     this.pits.push([this.x, this.x + len - 1]);
@@ -102,7 +102,7 @@ class Builder {
       const y = this.standAt(x);
       if (y !== null && this.get(x, y) === ' ') this.set(x, y, this.enemyChar());
     }
-    if (this.d > 0.3 && this.chance(0.25 * this.enemyMul)) {
+    if (this.d > 0.3 && x0 > 24 && this.chance(0.25 * this.enemyMul)) {
       const x = this.rnd(x0, x1), y = this.standAt(x);
       if (y !== null && y - 3 > 3) this.set(x, y - 3, 'b');
     }
@@ -230,7 +230,7 @@ class Builder {
     this.ground(len, Math.min(this.rnd(3, 6), this.h + 1));
     if (this.chance(0.4)) { const px = x0 + this.rnd(2, len - 3), top = this.stand() - 1; this.set(px, top, '['); this.set(px, top + 1, '{'); this.set(px, top - 1, 'p'); }
     this.enemies(x0 + 1, x0 + len - 1, 1);
-    if (this.chance(0.5)) { const y = this.stand() - this.rnd(3, 4); this.set(x0 + this.rnd(1, len - 1), y, 'b'); }
+    if (x0 > 24 && this.chance(0.5)) { const y = this.stand() - this.rnd(3, 4); this.set(x0 + this.rnd(1, len - 1), y, 'b'); }
     // hueco hasta la siguiente cubierta (la siguiente nunca está > 2 tiles más alta)
     this.pit(this.rnd(2, this.d > 0.6 ? 4 : 3));
     this.h = Math.min(this.h, 4);
