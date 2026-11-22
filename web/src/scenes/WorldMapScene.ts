@@ -36,6 +36,8 @@ export class WorldMapScene extends Phaser.Scene {
   private camTween: Phaser.Tweens.Tween | null = null;
   private stars!: Phaser.GameObjects.TileSprite;
   private marker!: Phaser.GameObjects.Image;
+  private markerBob!: Phaser.Tweens.Tween;
+  private markerY = 0;
   private card!: {
     name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text; req: Phaser.GameObjects.Text; worldTitle: Phaser.GameObjects.Text;
     info: Phaser.GameObjects.Text[]; logs: Phaser.GameObjects.Text[]; logTimes: Phaser.GameObjects.Text[];
@@ -67,8 +69,10 @@ export class WorldMapScene extends Phaser.Scene {
     this.camWorld = this.nodes[this.sel].world;
     this.camX = this.worldScroll(this.camWorld);
 
-    this.marker = this.add.image(0, 0, 'nova-s-idle').setOrigin(0.5, 1).setDepth(20).setScale(1.1);
-    this.tweens.add({ targets: this.marker, scaleY: 1.18, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    // Textura propia a tamaño real y sin escalar (nítida); flota suavemente en lugar de estirarse
+    const key = this.textures.exists('nova-map') ? 'nova-map' : 'nova-s-idle';
+    this.marker = this.add.image(0, 0, key).setOrigin(0.5, 1).setDepth(20);
+    this.markerBob = this.tweens.addCounter({ from: 0, to: 1, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     this.buildTopBar();
     this.buildCard();
@@ -242,7 +246,8 @@ export class WorldMapScene extends Phaser.Scene {
     this.sel = Phaser.Math.Clamp(i, 0, this.nodes.length - 1);
     const n = this.nodes[this.sel];
     if (sound) Sfx.move();
-    this.marker.setPosition(n.x, n.y - 6);
+    this.marker.setPosition(Math.round(n.x), Math.round(n.y - 6));
+    this.markerY = this.marker.y;
     if (n.world !== this.camWorld) this.slideTo(n.world);
     const w = WORLDS[n.world];
     const lv = getLevel(n.data.level);
@@ -359,6 +364,8 @@ export class WorldMapScene extends Phaser.Scene {
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Title'));
       }
     }
+    // Nova flota arriba y abajo en píxeles enteros (así no se emborrona)
+    if (!this.leaving) this.marker.y = this.markerY - Math.round(this.markerBob.getValue()! * 4);
     // Scroll lateral (camX lo anima slideTo) y parallax de las estrellas
     this.cameras.main.scrollX = this.camX;
     this.stars.tilePositionX = this.camX * 0.12 + _t * 0.002;

@@ -69,6 +69,22 @@ export async function rasterizeNova(scene: Phaser.Scene): Promise<void> {
       }));
     }
   }
+  // Nova del Mapa Estelar: también dibujada al tamaño en que se muestra (sin escalar → nítida)
+  {
+    const s = PROPORCIONES.pequena;
+    const targetH = 46;
+    const fig = side('estandar', s, 'reposo', { noBob: true, noShadow: true });
+    const scale = targetH / -fig.top;
+    const W = Math.ceil(targetH * 0.8) + 8, H = targetH + 10;
+    if (!scene.textures.exists('nova-map')) {
+      jobs.push(loadSvg(frameSVG(fig, W, H, scale)).then(img => {
+        if (scene.textures.exists('nova-map')) return;
+        const t = scene.textures.createCanvas('nova-map', W, H)!;
+        t.context.drawImage(img, 0, 0, W, H);
+        t.refresh();
+      }));
+    }
+  }
   // Si algún frame falla, el juego sigue con el arte provisional de TextureFactory.
   await Promise.allSettled(jobs);
 }
