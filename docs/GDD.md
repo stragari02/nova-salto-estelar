@@ -130,7 +130,7 @@ Leyenda del mapa ASCII:
 | `[` | Boca de silo (1 tile) | `F` | Portal Estelar (meta) |
 | `{` | Cuerpo de silo (1 tile) | ` ` | Vacío |
 
-Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo más anchos (40 px) con la boca baja (20 px).
+Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo más anchos (42 px) con la boca baja (20 px).
 
 ---
 
