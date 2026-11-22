@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Portal Estelar</title>
+<style>
+  :root { --bg:#14102e; --card:#1e1946; --ink:#f4f2fb; --muted:#b8b0e0; --accent:#ffb347; --cyan:#6ff2ff; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; }
+  header, main { max-width:1240px; margin:auto; padding:0 16px; }
+  header { padding-top:32px; }
+  h1 { margin:0; font-size:34px; } h1 span { color:var(--accent); }
+  p.lead { color:var(--muted); max-width:820px; line-height:1.5; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 0; }
+  nav a { color:var(--ink); background:var(--card); padding:6px 12px; border-radius:20px; text-decoration:none; font-size:14px; border:1px solid #3a3470; }
+  section { margin-top:36px; } h2 { font-size:22px; margin:0 0 6px; } h2 small { color:var(--accent); margin-right:8px; }
+  .note { color:var(--muted); margin:0 0 12px; line-height:1.5; }
+  img { width:100%; height:auto; border-radius:16px; display:block; background:#f4f2fb; }
+  .checklist { background:var(--card); border-radius:16px; padding:16px 22px; line-height:1.8; margin-bottom:48px; }
+  .checklist li::marker { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>· Portal Estelar</span></h1>
+  <p class="lead">La meta de cada nivel. Diseño propio: de las referencias solo se tomaron ideas generales (anillo, luces en las
+  posiciones de las horas y superficie de agua luminosa). Los grabados son constelaciones y las luces son cristales del juego.
+  Todo se genera con <code>generar.mjs</code> a partir de <code>portal-arte.mjs</code>.</p>
+  <nav><a href="#diseno">Diseño</a><a href="#estados">Estados</a><a href="#animacion">Animación</a><a href="#tamano">Tamaño</a><a href="#revisar">Qué revisar</a></nav>
+</header>
+<main>
+  <section id="diseno"><h2><small>01</small>Diseño y partes</h2><p class="note">Anillo, constelaciones, luces horarias, superficie y pedestal, con su paleta.</p><img src="01-diseno.svg" alt="Diseño del portal"></section>
+  <section id="estados"><h2><small>02</small>Estados</h2><p class="note">Apagado → luces encendiéndose en sentido horario → activo → Nova entra.</p><img src="02-estados.svg" alt="Estados del portal"></section>
+  <section id="animacion"><h2><small>03</small>Animación de la superficie</h2><p class="note">Bucle de 4 frames: ondas, cáusticas y rayos de luz en movimiento.</p><img src="03-animacion.svg" alt="Animación"></section>
+  <section id="tamano"><h2><small>04</small>Tamaño en el juego</h2><p class="note">Comparado con Nova sobre la cuadrícula de tiles.</p><img src="04-tamano.svg" alt="Tamaño"></section>
+  <section id="revisar">
+    <h2>Qué revisar</h2>
+    <ul class="checklist">
+      <li>¿Las luces ámbar en las 12 posiciones de las horas son como las imaginabas? (forma de cristal, color)</li>
+      <li>¿La superficie de agua y el resplandor central tienen la fuerza que buscas?</li>
+      <li>¿Te gustan las constelaciones grabadas en el anillo o prefieres otro motivo?</li>
+      <li>¿El encendido progresivo de las luces al acercarse Nova te parece bien para el juego?</li>
+      <li>¿El tamaño (≈ 5 tiles de alto) es adecuado?</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

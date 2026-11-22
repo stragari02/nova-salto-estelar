@@ -8,6 +8,6 @@
     "build": "npm --prefix web run build",
     "preview": "npm --prefix web run preview",
     "typecheck": "npm --prefix web run typecheck",
-    "arte": "node arte/personajePrincipal/generar.mjs && node arte/enemigos/generar.mjs"
+    "arte": "node arte/personajePrincipal/generar.mjs && node arte/enemigos/generar.mjs && node arte/portal/generar.mjs"
   }
 }
