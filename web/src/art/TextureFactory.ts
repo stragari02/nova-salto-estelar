@@ -456,6 +456,54 @@ function makeBackgrounds() {
     c.strokeStyle = 'rgba(190,225,255,0.35)'; c.lineWidth = 2;
     c.beginPath(); c.ellipse(110, 110, 96, 16, 0.25, 0.1 * Math.PI, 0.9 * Math.PI, true); c.stroke();
   });
+  // Júpiter: bandas crema y ocre, Gran Mancha Roja
+  tex('bg-jupiter', 240, 240, c => {
+    c.save();
+    c.beginPath(); c.arc(120, 120, 84, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#e8c9a0'; c.fillRect(0, 0, 240, 240);
+    const bands: [number, number, string][] = [[44, 12, '#c9925e'], [62, 8, '#f3dfc2'], [76, 14, '#b9784a'], [96, 10, '#e9cfa8'],
+      [112, 16, '#c4855a'], [134, 8, '#f1dcc0'], [148, 14, '#ad6c44'], [168, 10, '#dcb98e'], [184, 12, '#bf8a5e']];
+    for (const [y, h, col] of bands) {
+      c.fillStyle = col; c.beginPath(); c.moveTo(0, y);
+      for (let x = 0; x <= 240; x += 20) c.lineTo(x, y + Math.sin(x * 0.06 + y) * 2);
+      for (let x = 240; x >= 0; x -= 20) c.lineTo(x, y + h + Math.sin(x * 0.05 + y) * 2);
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = '#c0553a'; c.beginPath(); c.ellipse(148, 152, 16, 9, -0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,220,200,0.5)'; c.beginPath(); c.ellipse(145, 150, 8, 4, -0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = rg(c, 150, 170, 120, [[0, 'rgba(0,0,0,0)'], [0.6, 'rgba(0,0,0,0)'], [1, 'rgba(20,10,40,0.55)']]); c.fillRect(0, 0, 240, 240);
+    c.restore();
+  });
+  // Marte: rojo-anaranjado con zonas oscuras y casquete polar
+  tex('bg-mars', 160, 160, c => {
+    c.save();
+    c.beginPath(); c.arc(80, 80, 44, 0, Math.PI * 2); c.clip();
+    c.fillStyle = rg(c, 66, 62, 60, [[0, '#ffb58a'], [0.5, '#e0643a'], [1, '#7a2a1a']]); c.fillRect(0, 0, 160, 160);
+    c.fillStyle = 'rgba(90,30,20,0.45)';
+    for (const [x, y, rx, ry, a] of [[70, 84, 18, 7, 0.4], [98, 96, 10, 6, -0.3], [60, 102, 8, 4, 0.2], [92, 70, 7, 4, 0.6]]) { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.ellipse(80, 39, 16, 5, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  });
+  // La Tierra: océanos, continentes, nubes y atmósfera azul
+  tex('bg-earth', 200, 200, c => {
+    circle(c, 100, 100, 70, rg(c, 100, 100, 70, [[0.8, 'rgba(120,200,255,0.45)'], [1, 'rgba(120,200,255,0)']]));
+    c.save();
+    c.beginPath(); c.arc(100, 100, 58, 0, Math.PI * 2); c.clip();
+    c.fillStyle = rg(c, 84, 80, 70, [[0, '#5ab4ff'], [0.6, '#1f6fd0'], [1, '#0b2f70']]); c.fillRect(0, 0, 200, 200);
+    c.fillStyle = '#3f9a4a';
+    const land = (pts: number[][]) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+    land([[62, 64], [84, 56], [96, 70], [88, 88], [94, 104], [80, 118], [70, 104], [58, 90]]);
+    land([[108, 92], [126, 86], [142, 98], [138, 118], [122, 130], [110, 120]]);
+    land([[116, 56], [134, 52], [146, 64], [132, 72]]);
+    c.fillStyle = '#a08a5a'; land([[72, 70], [82, 66], [86, 78], [76, 82]]);
+    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 4; c.lineCap = 'round';
+    for (const [x, y, r, a0, a1] of [[90, 80, 34, 3.6, 4.6], [120, 112, 26, 0.2, 1.3], [70, 120, 20, 2.0, 3.0], [130, 70, 18, 4.2, 5.4]]) {
+      c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke();
+    }
+    c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.ellipse(100, 44, 22, 6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = rg(c, 130, 140, 110, [[0, 'rgba(0,0,0,0)'], [0.55, 'rgba(0,0,0,0)'], [1, 'rgba(5,10,40,0.6)']]); c.fillRect(0, 0, 200, 200);
+    c.restore();
+  });
   // Planeta violeta rocoso con cráteres
   tex('bg-planet-violet', 200, 200, c => {
     circle(c, 100, 100, 54, lg(c, 60, 50, 150, 160, [[0, '#e3c8ff'], [0.5, '#9a6ad8'], [1, '#3a1f6a']]));

@@ -18,7 +18,8 @@ export class TitleScene extends Phaser.Scene {
   private glowT = 0;
   /** Planetas que cruzan el cielo de derecha a izquierda (cuando uno se acerca a la izquierda, aparece otro). */
   private planets: { img: Phaser.GameObjects.Image; speed: number; baseY: number; phase: number }[] = [];
-  private planetKinds = ['bg-neptune', 'bg-planet-violet', 'bg-planet'];
+  /** Ciclo de planetas que cruzan el fondo, en este orden y en bucle (con su tamaño relativo). */
+  private planetKinds: [string, number][] = [['bg-jupiter', 1.0], ['bg-mars', 0.9], ['bg-neptune', 0.95], ['bg-earth', 0.95]];
   private nextPlanet = 0;
   /** Tiempo hasta la próxima estrella fugaz o cometa. */
   private skyT = 0;
@@ -30,7 +31,8 @@ export class TitleScene extends Phaser.Scene {
     this.controls = new Controls(this);
     this.bg = spaceBackground(this, VIEW_W, VIEW_H, { planet: false });
     this.planets = [];
-    this.spawnPlanet(VIEW_W * 0.72);
+    this.nextPlanet = 0;
+    this.spawnPlanet(VIEW_W * 0.72);   // empieza con Júpiter
     this.skyT = 1.5;
 
     // Logo: el margen (padding) deja sitio al resplandor para que no se corte en los lados.
@@ -120,9 +122,9 @@ export class TitleScene extends Phaser.Scene {
   // ---------------------------------------------------------------- cielo animado
   /** Crea un planeta en la posición x (fuera de pantalla a la derecha para que vaya apareciendo). */
   private spawnPlanet(x: number) {
-    const key = x < VIEW_W ? 'bg-planet' : this.planetKinds[this.nextPlanet++ % this.planetKinds.length];
+    const [key, scale] = this.planetKinds[this.nextPlanet++ % this.planetKinds.length];
     const baseY = 110 + Math.random() * 60;
-    const img = this.add.image(x, baseY, key).setDepth(-98).setScale(0.85 + Math.random() * 0.3);
+    const img = this.add.image(x, baseY, key).setDepth(-98).setScale(scale);
     this.planets.push({ img, speed: 9 + Math.random() * 3, baseY, phase: Math.random() * 6 });
   }
 
