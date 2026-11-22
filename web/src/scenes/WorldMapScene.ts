@@ -29,6 +29,9 @@ export class WorldMapScene extends Phaser.Scene {
   private nodes: MapNode[] = [];
   private sel = 0;
   private camX = 0;
+  private camWorld = -1;
+  private camTween: Phaser.Tweens.Tween | null = null;
+  private stars!: Phaser.GameObjects.TileSprite;
   private marker!: Phaser.GameObjects.Image;
   private card!: {
     name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text; req: Phaser.GameObjects.Text; worldTitle: Phaser.GameObjects.Text;
@@ -49,13 +52,17 @@ export class WorldMapScene extends Phaser.Scene {
     const save = load();
 
     this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(VIEW_W, VIEW_H);
-    this.add.tileSprite(0, 0, VIEW_W, VIEW_H, 'bg-stars').setOrigin(0).setScrollFactor(0.1, 0).setDepth(-99);
+    // Estrellas fijas a la pantalla; el parallax se hace desplazando la textura (no se acaban al cambiar de mundo)
+    this.stars = this.add.tileSprite(0, 0, VIEW_W, VIEW_H, 'bg-stars').setOrigin(0).setScrollFactor(0).setDepth(-99);
+    this.camTween = null;
+    this.camWorld = -1;
 
     WORLDS.forEach((_, wi) => this.buildWorld(wi));
 
     const lastIdx = this.nodes.findIndex(n => n.data.id === save.lastNode);
     this.sel = lastIdx >= 0 ? lastIdx : 0;
-    this.camX = this.worldScroll(this.nodes[this.sel].world);
+    this.camWorld = this.nodes[this.sel].world;
+    this.camX = this.worldScroll(this.camWorld);
 
     this.marker = this.add.image(0, 0, 'nova-s-idle').setOrigin(0.5, 1).setDepth(20).setScale(1.1);
     this.tweens.add({ targets: this.marker, scaleY: 1.18, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -231,6 +238,7 @@ export class WorldMapScene extends Phaser.Scene {
     const n = this.nodes[this.sel];
     if (sound) Sfx.move();
     this.marker.setPosition(n.x, n.y - 6);
+    if (n.world !== this.camWorld) this.slideTo(n.world);
     const w = WORLDS[n.world];
     const lv = getLevel(n.data.level);
     const rec = levelRecord(n.data.id);
@@ -260,6 +268,20 @@ export class WorldMapScene extends Phaser.Scene {
     c.logs.forEach((t, k) => t.setText(logs[k] ? `• ${logs[k].text}` : k === 0 ? 'Aún no hay logros en este reto' : '').setColor(logs[k] ? '#ffffff' : '#8a84aa'));
     c.logTimes.forEach((t, k) => t.setText(logs[k] ? this.ago(logs[k].t) : ''));
     this.drawThumb(n.data, unlocked);
+  }
+
+  /** Desliza la cámara al mundo indicado con aceleración y frenado suaves (duración según la distancia). */
+  private slideTo(world: number) {
+    this.camWorld = world;
+    this.camTween?.stop();
+    const to = this.worldScroll(world);
+    const dist = Math.abs(to - this.camX) / VIEW_W;
+    this.camTween = this.tweens.add({
+      targets: this, camX: to,
+      duration: 650 + Math.min(dist, 4) * 150,
+      ease: 'Sine.InOut',
+      onComplete: () => { this.camTween = null; },
+    });
   }
 
   private ago(t: number) {
@@ -310,8 +332,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Game', { levelId: n.data.level }));
   }
 
-  update(_t: number, delta: number) {
-    const dt = Math.min(delta / 1000, 1 / 30);
+  update(_t: number) {
     this.controls.update();
     if (!this.leaving) {
       const c = this.controls;
@@ -328,9 +349,8 @@ export class WorldMapScene extends Phaser.Scene {
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Title'));
       }
     }
-    // Scroll lateral suave hacia el mundo seleccionado
-    const target = this.worldScroll(this.nodes[this.sel].world);
-    this.camX += (target - this.camX) * (1 - Math.exp(-dt * 7));
+    // Scroll lateral (camX lo anima slideTo) y parallax de las estrellas
     this.cameras.main.scrollX = this.camX;
+    this.stars.tilePositionX = this.camX * 0.12 + _t * 0.002;
   }
 }

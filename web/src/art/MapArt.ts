@@ -60,19 +60,13 @@ function waves(c: Ctx, r: () => number, n: number, col: string, amp: number, wid
 }
 
 const THEMES: Record<string, (c: Ctx, r: () => number) => void> = {
-  // Pradera Lunar: suelo lunar gris-lila lleno de cráteres, con matas de hierba luminosa
+  // Pradera Lunar: suelo lunar gris-lila lleno de cráteres
   pradera(c, r) {
     c.fillStyle = lg(c, 0, 0, MAP_W, MAP_H, [[0, '#5d5a78'], [0.5, '#6e6a8c'], [1, '#4b4866']]); c.fillRect(0, 0, MAP_W, MAP_H);
     for (let i = 0; i < 260; i++) ell(c, r() * MAP_W, r() * MAP_H, 1 + r() * 3, 1 + r() * 2, r() < 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)');
     for (let i = 0; i < 46; i++) {
       const rr = i < 6 ? 26 + r() * 22 : 5 + r() * 14;
       crater(c, r() * MAP_W, r() * MAP_H, rr, 'rgba(35,30,60,0.55)', 'rgba(200,196,230,0.28)');
-    }
-    // matas de hierba lunar
-    for (let i = 0; i < 70; i++) {
-      const x = r() * MAP_W, y = r() * MAP_H;
-      c.strokeStyle = r() < 0.5 ? 'rgba(62,230,168,0.55)' : 'rgba(127,246,255,0.4)'; c.lineWidth = 1.5;
-      for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + k * 3, y - 4, x + k * 5, y - 7); c.stroke(); }
     }
   },
   // Dunas de Marte: arena roja con dunas onduladas y rocas
