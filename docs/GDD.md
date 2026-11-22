@@ -151,18 +151,53 @@ Leyenda del mapa ASCII:
 
 ## 3. Personajes
 
-### 3.1 Protagonista — **Nova**
-Astronauta exploradora de casco redondo con visor cian, traje blanco con detalles naranja y mochila propulsora.
-Se mueve como un héroe de plataformas clásico: camina, corre, derrapa, salta, se agacha, pisa enemigos y patea caparazones.
+> Los diseños aprobados están en `arte/` (abrir `index.html` de cada carpeta). El dibujo es código SVG
+> paramétrico (`nova-arte.mjs`, `enemigos-arte.mjs`) y el juego genera los sprites a partir de él.
 
-| Forma | Cómo se obtiene | Habilidad |
+### 3.0 Historia
+El **Imperio Gremlin**, una civilización de máquinas gobernada por el **Rey Gremlin**, ha invadido los
+mundos del sistema con su ejército de robots. **Nova**, astronauta exploradora, aterriza en la Pradera Lunar
+y debe atravesar los 8 mundos hasta el Núcleo Gremlin para desactivar al Rey y liberar el sistema.
+La facción enemiga es siempre robótica: metal oscuro, violeta metálico y luces rojo-magenta.
+
+### 3.1 Protagonista — **Nova**
+Astronauta exploradora con proporción *chibi*. Se mueve como un héroe de plataformas clásico: camina, corre,
+derrapa, salta, se agacha, pisa enemigos y patea cápsulas. Su sensación de control es el **estándar del proyecto** (§1.2.1).
+
+**Diseño** (`arte/personajePrincipal`, aprobado):
+
+| Parte | Descripción |
+|---|---|
+| Casco | Redondo, ≈ 43 % de la altura (forma potenciada). **Aleta** superior corta, dos **comunicadores** laterales con luz y dos **luces** en la frente (coral y cian). |
+| Visor | **Visera en banda**: franja horizontal redondeada con marco; dentro, reflejo de **nebulosa** (rosa, cian y violeta) con estrellas y un brillo de cristal. De perfil, la banda envuelve el frente del casco. |
+| Traje | Blanco con sombras lavanda, anillos de acento en muñecas y rodillas, cinturón azul marino con hebilla. |
+| Pecho | Panel de marco coral con 4 luces de estado; estrella en el hombro. |
+| Mochila | Propulsora, con rejillas y luz de estado; enciende una llama en el despegue y el salto. |
+| Botas | Con forma de bota: caña con borde, puntera redondeada, talón, suela gruesa y correa de acento en el tobillo. |
+| Guantes | Azul marino con puño de acento. |
+
+**Trajes (paletas):**
+
+| Traje | Cuándo | Colores |
 |---|---|---|
-| Nova pequeña | Inicio | Básica; un golpe = pierde vida |
-| Nova potenciada | Cristal de energía | Más alta, rompe bloques de chatarra, aguanta un golpe |
-| Nova plasma | Flor de plasma | Dispara bolas de plasma que rebotan (máx. 2 en pantalla) |
-| Nova jetpack | Mochila cohete | Planea al caer y vuela con el medidor de impulso lleno |
-| Nova roca | Traje de basalto | Se convierte en estatua invulnerable y aplasta al caer |
-| Nova magnética | Botas magnéticas | Camina por techos metálicos durante unos segundos |
+| Estándar | Formas pequeña y potenciada | Blanco `#F4F6FF`, acento coral `#FF6B5E`, botas/guantes azul marino `#27317A`, luces cian `#6FF2FF` |
+| Flor Estelar | Al tomar la Flor Estelar (dispara plasma) | Rojo anaranjado `#F2582E`, acento amarillo `#FFD84A`, botas/guantes verde azulado `#1F4F58` |
+
+**Formas:**
+
+| Forma | Cómo se obtiene | Habilidad | Sprite / colisión |
+|---|---|---|---|
+| Nova pequeña | Inicio | Básica; un golpe = pierde vida | 40 px / 20×28 |
+| Nova potenciada | Cristal de energía | Más alta, rompe bloques de chatarra, aguanta un golpe, se agacha | 64 px / 22×56 (agachada 30) |
+| Nova Flor Estelar | Flor Estelar | Dispara bolas de plasma que rebotan (máx. 2 en pantalla) | 64 px / 22×56 |
+| Nova jetpack *(futuro)* | Mochila cohete | Planea al caer y vuela con el medidor de impulso lleno | — |
+| Nova roca *(futuro)* | Traje de basalto | Estatua invulnerable que aplasta al caer | — |
+| Nova magnética *(futuro)* | Botas magnéticas | Camina por techos metálicos unos segundos | — |
+
+**Animación** (21 frames de perfil, mirando a la derecha; se voltean para la izquierda):
+reposo ×2 (respira cada 0,7 s), caminar ×4, correr ×6 (la velocidad del ciclo depende de la velocidad),
+despegue, salto, caída, aterrizaje, derrape, agachada, daño, victoria, disparo; y muerte de frente con los brazos arriba.
+Squash & stretch al saltar (0,8×1,2) y al aterrizar (1,15×0,85).
 
 ### 3.2 Compañeros
 | Compañero | Rol |
@@ -172,18 +207,62 @@ Se mueve como un héroe de plataformas clásico: camina, corre, derrapa, salta, 
 | **Lumo** | Criatura alienígena montable (mundo 3+): doble salto y come enemigos pequeños. |
 | **Astro-2** | Segundo jugador (cooperativo local, fase 4): astronauta de traje verde. |
 
-### 3.3 Enemigos
+### 3.3 Enemigos — facción robot del Imperio Gremlin
+Diseños en `arte/enemigos` (aprobados). Estilo común: **cuerpo de metal oscuro + violeta metálico**,
+**luces y ojos rojo-magenta** (Chatarrín y Bólido: **rojo-ámbar**), franjas de advertencia rojo-magenta.
+Los sprites miran a la derecha y se voltean según la dirección.
+
+#### Chatarrín *(reemplaza al hongo)* — letra `e`
+- **Diseño:** esfera de metal oscuro con anillo violeta metálico y una **lente grande rojo-ámbar** con párpado enfadado.
+  Sin rueda ni antena: **flota a ras del suelo** sobre un propulsor con un haz de luz hacia abajo.
+- **Comportamiento:** patrulla despacio. Si ve a Nova (≤ 6 tiles, misma altura) **oscila arriba y abajo**
+  un tiempo aleatorio (0,5–1,6 s) y luego **carga** contra ella (250 px/s) inclinado y con el propulsor trasero encendido.
+  Tras la carga descansa 1–2 s.
+- **Derrota:** al pisarlo la esfera queda con una **fisura grande** y la **lente cae al piso**. También plasma y Cápsula.
+- **Frames:** flotar ×2, alerta ×2, carga, destruido. **Sprite** 32 px · **colisión** 26×26.
+
+#### Blindo *(reemplaza a la tortuga)* — letra `g`
+- **Diseño:** **robot araña de 8 patas** con caparazón de placas hexagonales violeta metálico, cabeza sensora con
+  4 ojos rojos y pinzas pequeñas. Puede **replegar las patas** bajo el cuerpo.
+- **Comportamiento:** camina y cae por los bordes. Variante **ámbar** (niveles posteriores): da la vuelta en los bordes.
+- **Derrota:** al pisarlo **sus patas salen despedidas en pedazos** y solo queda el caparazón → **Cápsula**.
+- **Frames:** caminar ×2, patas replegadas, pisotón (patas destrozadas). **Sprite** 28 px · **colisión** 24×20.
+- *Pendiente:* uso de las patas replegadas en el juego (p.ej. caer del techo o protegerse).
+
+#### Cápsula *(caparazón de Blindo)*
+- **Diseño:** el caparazón con los muñones de las patas rotas y la cabeza escondida (ojos apagados).
+- **Comportamiento:** quieta hasta que Nova la toca → **patada**: gira a 430 px/s, rebota en paredes, golpea bloques
+  y **derriba enemigos** en cadena (combo de puntos). Pisarla mientras gira la detiene. **No despierta.**
+- **Frames:** quieta, girando ×4. **Sprite** 20 px · **colisión** 24×18.
+
+#### Blindo Jet *(reemplaza a la tortuga alada)* — letra `w` · **diseño provisional**
+- **Diseño:** robot bípedo blindado con propulsor (llama que late) y aletas que suben y bajan. Se rediseñará como araña.
+- **Comportamiento:** avanza a saltos. **Al pisarlo pierde los propulsores** y queda como Blindo araña.
+- **Sprite** 48 px · **colisión** 24×30.
+
+#### Garfio *(reemplaza a la planta piraña)* — letra `p` (sobre un tubo)
+- **Diseño:** brazo mecánico de dos segmentos con franja de advertencia y una **pinza violeta** de dos mandíbulas
+  con ojo sensor rojo. Sale de un **silo de lanzamiento alienígena** (los tubos del juego).
+- **Comportamiento:** sale del tubo, abre y balancea la pinza, la cierra y vuelve a bajar. No sale si Nova está junto al tubo.
+  **Si alcanza a Nova la atrapa** (0,75 s), la levanta y la **suelta herida** y despedida.
+- **Derrota:** plasma o Cápsula (no se puede pisar). Queda destruido con chispas y humo.
+- **Frames:** abierta ×2, cerrada, atrapando (con Nova), destruido. **Sprite** 56 px · **colisión** 20×44 (con el brazo fuera).
+
+#### Bólido *(dron bala)* — letra `b`
+- **Diseño:** cápsula voladora de metal oscuro con **morro de cristal** oscuro, ojo, motor lateral y antena con luces
+  **rojo-ámbar**; **alas gruesas redondeadas** violeta metálico con panel oscuro.
+- **Comportamiento:** lo disparan cañones; vuela sin gravedad, atraviesa bloques y **corrige el rumbo hacia Nova**
+  (giro limitado, sin dar media vuelta). En niveles altos sale en **escuadrones de 3**.
+- **Derrota:** pisar, plasma. **Sprite** 34 px · **colisión** 30×22.
+- *Pendiente:* cañones y escuadrones en los niveles.
+
+#### Enemigos previstos (sin diseño todavía)
 | Enemigo | Equivalente clásico | Comportamiento | Cómo vencerlo |
 |---|---|---|---|
-| **Chatarrín** | Hongo | Esfera flotante de un ojo; al ver a Nova oscila y carga contra ella al azar | Pisar (queda con una fisura y pierde la lente), plasma, Cápsula |
-| **Blindo** | Tortuga | Robot araña; al pisarlo sus patas se destrozan y queda la **Cápsula** (no despierta) | Pisar → patear la Cápsula (derriba a otros) |
-| **Blindo Jet** | Tortuga alada | Avanza a saltos con propulsores (diseño provisional) | Pisar le quita los propulsores → Blindo |
-| **Garfio** | Planta piraña | Brazo con pinza que sale de los tubos; si te alcanza te atrapa y te suelta herida | Plasma, Cápsula (no se puede pisar) |
-| **Púa** | Erizo | Caparazón con pinchos | Plasma, caparazón (no se puede pisar) |
-| **Bólido** | Bala | Lo disparan cañones; corrige el rumbo hacia Nova. Escuadrones de 3 en niveles altos | Pisar, plasma |
-| **Medusa espacial** | Calamar | Persigue bajo el agua a impulsos | Plasma |
-| **Espectro** | Fantasma | Se acerca cuando no lo miras | Invencibilidad |
-| **Meteoro** | Bloque aplastador | Cae cuando pasas debajo | Esquivar |
+| **Púa** | Erizo | Robot con caparazón de pinchos | Plasma, Cápsula (no se puede pisar) |
+| **Medusa espacial** | Calamar | Dron acuático que persigue a impulsos | Plasma |
+| **Espectro** | Fantasma | Holograma que se acerca cuando no lo miras | Invencibilidad |
+| **Meteoro** | Bloque aplastador | Prensa que cae cuando pasas debajo | Esquivar |
 | **Mecano** | Hermano martillo | Lanza llaves inglesas en arco y salta entre plataformas | Pisar, plasma |
 | **OVNI piloto** | Nube que lanza enemigos | Te sigue desde arriba y lanza Púas | Pisar, plasma |
 | **Jefes Gremlin** (7) | Jefes de las naves | Uno por mundo, al final de la nave | 3 pisotones |
@@ -201,7 +280,7 @@ Se mueve como un héroe de plataformas clásico: camina, corre, derrapa, salta, 
 | Power-up | Efecto |
 |---|---|
 | **Cristal de energía** (rosa) | Nova pequeña → potenciada |
-| **Flor de plasma** (violeta) | → Nova plasma |
+| **Flor Estelar** (violeta) | → Nova Flor Estelar (traje rojo, dispara plasma) |
 | **Mochila cohete** | → Nova jetpack |
 | **Traje de basalto** | → Nova roca |
 | **Botas magnéticas** | → Nova magnética |
