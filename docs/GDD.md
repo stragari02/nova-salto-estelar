@@ -4,6 +4,11 @@ Juego de plataformas 2D con scroll lateral **inspirado** en los plataformas clá
 (saltar, pisar enemigos, bloques con premios, monedas, mapa de mundos). Todo el arte, los personajes,
 los nombres y los niveles son propios. Proyecto con fines de aprendizaje, en dos versiones:
 
+> **Referencia de diseño:** *Super Mario Bros. 3* (Nintendo, 1988). De él tomamos solo ideas de **estructura
+> y mecánica de género**: 8 mundos con mapa de nodos (niveles, fortalezas, naves), ~90 retos, medidor de
+> carrera (P), cartas al terminar el nivel, power-ups que cambian a la protagonista y enemigos que se pisan
+> o se patean. **No se usa** nada de su arte, personajes, nombres, música ni diseño de niveles.
+
 | Versión | Tecnología | Carpeta |
 |---|---|---|
 | Web | TypeScript + Phaser 3 + Vite | `web/` |

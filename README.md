@@ -1,6 +1,7 @@
 # NOVA: Salto Estelar
 
-Juego de plataformas 2D (inspirado en los clásicos, con arte y personajes propios) en dos versiones, con fines de aprendizaje.
+Juego de plataformas 2D en dos versiones, con fines de aprendizaje. Toma como referencia de estructura y mecánicas
+*Super Mario Bros. 3* (8 mundos con mapa, ~90 retos), con arte, personajes, nombres y niveles propios.
 
 - `docs/GDD.md` — diseño: características comunes y por versión, personajes, enemigos, power-ups, mundos.
 - `docs/PLAN.md` — plan por fases.
