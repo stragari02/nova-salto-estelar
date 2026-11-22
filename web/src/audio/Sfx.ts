@@ -1,0 +1,69 @@
+// Efectos de sonido sintetizados con WebAudio (no requieren archivos).
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+export let muted = false;
+
+function ac(): AudioContext | null {
+  if (!ctx) {
+    try {
+      ctx = new AudioContext();
+      master = ctx.createGain();
+      master.gain.value = 0.25;
+      master.connect(ctx.destination);
+    } catch { return null; }
+  }
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+export function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.25; return muted; }
+
+function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol = 0.5, delay = 0) {
+  const a = ac(); if (!a || !master) return;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+function noise(dur: number, vol = 0.4, hp = 800) {
+  const a = ac(); if (!a || !master) return;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+  const g = a.createGain(); g.gain.value = vol;
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start();
+}
+
+export const Sfx = {
+  unlock() { ac(); },
+  jump() { tone('square', 280, 620, 0.16, 0.22); },
+  coin() { tone('square', 988, 988, 0.06, 0.2); tone('square', 1319, 1319, 0.22, 0.2, 0.06); },
+  stomp() { tone('triangle', 420, 90, 0.14, 0.6); },
+  bump() { tone('triangle', 160, 90, 0.09, 0.6); },
+  breakBrick() { noise(0.25, 0.5, 400); tone('triangle', 200, 60, 0.2, 0.4); },
+  appear() { for (let i = 0; i < 6; i++) tone('square', 300 + i * 90, 300 + i * 90, 0.05, 0.15, i * 0.05); },
+  powerup() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('square', f, f, 0.08, 0.18, i * 0.06)); },
+  shrink() { [784, 587, 440, 330].forEach((f, i) => tone('square', f, f, 0.07, 0.18, i * 0.07)); },
+  oneup() { [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone('square', f, f, 0.08, 0.18, i * 0.08)); },
+  kick() { tone('square', 600, 300, 0.08, 0.3); },
+  plasma() { tone('sawtooth', 900, 300, 0.12, 0.18); },
+  fragment() { [880, 1109, 1319, 1760].forEach((f, i) => tone('triangle', f, f, 0.15, 0.3, i * 0.07)); },
+  checkpoint() { [523, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.12, 0.3, i * 0.08)); },
+  die() { [494, 466, 440, 392, 330, 262].forEach((f, i) => tone('square', f, f, 0.12, 0.2, 0.3 + i * 0.12)); },
+  clear() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone('square', f, f, 0.14, 0.2, i * 0.12)); },
+  select() { tone('square', 660, 880, 0.06, 0.15); },
+  move() { tone('triangle', 440, 520, 0.05, 0.2); },
+  pause() { tone('square', 880, 440, 0.1, 0.15); },
+  skid() { noise(0.08, 0.12, 2000); },
+};

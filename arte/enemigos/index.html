@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Enemigos robot</title>
+<style>
+  :root { --bg:#14102e; --card:#1e1946; --ink:#f4f2fb; --muted:#b8b0e0; --accent:#ff3d6e; --cyan:#6ff2ff; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; }
+  header { padding:32px 16px 8px; max-width:1240px; margin:auto; }
+  h1 { margin:0; font-size:34px; letter-spacing:1px; }
+  h1 span { color:var(--accent); }
+  p.lead { color:var(--muted); max-width:820px; line-height:1.5; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 0; }
+  nav a { color:var(--ink); background:var(--card); padding:6px 12px; border-radius:20px; text-decoration:none; font-size:14px; border:1px solid #3a3470; }
+  nav a:hover { border-color:var(--accent); }
+  main { max-width:1240px; margin:auto; padding:0 16px 48px; }
+  section { margin-top:36px; }
+  h2 { font-size:22px; margin:0 0 6px; }
+  h2 small { color:var(--accent); font-weight:600; margin-right:8px; }
+  .note { color:var(--muted); margin:0 0 12px; line-height:1.5; }
+  img { width:100%; height:auto; border-radius:16px; display:block; background:#f4f2fb; }
+  .checklist { background:var(--card); border-radius:16px; padding:16px 22px; line-height:1.8; }
+  .checklist li::marker { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>· enemigos robot</span></h1>
+  <p class="lead">Plantillas originales de la facción robot que sustituye a hongos y Gremlins. De las referencias solo se tomaron
+  ideas generales (metal blanco, paneles oscuros, ojos luminosos, ruedas, pinzas, cápsula voladora). Todo se genera con
+  <code>generar.mjs</code> a partir de <code>enemigos-arte.mjs</code>.</p>
+  <nav>
+    <a href="#elenco">Elenco</a><a href="#chatarrin">Chatarrín</a><a href="#blindo">Blindo</a><a href="#jet">Blindo Jet</a><a href="#bolido">Bólido</a><a href="#garfio">Garfio</a><a href="#tamanos">Tamaños</a><a href="#revisar">Qué revisar</a>
+  </nav>
+</header>
+<main>
+  <section id="elenco"><h2><small>01</small>Elenco</h2><p class="note">Los seis robots, a quién reemplazan, y cómo se ven sobre el fondo oscuro del juego.</p><img src="01-elenco.svg" alt="Elenco"></section>
+  <section id="chatarrin"><h2><small>02</small>Chatarrín</h2><p class="note">Esfera flotante de un ojo (reemplaza a la Espora): flotar, oscilar al ver a Nova, carga y destruido.</p><img src="02-chatarrin.svg" alt="Chatarrín"></section>
+  <section id="blindo"><h2><small>03</small>Blindo (araña) y Cápsula</h2><p class="note">Robot araña (reemplaza al Gremlin): caminar, patas replegadas, pisotón que destroza las patas y la Cápsula (solo el caparazón).</p><img src="03-blindo.svg" alt="Blindo"></section>
+  <section id="jet"><h2><small>04</small>Blindo Jet</h2><p class="note">Con propulsores y aletas (reemplaza al Gremlin alado).</p><img src="04-blindo-jet.svg" alt="Blindo Jet"></section>
+  <section id="bolido"><h2><small>05</small>Bólido</h2><p class="note">Dron bala que persigue a Nova, con escuadrones de 3 en niveles altos.</p><img src="05-bolido.svg" alt="Bólido"></section>
+  <section id="garfio"><h2><small>06</small>Garfio</h2><p class="note">Brazo mecánico con pinza que sale del tubo y atrapa a Nova (reemplaza a la Planta voraz).</p><img src="06-garfio.svg" alt="Garfio"></section>
+  <section id="tamanos"><h2><small>07</small>Tamaños en el juego</h2><p class="note">Comparados con Nova pequeña sobre la cuadrícula, con sus cajas de colisión.</p><img src="07-tamanos.svg" alt="Tamaños"></section>
+  <section id="revisar">
+    <h2>Qué revisar</h2>
+    <ul class="checklist">
+      <li>¿Los nombres te gustan? (Chatarrín, Blindo, Cápsula, Blindo Jet, Bólido)</li>
+      <li>¿Se leen como "malos"? (ojos rojos/ámbar, acento rojo-magenta)</li>
+      <li>¿El tamaño de cada robot frente a Nova es el adecuado?</li>
+      <li>¿Garfio atrapa a Nova como esperabas? (la levanta y la suelta herida)</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

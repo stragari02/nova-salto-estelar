@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Personaje principal</title>
+<style>
+  :root { --bg:#14102e; --card:#1e1946; --ink:#f4f2fb; --muted:#b8b0e0; --accent:#ff6b5e; --cyan:#6ff2ff; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; }
+  header { padding:32px 16px 8px; max-width:1240px; margin:auto; }
+  h1 { margin:0; font-size:34px; letter-spacing:1px; }
+  h1 span { color:var(--cyan); }
+  p.lead { color:var(--muted); max-width:820px; line-height:1.5; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 0; }
+  nav a { color:var(--ink); background:var(--card); padding:6px 12px; border-radius:20px; text-decoration:none; font-size:14px; border:1px solid #3a3470; }
+  nav a:hover { border-color:var(--cyan); }
+  main { max-width:1240px; margin:auto; padding:0 16px 48px; }
+  section { margin-top:36px; }
+  h2 { font-size:22px; margin:0 0 6px; }
+  h2 small { color:var(--accent); font-weight:600; margin-right:8px; }
+  .note { color:var(--muted); margin:0 0 12px; line-height:1.5; }
+  img { width:100%; height:auto; border-radius:16px; display:block; background:#f4f2fb; }
+  .checklist { background:var(--card); border-radius:16px; padding:16px 22px; line-height:1.8; }
+  .checklist li::marker { color:var(--cyan); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>· personaje principal</span></h1>
+  <p class="lead">Plantillas de diseño originales para revisar antes de aplicarlas al juego. Toman ideas generales de las referencias
+  (detalles del traje, proporción chibi, cambio de color con la flor) sin copiar ninguna imagen. Todo se genera con
+  <code>generar.mjs</code>: los colores y proporciones se cambian ahí.</p>
+  <nav>
+    <a href="#vistas">Vistas</a><a href="#poses">Poses</a><a href="#paletas">Paletas</a><a href="#detalles">Detalles</a><a href="#tamanos">Tamaños</a><a href="#revisar">Qué revisar</a>
+  </nav>
+</header>
+<main>
+  <section id="vistas">
+    <h2><small>01</small>Hoja de modelo</h2>
+    <p class="note">Frente, tres cuartos, perfil y espalda con líneas guía de proporción.</p>
+    <img src="01-vistas.svg" alt="Vistas de giro de Nova">
+  </section>
+  <section id="poses">
+    <h2><small>02</small>Poses para animación</h2>
+    <p class="note">21 frames de perfil: reposo (2), caminar (4), correr (6), despegue, salto, caída, aterrizaje, derrape, agachada, daño, victoria y disparo.</p>
+    <img src="02-poses.svg" alt="Poses de Nova">
+  </section>
+  <section id="paletas">
+    <h2><small>03</small>Paletas de traje</h2>
+    <p class="note">Traje estándar (blanco, acentos coral, botas azul marino) y traje Flor Estelar (naranja, acentos amarillos, botas verde azulado).</p>
+    <img src="03-paletas.svg" alt="Paletas de traje">
+  </section>
+  <section id="detalles">
+    <h2><small>04</small>Detalles del traje</h2>
+    <p class="note">Casco, panel de pecho, guante, bota y mochila propulsora en primer plano.</p>
+    <img src="04-detalles.svg" alt="Detalles del traje">
+  </section>
+  <section id="tamanos">
+    <h2><small>05</small>Tamaños en el juego</h2>
+    <p class="note">Forma pequeña (1 tile) y potenciada (2 tiles) sobre la cuadrícula, con sus cajas de colisión.</p>
+    <img src="05-tamanos.svg" alt="Tamaños en el juego">
+  </section>
+  <section id="revisar">
+    <h2>Qué revisar</h2>
+    <ul class="checklist">
+      <li>¿El casco y el visor tienen el tamaño adecuado? (proporción chibi, casco ≈ 45 % de la altura)</li>
+      <li>¿Los colores del traje estándar y del traje Flor Estelar son los que quieres?</li>
+      <li>¿Faltan o sobran detalles? (aleta del casco, comunicadores laterales, estrella en el hombro, panel de 4 luces)</li>
+      <li>¿Las poses transmiten bien cada acción? ¿Quieres más frames?</li>
+      <li>¿Nova pequeña se distingue bien de la potenciada?</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

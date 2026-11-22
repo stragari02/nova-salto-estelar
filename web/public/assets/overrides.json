@@ -1,0 +1,4 @@
+{
+  "_info": "Para reemplazar un gráfico generado por código, pon un PNG en public/assets/ y añade aquí { \"key\": \"nova-s-idle\", \"file\": \"nova-s-idle.png\" }. Las claves están en src/art/TextureFactory.ts.",
+  "images": []
+}

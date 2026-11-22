@@ -1,0 +1,70 @@
+{
+  "_info": "ESTÁNDAR DE MOVIMIENTO de NOVA (aprobado 2026-11-21). Fuente única para la versión web y la nativa. Unidades: píxeles y segundos (1 tile = 32 px). No cambiar sin revisar la sensación de juego en ambas versiones. Detalles en docs/GDD.md §1.2.",
+  "version": 1,
+
+  "bucle": {
+    "dtMaximo": 0.0333,
+    "pasoFisicaMax": 0.008333,
+    "subpasoMaxTiles": 0.4
+  },
+
+  "movimiento": {
+    "gravityRise": 1500,
+    "gravityFall": 2700,
+    "apexThreshold": 70,
+    "apexGravityMul": 0.55,
+    "maxFall": 760,
+
+    "walkMax": 210,
+    "runMax": 330,
+    "pSpeedMax": 400,
+    "accelGround": 950,
+    "accelRun": 1150,
+    "accelAir": 820,
+    "decelGround": 1100,
+    "skidDecel": 2400,
+    "decelAir": 300,
+
+    "jumpVel": 640,
+    "jumpVelRunBonus": 70,
+    "jumpVelPBonus": 40,
+    "stompBounce": 430,
+    "stompBounceHeld": 640,
+
+    "coyoteTime": 0.09,
+    "jumpBuffer": 0.12,
+    "cornerCorrection": 10,
+
+    "pMeterFill": 1.1,
+    "pMeterDrain": 0.8
+  },
+
+  "cuerpo": {
+    "smallW": 20, "smallH": 28,
+    "bigW": 22, "bigH": 56,
+    "duckH": 30,
+    "invulnTime": 2.0,
+    "maxPlasma": 2
+  },
+
+  "camara": {
+    "posicionX": 0.42,
+    "seguimiento": 9,
+    "anticipacionFactor": 0.35,
+    "anticipacionMax": 110,
+    "anticipacionSuavizado": 2.5
+  },
+
+  "animacion": {
+    "squashSalto": [0.8, 1.2],
+    "squashAterrizaje": [1.15, 0.85],
+    "squashRetorno": 14,
+    "despegue": 0.07,
+    "aterrizaje": 0.1,
+    "disparo": 0.18,
+    "respiracion": 0.7,
+    "caminarFps": [5, 28],
+    "correrFps": [11, 30],
+    "umbralCorrer": 1.15
+  }
+}

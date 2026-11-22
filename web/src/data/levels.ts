@@ -1,0 +1,25 @@
+// Acceso a los datos compartidos (../shared). Los mismos JSON los usa la versión nativa.
+import worldsJson from '../../../shared/worlds.json';
+import level11 from '../../../shared/levels/1-1.json';
+
+export interface LevelData {
+  id: string; name: string; world: number; theme: string;
+  time: number; parTime: number; rows: string[];
+}
+export interface NodeData { id: string; type: 'nivel' | 'fortaleza' | 'nave' | 'castillo'; name: string; level: string | null }
+export interface WorldData { id: number; name: string; theme: string; color: string; nodes: NodeData[] }
+
+// Para añadir un nivel: importar su JSON y registrarlo aquí.
+const LEVELS: Record<string, LevelData> = {
+  '1-1': level11 as LevelData,
+};
+
+export const WORLDS: WorldData[] = (worldsJson as { worlds: WorldData[] }).worlds;
+
+export function getLevel(id: string | null): LevelData | null {
+  return id ? LEVELS[id] ?? null : null;
+}
+
+export function allNodes(): NodeData[] {
+  return WORLDS.flatMap(w => w.nodes);
+}

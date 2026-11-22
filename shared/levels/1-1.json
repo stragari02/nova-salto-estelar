@@ -1,0 +1,28 @@
+{
+  "id": "1-1",
+  "name": "Despegue",
+  "world": 1,
+  "theme": "pradera",
+  "time": 300,
+  "parTime": 90,
+  "music": "pradera",
+  "rows": [
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                                      ",
+    "                                                                                                                                                                                                 oooo                 ",
+    "                                                        *                                                                                                                                                             ",
+    "                                                                                  ooeooo                                                      ooo                                                                     ",
+    "                ?                                      ooo                       BBBBBBBB         K                *                          ===                                                   SS                ",
+    "                                                      =====                                                                                                                                        SSS                ",
+    "                                                                                                                  ooo                    ooo       ooo                                            SSSS                ",
+    "                            ooo                                                                                                          ===       ===                               BBBBB       SSSSS                ",
+    "          ?   BMB?B              p          []   =====        BKB           BMB                 ??U?             S   S                                   p                        ?  B * B      SSSSSS                ",
+    "                                 []         {}                                                                  SS   SS                                  []                          BBBBB     SSSSSSS                ",
+    "                         []      {}         {}                                                                 SSS   SSS    []                           {}                                   SSSSSSSS                ",
+    "   P                 e   {}      {}   e e   {}      g                                       w          e eR   SSSS   SSSS   {}    g  g                   {}   e         w   e e              SSSSSSSSS       F        ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

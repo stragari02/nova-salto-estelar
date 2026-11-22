@@ -1,0 +1,694 @@
+import Phaser from 'phaser';
+import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
+import { TileWorld, T, isBumpable, overlap } from '../physics/TileWorld';
+import { Controls } from '../input/Controls';
+import { Player, Power } from '../entities/Player';
+import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
+import { PowerUp, Plasma, PowerKind } from '../entities/Items';
+import { Sfx } from '../audio/Sfx';
+import { getLevel, LevelData, allNodes } from '../data/levels';
+import { load, persist, levelRecord } from '../data/save';
+import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
+import { TILE_GROUND_FILL } from '../art/TextureFactory';
+import { txt, panel, spaceBackground } from '../ui/ui';
+
+const CHAR_TILE: Record<string, T> = {
+  G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
+  S: T.Solid, '=': T.Platform, '[': T.PipeTL, ']': T.PipeTR, '{': T.PipeL, '}': T.PipeR,
+};
+const CARDS = ['star', 'planet', 'rocket'];
+
+interface Fragment { img: Phaser.GameObjects.Image; idx: number; x: number; y: number; taken: boolean }
+
+export class GameScene extends Phaser.Scene {
+  world!: TileWorld;
+  player!: Player;
+  state: 'play' | 'paused' | 'clear' | 'over' = 'play';
+  stats = load().stats;
+
+  private level!: LevelData;
+  private run!: RunState;
+  private attempt!: AttemptState;
+  private controls!: Controls;
+  private layer!: Phaser.Tilemaps.TilemapLayer;
+  private enemies: Enemy[] = [];
+  private powerups: PowerUp[] = [];
+  private plasmas: Plasma[] = [];
+  private coins = new Map<number, Phaser.GameObjects.Image>();
+  private fragments: Fragment[] = [];
+  private multi = new Map<number, { count: number; t: number }>();
+  private camX = 0;
+  private lookAhead = 0;
+  private timeLeft = 300;
+  private start = { x: 0, y: 0 };
+  private beacon: { img: Phaser.GameObjects.Image; x: number; y: number } | null = null;
+  private portal: { x: number; y: number; card: Phaser.GameObjects.Image; core: Phaser.GameObjects.Image } | null = null;
+  private cardIdx = 0; private cardT = 0;
+  private bg!: (x: number, t: number) => void;
+  private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
+  private hud!: {
+    score: Phaser.GameObjects.Text; coins: Phaser.GameObjects.Text; lives: Phaser.GameObjects.Text;
+    time: Phaser.GameObjects.Text; frags: Phaser.GameObjects.Image[]; pm: Phaser.GameObjects.Graphics; pBadge: Phaser.GameObjects.Text;
+  };
+  private hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
+  private pauseUi: Phaser.GameObjects.Container | null = null;
+  private keyQ!: Phaser.Input.Keyboard.Key;
+
+  constructor() { super('Game'); }
+
+  init(data: { levelId: string }) {
+    this.level = getLevel(data.levelId)!;
+    this.state = 'play';
+    this.enemies = []; this.powerups = []; this.plasmas = [];
+    this.coins = new Map(); this.fragments = []; this.multi = new Map();
+    this.beacon = null; this.portal = null; this.pauseUi = null;
+    this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
+    this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
+    this.stats = load().stats;
+  }
+
+  create() {
+    this.run = getRun(this);
+    this.attempt = getAttempt(this, this.level.id);
+    this.controls = new Controls(this);
+    this.keyQ = this.input.keyboard!.addKey('Q');
+    this.timeLeft = this.level.time;
+    this.cameras.main.setBackgroundColor('#0b0a2e');
+    this.bg = spaceBackground(this, VIEW_W, VIEW_H);
+    this.buildLevel();
+
+    // Reaparición en la baliza intermedia
+    let sx = this.start.x, sy = this.start.y;
+    if (this.attempt.checkpoint && this.beacon) {
+      sx = this.beacon.x; sy = this.beacon.y;
+      this.beacon.img.setTexture('beacon-on');
+    }
+    this.player = new Player(this, sx, sy, this.run.power);
+    this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.world.pixelW - VIEW_W);
+
+    this.fx = {
+      spark: this.add.particles(0, 0, 'spark', { speed: { min: 60, max: 220 }, lifespan: 450, scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(30),
+      dust: this.add.particles(0, 0, 'spark', { speed: { min: 10, max: 60 }, angle: { min: 200, max: 340 }, lifespan: 380, scale: { start: 0.9, end: 0 }, alpha: { start: 0.6, end: 0 }, tint: 0xd8c8ff, emitting: false }).setDepth(19),
+      debris: this.add.particles(0, 0, 'debris', { speed: { min: 180, max: 320 }, angle: { min: 220, max: 320 }, gravityY: 1500, lifespan: 1100, rotate: { start: 0, end: 540 }, scale: { start: 1, end: 0.6 }, emitting: false }).setDepth(30),
+    };
+    this.buildHud();
+    this.cameras.main.fadeIn(300, 7, 6, 26);
+    this.showBanner();
+  }
+
+  // ---------------------------------------------------------------- construcción del nivel
+  private buildLevel() {
+    const rows = this.level.rows;
+    const H = rows.length, W = Math.max(...rows.map(r => r.length));
+    this.world = new TileWorld(W, H);
+    const map = this.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: W, height: H });
+    const ts = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0)!;
+    this.layer = map.createBlankLayer('main', ts)!.setDepth(10);
+
+    let fragIdx = 0;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const ch = rows[y][x] ?? ' ';
+        const t = CHAR_TILE[ch];
+        if (t !== undefined) { this.world.set(x, y, t); continue; }
+        const px = x * TILE + TILE / 2, foot = (y + 1) * TILE;
+        switch (ch) {
+          case 'o': this.coins.set(y * W + x, this.add.image(px, y * TILE + TILE / 2, 'coin').setDepth(12)); break;
+          case '*': {
+            const idx = fragIdx++;
+            const taken = this.attempt.fragments[idx];
+            const img = this.add.image(px, y * TILE + TILE / 2, 'fragment').setDepth(12).setAlpha(taken ? 0.25 : 1);
+            this.tweens.add({ targets: img, y: img.y - 5, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+            this.fragments.push({ img, idx, x: x * TILE, y: y * TILE, taken });
+            break;
+          }
+          case 'e': this.enemies.push(new Chatarrin(this, px, foot)); break;
+          case 'g': this.enemies.push(new Blindo(this, px, foot)); break;
+          case 'w': this.enemies.push(new Blindo(this, px, foot, true)); break;
+          case 'b': this.enemies.push(new Bolido(this, px, foot - 8)); break;
+          case 'p': this.enemies.push(new Garfio(this, (x + 1) * TILE, (y + 1) * TILE)); break;
+          case 'P': this.start = { x: px, y: foot }; break;
+          case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
+          case 'F': {
+            const core = this.add.image(px, foot - 62, 'portal-core').setDepth(8).setBlendMode(Phaser.BlendModes.ADD);
+            this.add.image(px, foot, 'portal').setOrigin(0.5, 1).setDepth(9);
+            this.tweens.add({ targets: core, scaleX: 0.85, alpha: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+            const card = this.add.image(px, foot - 175, 'card-star').setDepth(9);
+            this.tweens.add({ targets: card, y: card.y - 6, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+            this.portal = { x: px, y: foot, card, core };
+            break;
+          }
+        }
+      }
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
+  }
+
+  private tileFrame(x: number, y: number): number {
+    const t = this.world.get(x, y);
+    if (t === T.Ground && y > 0 && this.world.get(x, y - 1) === T.Ground) return TILE_GROUND_FILL;
+    return t;
+  }
+
+  private renderTile(x: number, y: number) {
+    const t = this.world.get(x, y);
+    if (t === T.Empty) this.layer.removeTileAt(x, y);
+    else this.layer.putTileAt(this.tileFrame(x, y), x, y);
+  }
+
+  // ---------------------------------------------------------------- HUD
+  private buildHud() {
+    const d = 100;
+    panel(this, 12, 10, VIEW_W - 24, 50, 0.6).setScrollFactor(0).setDepth(d);
+    const w = (x: number, s: string, size = 20, col = '#ffffff') => txt(this, x, 22, s, size, col).setScrollFactor(0).setDepth(d + 1);
+    w(28, `MUNDO ${this.level.id}`, 18, '#7ff6ff');
+    this.add.image(176, 35, 'nova-s-idle').setScrollFactor(0).setDepth(d + 1).setScale(0.8);
+    const lives = w(192, '');
+    this.add.image(268, 35, 'coin').setScrollFactor(0).setDepth(d + 1).setScale(0.8);
+    const coins = w(282, '');
+    const score = w(360, '');
+    const frags = [0, 1, 2].map(i => this.add.image(530 + i * 30, 35, 'fragment-empty').setScrollFactor(0).setDepth(d + 1).setScale(0.7));
+    const pm = this.add.graphics().setScrollFactor(0).setDepth(d + 1);
+    const pBadge = txt(this, 784, 22, 'P', 18, '#5a5480').setScrollFactor(0).setDepth(d + 1);
+    w(818, '⏱', 18);
+    const time = w(846, '');
+    this.hud = { score, coins, lives, time, frags, pm, pBadge };
+    this.refreshFragHud();
+  }
+
+  private refreshFragHud() {
+    this.fragments.forEach(f => this.hud.frags[f.idx]?.setTexture(this.attempt.fragments[f.idx] ? 'fragment' : 'fragment-empty'));
+  }
+
+  private updateHud() {
+    const c = this.hudCache, r = this.run;
+    if (c.score !== r.score) { c.score = r.score; this.hud.score.setText(String(r.score).padStart(7, '0')); }
+    if (c.coins !== r.coins) { c.coins = r.coins; this.hud.coins.setText(`×${String(r.coins).padStart(2, '0')}`); }
+    if (c.lives !== r.lives) { c.lives = r.lives; this.hud.lives.setText(`×${r.lives}`); }
+    const t = Math.max(0, Math.ceil(this.timeLeft));
+    if (c.time !== t) { c.time = t; this.hud.time.setText(String(t)); this.hud.time.setColor(t <= 60 ? '#ff6a8a' : '#ffffff'); }
+    const segs = Math.floor(this.player.pMeter * 6 + 0.001);
+    const full = this.player.pMeter >= 1;
+    const pmKey = full ? 10 + (Math.floor(this.time.now / 120) % 2) : segs;
+    if (c.pm !== pmKey) {
+      c.pm = pmKey;
+      const g = this.hud.pm; g.clear();
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle(i < segs ? 0xffc21f : 0x3a3470, 1);
+        const x = 640 + i * 22;
+        g.fillTriangle(x, 26, x + 14, 35, x, 44);
+      }
+      this.hud.pBadge.setColor(full ? (pmKey === 10 ? '#ffffff' : '#ff8a3d') : '#5a5480');
+    }
+  }
+
+  private showBanner() {
+    const g = panel(this, VIEW_W / 2 - 200, 200, 400, 110, 0.85).setScrollFactor(0).setDepth(200);
+    const a = txt(this, VIEW_W / 2, 230, `MUNDO ${this.level.id}`, 22, '#7ff6ff').setOrigin(0.5).setScrollFactor(0).setDepth(201);
+    const b = txt(this, VIEW_W / 2, 270, this.level.name, 32).setOrigin(0.5).setScrollFactor(0).setDepth(201);
+    this.tweens.add({ targets: [g, a, b], alpha: 0, delay: 1300, duration: 400, onComplete: () => { g.destroy(); a.destroy(); b.destroy(); } });
+  }
+
+  // ---------------------------------------------------------------- API usada por las entidades
+  isOnScreen(x: number, margin = 0) { return x > this.camX - margin && x < this.camX + VIEW_W + margin; }
+
+  dust(x: number, y: number) { this.fx.dust.explode(3, x, y - 2); }
+  puff(x: number, y: number, tint = 0xffffff) { this.fx.spark.setParticleTint(tint); this.fx.spark.explode(10, x, y); }
+
+  /** Las patas de Blindo saltan en pedazos (piezas violetas + chispas). */
+  legBurst(x: number, y: number) {
+    this.fx.debris.setParticleTint(0x8f63ff);
+    this.fx.debris.explode(6, x, y);
+    this.fx.debris.setParticleTint(0xffffff);
+    this.puff(x, y, 0xffb34a);
+    this.cameras.main.shake(60, 0.002);
+  }
+
+  addScore(n: number, x?: number, y?: number) {
+    this.run.score += n;
+    if (x !== undefined && y !== undefined) {
+      const t = txt(this, x, y, String(n), 16).setOrigin(0.5).setDepth(50);
+      this.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 700, ease: 'Cubic.out', onComplete: () => t.destroy() });
+    }
+  }
+
+  addCoin() {
+    this.run.coins++;
+    this.stats.coins++;
+    this.run.score += SCORES.coin;
+    Sfx.coin();
+    if (this.run.coins >= 100) { this.run.coins -= 100; this.addLife(); }
+  }
+
+  addLife(x?: number, y?: number) {
+    this.run.lives++;
+    Sfx.oneup();
+    if (x !== undefined && y !== undefined) {
+      const t = txt(this, x, y, '1UP', 18, '#4cff7a').setOrigin(0.5).setDepth(50);
+      this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 900, onComplete: () => t.destroy() });
+    }
+  }
+
+  spawnPlasma(p: Player) {
+    if (this.plasmas.filter(s => !s.removed).length >= PLAYER.maxPlasma) return;
+    this.plasmas.push(new Plasma(this, p.cx + p.facing * 14, p.body.y + p.body.h * 0.4, p.facing));
+    Sfx.plasma();
+  }
+
+  /** Un bloque fue golpeado desde abajo (por la cabeza de Nova o por una coraza). */
+  bumpTile(tx: number, ty: number, strong: boolean) {
+    const t = this.world.get(tx, ty);
+    if (!isBumpable(t)) { Sfx.bump(); return; }
+    this.hitAbove(tx, ty);
+    const cx = tx * TILE + TILE / 2, cy = ty * TILE;
+    switch (t) {
+      case T.Brick:
+        if (strong) {
+          this.world.set(tx, ty, T.Empty);
+          this.renderTile(tx, ty);
+          this.fx.debris.explode(4, cx, cy + TILE / 2);
+          this.addScore(SCORES.brick);
+          this.stats.bricks++;
+          Sfx.breakBrick();
+          this.cameras.main.shake(60, 0.002);
+        } else { this.bounceTile(tx, ty, T.Brick); Sfx.bump(); }
+        return;
+      case T.BoxCoin:
+        this.coinPop(cx, cy); this.addCoin();
+        this.bounceTile(tx, ty, T.Used);
+        return;
+      case T.BoxMulti: {
+        const k = ty * this.world.cols + tx;
+        const m = this.multi.get(k) ?? { count: 0, t: this.time.now };
+        m.count++;
+        this.multi.set(k, m);
+        this.coinPop(cx, cy); this.addCoin();
+        const done = m.count >= 10 || this.time.now - m.t > 4000;
+        this.bounceTile(tx, ty, done ? T.Used : T.BoxMulti);
+        return;
+      }
+      case T.BoxPower:
+      case T.BoxLife: {
+        const kind: PowerKind = t === T.BoxLife ? 'oneup' : this.player.power === 0 ? 'crystal' : 'flower';
+        this.bounceTile(tx, ty, T.Used);
+        this.time.delayedCall(120, () => {
+          const dir = this.player.cx < cx ? 1 : -1;
+          this.powerups.push(new PowerUp(this, kind, tx, ty - 1, dir));
+          Sfx.appear();
+        });
+        return;
+      }
+    }
+  }
+
+  private bounceTile(tx: number, ty: number, newT: T) {
+    this.world.set(tx, ty, newT);
+    this.layer.removeTileAt(tx, ty);
+    const img = this.add.image(tx * TILE + TILE / 2, ty * TILE + TILE / 2, 'tiles', newT).setDepth(11);
+    this.tweens.add({
+      targets: img, y: img.y - 12, duration: 70, yoyo: true, ease: 'Quad.out',
+      onComplete: () => { img.destroy(); this.renderTile(tx, ty); },
+    });
+  }
+
+  private coinPop(x: number, y: number) {
+    const c = this.add.image(x, y, 'coin').setDepth(12);
+    this.tweens.add({ targets: c, y: y - 70, scaleX: { from: 1, to: -1 }, duration: 300, ease: 'Quad.out', yoyo: true, onComplete: () => { this.puff(x, y - 10, 0xffd84c); c.destroy(); } });
+    this.addScore(SCORES.coin, x, y - 20);
+    this.run.score -= SCORES.coin; // addCoin ya suma los puntos
+  }
+
+  /** Efecto sobre lo que esté encima de un bloque golpeado. */
+  private hitAbove(tx: number, ty: number) {
+    const top = ty * TILE, l = tx * TILE, r = l + TILE;
+    for (const e of this.enemies) {
+      if (!e.active || e.dying || e.removed || e instanceof Garfio || e instanceof Bolido) continue;
+      const b = e.body;
+      if (Math.abs(b.y + b.h - top) < 6 && b.x + b.w > l && b.x < r) { e.kill(tx * TILE + TILE / 2); this.addScore(SCORES.stomp[0], e.cx, b.y); }
+    }
+    for (const p of this.powerups) {
+      const b = p.body;
+      if (!p.emerging && Math.abs(b.y + b.h - top) < 6 && b.x + b.w > l && b.x < r) p.hop();
+    }
+    const k = (ty - 1) * this.world.cols + tx;
+    const coin = this.coins.get(k);
+    if (coin) { this.coins.delete(k); this.coinPop(coin.x, coin.y); coin.destroy(); this.addCoin(); }
+  }
+
+  // ---------------------------------------------------------------- bucle principal
+  update(time: number, deltaMs: number) {
+    const dt = Math.min(deltaMs / 1000, LOOP.dtMaximo);
+    this.controls.update();
+    this.stats.playTime += dt;
+
+    if (this.state === 'paused') { this.updatePause(); return; }
+    if (this.state === 'play' && this.controls.pausePressed && !this.player.dead) { this.openPause(); return; }
+
+    // Animación global de las monedas (giran todas a la vez, como en los clásicos)
+    const spin = Math.cos(time * 0.005);
+    const sx = Math.max(0.15, Math.abs(spin));
+    for (const c of this.coins.values()) c.scaleX = sx;
+
+    const p = this.player;
+    // Física en sub-pasos de como máximo 1/120 s: el salto mide lo mismo a 30, 60 o 144 FPS.
+    const n = Math.max(1, Math.ceil(dt / LOOP.pasoFisicaMax - 1e-6));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      if (i > 0) {
+        // Las pulsaciones ("recién pulsado") solo cuentan en el primer sub-paso.
+        this.controls.jumpPressed = false;
+        this.controls.runPressed = false;
+      }
+      const prevBottom = p.bottom;
+      if (!this.playerGone) p.update(h, this.controls);
+      const frozen = p.transformT > 0 || p.dead;
+      if (!frozen) {
+        if (this.state === 'play') {
+          this.timeLeft -= h;
+          this.attempt.elapsed += h;
+          if (this.timeLeft <= 0) { this.timeLeft = 0; p.die(); }
+        }
+        this.updateEntities(h, prevBottom);
+      }
+      if (this.state !== 'play' && this.state !== 'clear') break;
+    }
+
+    if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
+    if (this.state === 'clear') this.updateClear(dt);
+
+    this.updateCamera(dt);
+    this.updateHud();
+  }
+
+  private updateEntities(dt: number, prevBottom: number) {
+    const p = this.player;
+    const camR = this.camX + VIEW_W;
+
+    // Activación de enemigos cercanos
+    for (const e of this.enemies) {
+      if (!e.active && !e.removed && e.body.x < camR + 64 && e.body.x > this.camX - 160) e.active = true;
+      if (e.active && !e.removed) {
+        e.update(dt);
+        if (e.body.x < this.camX - VIEW_W * 1.2 && !e.dying) e.remove();
+      }
+    }
+    this.enemies = this.enemies.filter(e => !e.removed);
+
+    for (const u of this.powerups) u.update(dt);
+    this.powerups = this.powerups.filter(u => !u.removed);
+    for (const s of this.plasmas) s.update(dt);
+    this.plasmas = this.plasmas.filter(s => !s.removed);
+
+    if (p.dead) return;
+    const pb = p.body;
+
+    // Jugador vs enemigos
+    for (const e of this.enemies) {
+      if (!e.active || e.dying || e.removed) continue;
+      if (e.harmless || p.grabbed) continue;
+      if (!overlap(pb, e.body)) continue;
+      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * 0.45);
+      if (fromAbove && e.stompable) {
+        e.onStomp(p);
+        p.bounce(this.controls.jump);
+        const n = Math.min(p.stompCombo++, SCORES.stomp.length - 1);
+        this.addScore(SCORES.stomp[n], e.cx, e.body.y);
+        if (n === SCORES.stomp.length - 1) this.addLife();
+        this.puff(e.cx, e.body.y, 0xfff6a0);
+      } else {
+        e.onTouch(p);
+      }
+      if (p.dead) return;
+    }
+
+    // Corazas en movimiento vs enemigos
+    for (const s of this.enemies) {
+      if (!(s instanceof Blindo) || !s.isMovingShell || s.dying) continue;
+      for (const e of this.enemies) {
+        if (e === s || e.dying || e.removed || !e.active) continue;
+        if (overlap(s.body, e.body)) {
+          if (e instanceof Garfio && !e.exposed) continue;
+          e.kill(s.cx);
+          const n = Math.min(s.combo++, SCORES.stomp.length - 1);
+          this.addScore(SCORES.stomp[n] + SCORES.shellKill - 100, e.cx, e.body.y);
+          this.puff(e.cx, e.body.y + 10);
+          Sfx.kick();
+          if (e instanceof Blindo && e.isMovingShell) s.kill(e.cx);
+        }
+      }
+    }
+
+    // Enemigos que se chocan entre sí: se dan la vuelta
+    const walkers = this.enemies.filter(e => e.active && !e.dying && !e.isMovingShell && !e.harmless && !(e instanceof Garfio) && !(e instanceof Bolido));
+    for (let i = 0; i < walkers.length; i++) {
+      for (let j = i + 1; j < walkers.length; j++) {
+        const a = walkers[i], b = walkers[j];
+        if (overlap(a.body, b.body)) {
+          if (a.cx < b.cx) { a.dir = -1; b.dir = 1; } else { a.dir = 1; b.dir = -1; }
+        }
+      }
+    }
+
+    // Plasma vs enemigos
+    for (const s of this.plasmas) {
+      for (const e of this.enemies) {
+        if (s.removed || e.dying || e.removed || !e.active) continue;
+        if (e instanceof Garfio && !e.exposed) continue;
+        if (overlap(s.body, e.body)) { e.kill(s.body.x); this.addScore(200, e.cx, e.body.y); s.explode(); Sfx.kick(); }
+      }
+    }
+
+    // Power-ups
+    for (const u of this.powerups) {
+      if (u.emerging || !overlap(pb, u.body)) continue;
+      u.remove();
+      this.stats.powerups++;
+      if (u.kind === 'oneup') { this.addLife(u.body.x, u.body.y); continue; }
+      const target: Power = u.kind === 'crystal' ? (p.power === 0 ? 1 : p.power) : 2;
+      if (target !== p.power) { p.setPower(target); Sfx.powerup(); } else Sfx.coin();
+      this.addScore(SCORES.powerup, u.body.x, u.body.y);
+    }
+
+    // Monedas (solo se revisan los tiles que toca el jugador)
+    const l = Math.floor(pb.x / TILE), r = Math.floor((pb.x + pb.w) / TILE);
+    const t = Math.floor(pb.y / TILE), bt = Math.floor((pb.y + pb.h) / TILE);
+    for (let ty = t; ty <= bt; ty++) for (let tx = l; tx <= r; tx++) {
+      const k = ty * this.world.cols + tx;
+      const c = this.coins.get(k);
+      if (c) { this.coins.delete(k); this.puff(c.x, c.y, 0xffd84c); c.destroy(); this.addCoin(); }
+    }
+
+    // Fragmentos estelares
+    for (const f of this.fragments) {
+      if (f.taken) continue;
+      if (overlap(pb, { x: f.x + 4, y: f.y + 4, w: TILE - 8, h: TILE - 8 })) {
+        f.taken = true;
+        this.attempt.fragments[f.idx] = true;
+        Sfx.fragment();
+        this.addScore(SCORES.fragment, f.img.x, f.img.y);
+        this.fx.spark.setParticleTint(0xff7af0); this.fx.spark.explode(24, f.img.x, f.img.y);
+        this.tweens.add({ targets: f.img, scale: 2, alpha: 0, duration: 400 });
+        this.refreshFragHud();
+      }
+    }
+
+    // Baliza intermedia
+    if (this.beacon && !this.attempt.checkpoint && p.cx > this.beacon.x) {
+      this.attempt.checkpoint = true;
+      this.beacon.img.setTexture('beacon-on');
+      this.fx.spark.setParticleTint(0x4cff7a); this.fx.spark.explode(16, this.beacon.x, this.beacon.y - 62);
+      Sfx.checkpoint();
+    }
+
+    // Ruleta del portal
+    if (this.portal && this.state === 'play') {
+      this.cardT += dt;
+      if (this.cardT > 0.12) { this.cardT = 0; this.cardIdx = (this.cardIdx + 1) % 3; this.portal.card.setTexture(`card-${CARDS[this.cardIdx]}`); }
+      if (p.cx > this.portal.x - 18) this.startClear();
+    }
+  }
+
+  private updateCamera(dt: number) {
+    const p = this.player;
+    const targetLook = Phaser.Math.Clamp(p.body.vx * CAMERA.anticipacionFactor, -CAMERA.anticipacionMax, CAMERA.anticipacionMax);
+    this.lookAhead += (targetLook - this.lookAhead) * (1 - Math.exp(-dt * CAMERA.anticipacionSuavizado));
+    const target = p.cx - VIEW_W * CAMERA.posicionX + this.lookAhead;
+    if (!p.dead) this.camX += (target - this.camX) * (1 - Math.exp(-dt * CAMERA.seguimiento));
+    this.camX = Phaser.Math.Clamp(this.camX, 0, this.world.pixelW - VIEW_W);
+    const cam = this.cameras.main;
+    cam.scrollX = this.camX;
+    cam.scrollY = Math.max(0, this.world.pixelH - VIEW_H);
+    this.bg(this.camX, this.time.now);
+  }
+
+  // ---------------------------------------------------------------- muerte
+  private onDeath() {
+    this.state = 'over';
+    this.run.lives--;
+    this.run.power = 0;
+    this.stats.deaths++;
+    persist();
+    if (this.run.lives <= 0) {
+      const g = panel(this, VIEW_W / 2 - 220, 200, 440, 130, 0.9, 0xff4c6d).setScrollFactor(0).setDepth(200);
+      const t = txt(this, VIEW_W / 2, 265, 'FIN DE LA PARTIDA', 40, '#ff6a8a').setOrigin(0.5).setScrollFactor(0).setDepth(201);
+      void g; void t;
+      this.registry.set('run', newRun());
+      this.registry.get('run').lives = START_LIVES;
+      clearAttempt(this);
+      this.time.delayedCall(2600, () => this.toMap());
+    } else {
+      this.cameras.main.fadeOut(350, 7, 6, 26);
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ levelId: this.level.id }));
+    }
+  }
+
+  private toMap() {
+    persist();
+    this.cameras.main.fadeOut(300, 7, 6, 26);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('WorldMap'));
+  }
+
+  // ---------------------------------------------------------------- pausa
+  private openPause() {
+    this.state = 'paused';
+    Sfx.pause();
+    this.tweens.pauseAll();
+    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(300);
+    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 0.6).setOrigin(0);
+    const g = panel(this, VIEW_W / 2 - 220, 150, 440, 240, 0.92);
+    const a = txt(this, VIEW_W / 2, 200, 'PAUSA', 44, '#7ff6ff').setOrigin(0.5);
+    const b = txt(this, VIEW_W / 2, 270, 'Enter / Esc  —  Continuar', 22).setOrigin(0.5);
+    const d = txt(this, VIEW_W / 2, 315, 'Q  —  Salir al mapa', 22, '#ffc21f').setOrigin(0.5);
+    c.add([shade, g, a, b, d]);
+    this.pauseUi = c;
+  }
+
+  private updatePause() {
+    if (this.controls.pausePressed || this.controls.confirmPressed) { this.closePause(); return; }
+    if (Phaser.Input.Keyboard.JustDown(this.keyQ)) {
+      this.tweens.resumeAll();
+      this.run.power = this.player.power;
+      clearAttempt(this);
+      this.state = 'over';
+      this.toMap();
+    }
+  }
+
+  private closePause() {
+    this.state = 'play';
+    this.tweens.resumeAll();
+    this.pauseUi?.destroy();
+    this.pauseUi = null;
+  }
+
+  // ---------------------------------------------------------------- fin de nivel
+  private clearT = 0;
+  private clearStage = 0;
+  private playerGone = false;
+  private resultCard = 'star';
+
+  private startClear() {
+    this.state = 'clear';
+    this.clearT = 0; this.clearStage = 0;
+    this.player.autoWalk = true;
+    this.player.invuln = 0;
+    this.resultCard = CARDS[this.cardIdx];
+    Sfx.clear();
+    const card = this.portal!.card;
+    this.tweens.killTweensOf(card);
+    this.tweens.add({ targets: card, y: card.y - 120, scale: 1.6, alpha: 0, duration: 1100, ease: 'Cubic.out' });
+    this.tweens.add({ targets: this.portal!.core, scaleX: 1.4, scaleY: 1.2, alpha: 1, duration: 300, yoyo: true, repeat: 2 });
+    this.saveClear();
+  }
+
+  private saveClear() {
+    const s = load();
+    const id = this.level.id;
+    const prev = levelRecord(id);
+    const time = Math.round(this.attempt.elapsed);
+    const rec = {
+      cleared: true,
+      bestTime: prev.bestTime === null ? time : Math.min(prev.bestTime, time),
+      fragments: prev.fragments.map((v, i) => v || this.attempt.fragments[i]) as [boolean, boolean, boolean],
+      bestScore: Math.max(prev.bestScore, this.run.score),
+    };
+    if (!prev.cleared) s.stats.levelsCleared++;
+    s.levels[id] = rec;
+    // Desbloquear el siguiente nodo
+    const nodes = allNodes();
+    const i = nodes.findIndex(n => n.id === id);
+    const next = nodes[i + 1];
+    if (next && !s.unlocked.includes(next.id)) s.unlocked.push(next.id);
+    s.lastNode = next?.id ?? id;
+    persist();
+  }
+
+  private updateClear(dt: number) {
+    this.clearT += dt;
+    const p = this.player;
+    if (this.portal && p.cx >= this.portal.x && !this.playerGone) {
+      this.playerGone = true;
+      this.tweens.add({ targets: p.sprite, alpha: 0, scale: 0.3, duration: 300 });
+      this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, p.cx, p.body.y + p.body.h / 2);
+    }
+    if (this.clearStage === 0 && this.clearT > 1.4) {
+      this.clearStage = 1;
+      // Bonus de tiempo
+      const secs = Math.ceil(this.timeLeft);
+      this.tweens.addCounter({
+        from: secs, to: 0, duration: Math.min(1500, secs * 8),
+        onUpdate: tw => { const v = Math.round(tw.getValue() ?? 0); const d = Math.ceil(this.timeLeft) - v; if (d > 0) { this.run.score += d * SCORES.timeBonus; this.timeLeft = v; } },
+        onComplete: () => { this.timeLeft = 0; this.showResults(); },
+      });
+    }
+    if (this.clearStage === 2 && this.controls.confirmPressed) {
+      this.clearStage = 3;
+      this.run.power = p.power;
+      clearAttempt(this);
+      this.toMap();
+    }
+  }
+
+  private showResults() {
+    this.clearStage = 2;
+    // Cartas
+    this.run.cards.push(this.resultCard);
+    let bonusText = '';
+    if (this.run.cards.length === 3) {
+      const [a, b, c] = this.run.cards;
+      if (a === b && b === c) {
+        const n = a === 'star' ? 5 : a === 'planet' ? 3 : 2;
+        this.run.lives += n; Sfx.oneup();
+        bonusText = `¡3 cartas iguales! +${n} vidas`;
+      }
+      this.run.cards = [];
+    }
+    const rec = levelRecord(this.level.id);
+    const D = 200;
+    const X = VIEW_W / 2;
+    panel(this, X - 270, 92, 540, 380, 0.94).setScrollFactor(0).setDepth(D);
+    const t = (y: number, s: string, size: number, col = '#ffffff') => txt(this, X, y, s, size, col).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
+    t(130, '¡NIVEL COMPLETADO!', 34, '#4cff7a');
+    t(170, `${this.level.id} · ${this.level.name}`, 20, '#7ff6ff');
+    const fr = this.attempt.fragments.filter(Boolean).length;
+    const time = Math.round(this.attempt.elapsed);
+    const lines: [boolean, string][] = [
+      [true, 'Completar el nivel'],
+      [fr === 3, `Fragmentos estelares  ${fr}/3`],
+    ];
+    lines.forEach(([ok, s], i) => {
+      txt(this, X - 210, 210 + i * 40, ok ? '✔' : '✖', 24, ok ? '#4cff7a' : '#ff6a8a').setScrollFactor(0).setDepth(D + 1);
+      txt(this, X - 175, 212 + i * 40, s, 20).setScrollFactor(0).setDepth(D + 1);
+    });
+    // Reto opcional: no cuenta como fallo si no se logra
+    const timeOk = time <= this.level.parTime;
+    txt(this, X - 210, 290, timeOk ? '★' : '○', 24, timeOk ? '#ffc21f' : '#8a84b8').setScrollFactor(0).setDepth(D + 1);
+    txt(this, X - 175, 292, `Opcional: contrarreloj  ${time}s / ${this.level.parTime}s`, 20, timeOk ? '#ffc21f' : '#b8b0e0').setScrollFactor(0).setDepth(D + 1);
+    t(350, `Puntuación ${this.run.score}   ·   Récord ${rec.bestScore}`, 18, '#ffc21f');
+    const icons = this.run.cards.length ? this.run.cards : [];
+    icons.forEach((k, i) => this.add.image(X - 40 + i * 50, 392, `card-${k}`).setScale(0.6).setScrollFactor(0).setDepth(D + 1));
+    if (bonusText) t(392, bonusText, 20, '#4cff7a');
+    const hint = t(440, 'Pulsa Enter para volver al mapa', 18, '#b8b0e0');
+    this.tweens.add({ targets: hint, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
+  }
+}

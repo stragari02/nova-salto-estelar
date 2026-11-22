@@ -1,0 +1,58 @@
+// Sprites de Nova generados a partir del diseño aprobado (arte/personajePrincipal/nova-arte.mjs).
+// Cada frame se dibuja como SVG y se rasteriza a una textura de Phaser al arrancar el juego.
+// Si un PNG de reemplazo con la misma clave ya fue cargado (overrides.json), se respeta.
+import Phaser from 'phaser';
+import { PROPORCIONES, ALTURA_JUEGO, side, front, frameSVG } from '../../../arte/personajePrincipal/nova-arte.mjs';
+
+/** Pose del juego → pose del diseño. */
+export const NOVA_POSES: Record<string, string> = {
+  idle: 'reposo', idle2: 'reposo2',
+  walk0: 'caminar1', walk1: 'caminar2', walk2: 'caminar3', walk3: 'caminar4',
+  run0: 'correr1', run1: 'correr2', run2: 'correr3', run3: 'correr4', run4: 'correr5', run5: 'correr6',
+  takeoff: 'despegue', jump: 'salto', fall: 'caida', land: 'aterrizaje',
+  skid: 'derrape', duck: 'agachada', hurt: 'dano', victory: 'victoria', shoot: 'disparo',
+};
+
+/** Formas: s = pequeña, b = potenciada, f = Flor Estelar. Altura objetivo en píxeles del juego. */
+const FORMS = [
+  { tag: 's', prop: 'pequena', palette: 'estandar', targetH: ALTURA_JUEGO.pequena },
+  { tag: 'b', prop: 'potenciada', palette: 'estandar', targetH: ALTURA_JUEGO.potenciada },
+  { tag: 'f', prop: 'potenciada', palette: 'estelar', targetH: ALTURA_JUEGO.potenciada },
+] as const;
+
+function loadSvg(svg: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
+export async function rasterizeNova(scene: Phaser.Scene): Promise<void> {
+  const jobs: Promise<void>[] = [];
+  for (const form of FORMS) {
+    const s = PROPORCIONES[form.prop];
+    const scale = form.targetH / -side(form.palette, s, 'reposo', { noBob: true, noShadow: true }).top;
+    const W = Math.ceil(form.targetH * 0.8) + 8;
+    const H = form.targetH + 10;
+    const frames: [string, { svg: string }][] = Object.entries(NOVA_POSES).map(([key, pose]) =>
+      [key, side(form.palette, s, pose, { noBob: true, noShadow: true })]);
+    // Muerte: de frente, con los brazos arriba
+    frames.push(['dead', front(form.palette, s, { armL: 150, armR: 150, noShadow: true })]);
+
+    for (const [key, fig] of frames) {
+      const texKey = `nova-${form.tag}-${key}`;
+      if (scene.textures.exists(texKey)) continue;
+      jobs.push(loadSvg(frameSVG(fig, W, H, scale)).then(img => {
+        if (scene.textures.exists(texKey)) return;
+        const t = scene.textures.createCanvas(texKey, W, H)!;
+        t.context.drawImage(img, 0, 0, W, H);
+        t.refresh();
+      }));
+    }
+  }
+  // Si algún frame falla, el juego sigue con el arte provisional de TextureFactory.
+  await Promise.allSettled(jobs);
+}
