@@ -15,6 +15,7 @@ import { txt, panel, spaceBackground } from '../ui/ui';
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
   S: T.Solid, '=': T.Platform, '[': T.PipeTL, ']': T.PipeTR, '{': T.PipeL, '}': T.PipeR,
+  J: T.Bounce,
 };
 const CARDS = ['star', 'planet', 'rocket'];
 
@@ -214,6 +215,13 @@ export class GameScene extends Phaser.Scene {
 
   dust(x: number, y: number) { this.fx.dust.explode(3, x, y - 2); }
   puff(x: number, y: number, tint = 0xffffff) { this.fx.spark.setParticleTint(tint); this.fx.spark.explode(10, x, y); }
+
+  /** Nova rebotó en un Cristal de rebote: destello y sonido. */
+  crystalBounce(x: number, y: number) {
+    this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(12, x, y);
+    this.fx.spark.setParticleTint(0xff7ad8); this.fx.spark.explode(6, x, y);
+    Sfx.bounce();
+  }
 
   /** Las patas de Blindo saltan en pedazos (piezas violetas + chispas). */
   legBurst(x: number, y: number) {

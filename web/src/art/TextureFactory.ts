@@ -276,7 +276,7 @@ function drawCard(c: Ctx, kind: 'star' | 'planet' | 'rocket') {
 
 // ------------------------------------------------------------------ Tiles
 // Tileset de 15 tiles: índice = valor del enum T (TileWorld.ts); el 14 es el suelo de relleno.
-export const TILESET_COUNT = 15;
+export const TILESET_COUNT = 16;
 export const TILE_GROUND_FILL = 14;
 
 function drawGroundTop(c: Ctx, x: number) {
@@ -369,6 +369,32 @@ function drawPipe(c: Ctx, x: number, top: boolean) {
     c.fillStyle = ACCENT; rr(c, x + S - 2.5, 11.5, 5, 8, 1.5); c.fill();
   }
 }
+/** Cristal de rebote: gema facetada rosa-cian sobre una base metálica, con brillo. */
+function drawBounce(c: Ctx, x: number) {
+  const S = TILE;
+  // base metálica (mismo lenguaje que los silos)
+  rr(c, x + 1, S - 9, S - 2, 8, 3); c.fillStyle = lg(c, 0, S - 9, 0, S, [[0, '#6d76a2'], [1, '#262a45']]); c.fill();
+  c.strokeStyle = '#0a0b18'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#ff2f6d'; c.fillRect(x + 6, S - 5, 4, 2); c.fillRect(x + S - 10, S - 5, 4, 2);
+  // gema
+  c.save();
+  c.shadowColor = '#7ff6ff'; c.shadowBlur = 8;
+  c.beginPath(); c.moveTo(x + 4, S - 10); c.lineTo(x + 9, 3); c.lineTo(x + S - 9, 3); c.lineTo(x + S - 4, S - 10); c.closePath();
+  c.fillStyle = lg(c, x, 3, x + S, S - 10, [[0, '#ffd0f4'], [0.45, '#ff7ad8'], [0.55, '#7ff6ff'], [1, '#3b7bff']]); c.fill();
+  c.restore();
+  c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x + 4, S - 10); c.lineTo(x + 9, 3); c.lineTo(x + S - 9, 3); c.lineTo(x + S - 4, S - 10); c.closePath(); c.stroke();
+  // facetas
+  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(x + 9, 3); c.lineTo(x + 13, S - 10); c.moveTo(x + S - 9, 3); c.lineTo(x + S - 13, S - 10);
+  c.moveTo(x + 6, 10); c.lineTo(x + S - 6, 10);
+  c.stroke();
+  // flecha hacia arriba (indica el rebote)
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  c.beginPath(); c.moveTo(x + S / 2, 11); c.lineTo(x + S / 2 + 4, 16); c.lineTo(x + S / 2 - 4, 16); c.closePath(); c.fill();
+}
+
 function drawTileset(c: Ctx) {
   const at = (i: number) => i * TILE;
   drawGroundTop(c, at(1));      // 1 Ground (superficie; el relleno se elige al renderizar)
@@ -388,6 +414,7 @@ function drawTileset(c: Ctx) {
   c.drawImage(tmp, 0, 0, TILE * 2, TILE, at(10), 0, TILE * 2, TILE);
   c.drawImage(tmp, 0, TILE, TILE * 2, TILE, at(12), 0, TILE * 2, TILE);
   drawGroundFill(c, at(14));    // 14 suelo de relleno (debajo de otro suelo)
+  drawBounce(c, at(15));        // 15 Cristal de rebote
   // 0 queda transparente.
 }
 

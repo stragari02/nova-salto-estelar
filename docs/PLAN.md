@@ -73,7 +73,8 @@ Tamaño estimado: **S** = 1 sesión · **M** = 2–3 sesiones · **L** = 4+ sesi
 
 ### Fase 3 — Mundo 1 completo (web) · ⏳ siguiente · L
 **Objetivo principal:** los 8 nodos del Mundo 1 jugables (O2).
-- [ ] Niveles 1-2 a 1-6 (cada uno introduce una idea: plataformas móviles, cañones, ascenso vertical…)
+- [x] Nivel 1-2 *Colinas de Cristal*: colinas y **Cristal de rebote** (nueva mecánica)
+- [ ] Niveles 1-3 a 1-6 (cada uno introduce una idea: plataformas móviles, cañones, ascenso vertical…)
 - [ ] Cañones + Bólido (disparo, persecución) · escuadrones de 3 en el último nivel
 - [ ] Fortaleza 1: Meteoro (prensa), lava, mini-jefe
 - [ ] Nave Gremlin I: scroll automático y primer jefe (3 pisotones)
@@ -145,7 +146,8 @@ Tamaño estimado: **S** = 1 sesión · **M** = 2–3 sesiones · **L** = 4+ sesi
 
 ## 6. Estado actual (21-11-2026)
 - **Completado:** Fases 0 y 1; de la Fase 2, Nova, los enemigos robot y los tubos.
-- **Siguiente:** terminar la Fase 2 (bloques, objetos y Blindo Jet araña) y empezar la Fase 3 (niveles 1-2 a 1-6).
+- **Fase 3 iniciada:** nivel 1-2 *Colinas de Cristal* jugable con el Cristal de rebote.
+- **Siguiente:** nivel 1-3 *Puentes de Luz*; terminar la Fase 2 (bloques, objetos y Blindo Jet araña).
 - **Pendientes conocidos:** cañones de Bólido, uso de las patas replegadas, variante ámbar, nitidez en pantallas grandes.
 
 ## 7. Estructura del proyecto

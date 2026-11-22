@@ -48,6 +48,7 @@ function noise(dur: number, vol = 0.4, hp = 800) {
 export const Sfx = {
   unlock() { ac(); },
   jump() { tone('square', 280, 620, 0.16, 0.22); },
+  bounce() { tone('triangle', 300, 1400, 0.22, 0.4); tone('sine', 900, 1800, 0.18, 0.2, 0.04); },
   coin() { tone('square', 988, 988, 0.06, 0.2); tone('square', 1319, 1319, 0.22, 0.2, 0.06); },
   stomp() { tone('triangle', 420, 90, 0.14, 0.6); },
   bump() { tone('triangle', 160, 90, 0.09, 0.6); },

@@ -39,6 +39,12 @@
     "pMeterDrain": 0.8
   },
 
+  "rebote": {
+    "_info": "Cristal de rebote (nivel 1-2+): velocidad de salida en px/s. Mantener el salto = rebote alto.",
+    "cristal": 860,
+    "cristalMantenido": 980
+  },
+
   "cuerpo": {
     "smallW": 20, "smallH": 28,
     "bigW": 22, "bigH": 56,

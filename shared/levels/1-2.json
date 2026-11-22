@@ -1,0 +1,28 @@
+{
+  "id": "1-2",
+  "name": "Colinas de Cristal",
+  "world": 1,
+  "theme": "pradera",
+  "time": 300,
+  "parTime": 110,
+  "music": "pradera",
+  "rows": [
+    "                                                                                                                                                                                                              ",
+    "                                                                                                                                                                                                              ",
+    "                                            *                                                                                                                                                                 ",
+    "                                                                              *                                                                                                                               ",
+    "                                                                                                                                                          ooo                                                 ",
+    "                                                                                                                                                          ooo                                                 ",
+    "                                      ooooo                                                                                                                                                                   ",
+    "                                         g  J                                                                              ooo                                                                                ",
+    "                   ?                 GGGGGGGG                                                                              ===    e                             ooooooo                                       ",
+    "                                     GGGGGGGG                               oo  oo                      ooooo                 GGGGGGGGG                            g                                          ",
+    "                                     GGGGGGGGGG                ooo                                                     ooo    GGGGGGGGG                       GGGGGGGGGGG                                     ",
+    "       ooo?       ooo                GGGGGGGGGG       p                                     ?M?B          g            ===    GGGGGGGGG   BKBU                GGGGGGGGGGG        p          ooooo             ",
+    "                                     GGGGGGGGGGGG     []          e                                      GGG      p                                           GGGGGGGGGGGGG      []                           ",
+    "                 GGGGG               GGGGGGGGGGGG     {}      GGGGGGGGG   JJ  JJ  JJ                   GGGGGGGe   []           ooo *                         GGGGGGGGGGGGGG      {}                           ",
+    "   P         GGGGGGGGGGGGG  e    J   GGGGGGGGGGGGGG   {}      GGGGGGGGG   SS  SS  SS      R        w GGGGGGGGGGG  {}          GGGGGGGGG         e          J GGGGGGGGGGGGGGGG    {}    e              F       ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGG   SS  SS  SS GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGG   SS  SS  SS GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ]
+}

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { PHYS, PLAYER, ANIM } from '../config';
-import { Body, makeBody } from '../physics/TileWorld';
+import { PHYS, PLAYER, ANIM, REBOTE } from '../config';
+import { Body, makeBody, T } from '../physics/TileWorld';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
 import type { GameScene } from '../scenes/GameScene';
@@ -216,6 +216,19 @@ export class Player {
     // --- Mover y colisionar
     const hit = this.scene.world.move(b, dt, PHYS.cornerCorrection);
     if (hit) this.scene.bumpTile(hit.tx, hit.ty, this.big);
+
+    // Cristal de rebote: al apoyarse encima sale lanzada (más alto si mantiene el salto)
+    if (b.onGround && this.scene.world.tileUnderFeet(b, T.Bounce)) {
+      const held = jumpDown;
+      b.vy = -(held ? REBOTE.cristalMantenido : REBOTE.cristal);
+      b.onGround = false;
+      this.jumpHeld = held;
+      this.coyote = 0; this.jumpBuf = 0;
+      [this.sx, this.sy] = ANIM.squashSalto;
+      this.takeoffT = ANIM.despegue;
+      this.stompCombo = 0;
+      this.scene.crystalBounce(this.cx, this.bottom);
+    }
 
     if (b.onGround) {
       this.stompCombo = 0;

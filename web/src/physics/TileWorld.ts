@@ -14,6 +14,8 @@ export enum T {
   Solid = 8,
   Platform = 9,   // atravesable desde abajo
   PipeTL = 10, PipeTR = 11, PipeL = 12, PipeR = 13,
+  // 14 está reservado en el tileset para el suelo de relleno (solo visual)
+  Bounce = 15,    // Cristal de rebote: sólido; al caer encima lanza muy alto
 }
 
 export function isSolid(t: number): boolean {
@@ -155,6 +157,14 @@ export class TileWorld {
       if (isSolid(t)) return true;
       if (t === T.Platform && !b.noCollide && Math.abs(feet - ty * TILE) < 1) return true;
     }
+    return false;
+  }
+
+  /** ¿Hay un tile del tipo dado justo debajo de los pies del cuerpo? */
+  tileUnderFeet(b: Body, t: number): boolean {
+    const ty = Math.floor((b.y + b.h + 1) / TILE);
+    const left = Math.floor(b.x / TILE), right = Math.floor((b.x + b.w - 0.01) / TILE);
+    for (let tx = left; tx <= right; tx++) if (this.get(tx, ty) === t) return true;
     return false;
   }
 

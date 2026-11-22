@@ -21,6 +21,9 @@ export const LOOP = fisica.bucle;
  */
 export const PHYS = fisica.movimiento;
 
+/** Cristal de rebote: velocidad de salida normal y manteniendo el salto. */
+export const REBOTE = fisica.rebote;
+
 /** Cajas de colisión de Nova y parámetros del jugador. */
 export const PLAYER = fisica.cuerpo;
 

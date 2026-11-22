@@ -124,7 +124,7 @@ Leyenda del mapa ASCII:
 | `M` | Caja con power-up | `g` | Blindo (araña) |
 | `U` | Caja con vida extra | `w` | Blindo Jet |
 | `K` | Bloque multimoneda | `p` | Garfio (sobre un tubo) |
-|  |  | `b` | Bólido (dron volador) |
+| `J` | Cristal de rebote | `b` | Bólido (dron volador) |
 | `S` | Bloque sólido | `P` | Inicio del jugador |
 | `=` | Plataforma atravesable | `R` | Baliza intermedia |
 | `[` `]` | Boca de tubo (izq/der) | `F` | Portal de salida |
@@ -307,3 +307,20 @@ Los sprites miran a la derecha y se voltean según la dirección.
 | 8 | Núcleo Gremlin | Fortalezas, flota de naves, castillo final | 15 |
 
 Tipos de nodo: **Nivel**, **Fortaleza** (mini-jefe), **Nave** (jefe del mundo), **Estación** (bonus), **Castillo** (final).
+
+### 4.1 Niveles construidos
+Cada nivel presenta **una idea nueva** y la combina con lo ya aprendido.
+
+| Nivel | Nombre | Idea nueva | Fragmentos estelares | Objetivo contrarreloj |
+|---|---|---|---|---|
+| 1-1 | Despegue | Lo básico: correr, saltar, bloques, Chatarrín, Blindo, Garfio | Plataformas altas · sobre el hueco · encerrado en chatarra (forma potenciada) | 90 s |
+| 1-2 | Colinas de Cristal | **Colinas** (terreno en escalones) y **Cristal de rebote** | Rebote alto sobre el muro · sobre el pilar central del precipicio · dentro del túnel de la colina | 110 s |
+
+**Cristal de rebote** (`J`): bloque sólido de cristal rosa-cian sobre base metálica. Al apoyarse encima, Nova sale
+lanzada: **860 px/s** (≈ un salto normal) o **980 px/s manteniendo el salto** (≈ 10 tiles). No se puede estar
+de pie sobre él. Valores en `shared/fisica.json` → `rebote`.
+
+Recorrido de **1-2 Colinas de Cristal**: colinas de inicio → valle con Chatarrín → muro que solo se sube con un
+rebote mantenido → meseta con Blindo → silo con Garfio → **precipicio con 3 pilares de cristal** (saltar de pilar en
+pilar) → baliza intermedia y bloques → colinas onduladas → segundo silo → plataformas de cristal → **colina con túnel**
+→ ladrillos con vida extra → gran colina final → meta.
