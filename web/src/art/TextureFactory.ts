@@ -325,7 +325,7 @@ function drawPlatform(c: Ctx, x: number) {
  * Proporción del diseño: boca a todo el ancho del tile y cuerpo al ~85 %.
  */
 /** Ancho visual del silo (px). La colisión sigue siendo de 1 tile (32 px); el dibujo sobresale un poco por los lados. */
-export const SILO_W = 38;
+export const SILO_W = 40;
 /** Alto del borde superior (boca) del silo: 1/3 menos que el tile completo. */
 const SILO_RIM_H = 20;
 
