@@ -13,7 +13,7 @@ interface MapNode { data: NodeData; world: number; index: number; depth: number;
 const TYPE_LABEL: Record<string, string> = { nivel: 'Nivel', fortaleza: 'Fortaleza', nave: 'Nave Gremlin', castillo: 'Castillo final' };
 const NODE_TEX: Record<string, string> = { nivel: 'mapn-level', fortaleza: 'mapn-fort', nave: 'mapn-ship', castillo: 'mapn-castle' };
 const TILE_COLORS: Record<string, number> = {
-  G: 0x3ee6a8, B: 0x6a7ee0, '?': 0xffc21f, M: 0xffc21f, U: 0xffc21f, K: 0x6a7ee0, S: 0xc0c8e8, '=': 0x5ff5e0,
+  G: 0xa8a4c6,B: 0x6a7ee0, '?': 0xffc21f, M: 0xffc21f, U: 0xffc21f, K: 0x6a7ee0, S: 0xc0c8e8, '=': 0x5ff5e0,
   J: 0xff7ad8, '[': 0x6a4ccf, ']': 0x6a4ccf, '{': 0x4a3a8a, '}': 0x4a3a8a, o: 0xffe680, '*': 0xff7af0,
   e: 0xd872ff, g: 0x8ef25a, w: 0xffffff, p: 0xff6ab0, F: 0x7ff6ff, R: 0x4cff7a, P: 0xff8a3d,
 };

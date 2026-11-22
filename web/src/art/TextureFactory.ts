@@ -270,18 +270,26 @@ export const TILE_GROUND_FILL = 14;
 
 function drawGroundTop(c: Ctx, x: number) {
   const S = TILE, R = rng(3 + x);
-  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#4a3478'], [1, '#2a1c4c']]); c.fillRect(x, 0, S, S);
-  for (let i = 0; i < 6; i++) circle(c, x + 4 + R() * 24, 15 + R() * 15, 1 + R() * 2, 'rgba(10,6,30,0.45)');
-  c.fillStyle = lg(c, 0, 0, 0, 12, [[0, '#a0ffd8'], [0.4, '#3ee6a8'], [1, '#1a9a78']]);
-  c.beginPath(); c.moveTo(x, 0); c.lineTo(x + S, 0); c.lineTo(x + S, 9);
-  for (let k = 4; k >= 0; k--) c.lineTo(x + k * 8, k % 2 ? 12 : 8);
+  // roca lunar: cuerpo gris-violeta oscuro con piedras incrustadas
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#4a4668'], [1, '#2c2848']]); c.fillRect(x, 0, S, S);
+  for (let i = 0; i < 6; i++) circle(c, x + 4 + R() * 24, 16 + R() * 14, 1 + R() * 2, i % 2 ? 'rgba(12,10,30,0.45)' : 'rgba(170,166,210,0.25)');
+  // corteza de regolito gris claro con borde inferior irregular (empieza y acaba a la misma altura → sin costuras)
+  c.fillStyle = lg(c, 0, 0, 0, 13, [[0, '#e4e0f6'], [0.35, '#a8a4c6'], [1, '#6e6a92']]);
+  c.beginPath(); c.moveTo(x, 0); c.lineTo(x + S, 0); c.lineTo(x + S, 10);
+  for (const [px, py] of [[27, 12], [22, 9], [17, 13], [11, 10], [6, 12], [0, 10]]) c.lineTo(x + px, py);
   c.closePath(); c.fill();
-  c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(x, 0, S, 2);
+  // pequeños cráteres y guijarros en la corteza
+  c.fillStyle = 'rgba(60,56,90,0.55)'; c.beginPath(); c.ellipse(x + 9, 5, 3.2, 1.4, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(x + 9.6, 6, 2.2, 0.7, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(60,56,90,0.45)'; c.beginPath(); c.ellipse(x + 23, 6, 2.2, 1, 0, 0, Math.PI * 2); c.fill();
+  circle(c, x + 16, 4, 1.1, 'rgba(80,76,110,0.6)');
+  // filo iluminado
+  c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(x, 0, S, 2);
 }
 function drawGroundFill(c: Ctx, x: number) {
   const S = TILE, R = rng(11 + x);
-  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#2e1f54'], [1, '#2a1c4c']]); c.fillRect(x, 0, S, S);
-  for (let i = 0; i < 7; i++) circle(c, x + 3 + R() * 26, 3 + R() * 26, 1 + R() * 2.5, i % 3 ? 'rgba(10,6,30,0.4)' : 'rgba(120,90,200,0.35)');
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#302c4e'], [1, '#2c2848']]); c.fillRect(x, 0, S, S);
+  for (let i = 0; i < 7; i++) circle(c, x + 3 + R() * 26, 3 + R() * 26, 1 + R() * 2.5, i % 3 ? 'rgba(12,10,30,0.4)' : 'rgba(160,156,200,0.25)');
 }
 function drawBrick(c: Ctx, x: number) {
   const S = TILE;
