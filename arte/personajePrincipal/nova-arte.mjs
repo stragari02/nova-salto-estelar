@@ -26,7 +26,7 @@ export const ALTURA_JUEGO = { pequena: 40, potenciada: 64 };
 
 export const PROPORCIONES = {
   potenciada: { R: 42, torsoH: 74, torsoW: 60, sideW: 46, thigh: 24, shin: 24, arm: 46, panel: 1, shaft: 9 },
-  pequena:    { R: 40, torsoH: 52, torsoW: 52, sideW: 42, thigh: 10, shin: 10, arm: 30, panel: 0.6, shaft: 4 },
+  pequena:    { R: 40, torsoH: 52, torsoW: 52, sideW: 42, thigh: 14, shin: 13, arm: 30, panel: 0.6, shaft: 4 },
 };
 
 // ------------------------------------------------------------------ utilidades SVG
