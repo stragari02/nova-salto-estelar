@@ -145,10 +145,15 @@ export class TitleScene extends Phaser.Scene {
   private spawnSkyStreak() {
     const comet = Math.random() < 0.3;
     const key = comet ? 'comet' : 'shooting-star';
-    // dirección: hacia la izquierda y hacia abajo (los cometas casi horizontales)
-    const ang = Math.PI + (comet ? 0.08 + Math.random() * 0.12 : 0.3 + Math.random() * 0.35);
+    // sentido aleatorio: de derecha a izquierda o de izquierda a derecha, siempre bajando un poco
+    // (los cometas van casi horizontales y cruzan toda la pantalla)
+    const toLeft = Math.random() < 0.5;
+    const drop = comet ? 0.08 + Math.random() * 0.12 : 0.3 + Math.random() * 0.35;
+    const ang = toLeft ? Math.PI - drop : drop;
     const dist = comet ? VIEW_W + 400 : 280 + Math.random() * 260;
-    const x0 = comet ? VIEW_W + 200 : VIEW_W * (0.3 + Math.random() * 0.75);
+    const x0 = comet
+      ? (toLeft ? VIEW_W + 200 : -200)
+      : VIEW_W * (toLeft ? 0.3 + Math.random() * 0.75 : -0.05 + Math.random() * 0.75);
     const y0 = comet ? 40 + Math.random() * 120 : 20 + Math.random() * 170;
     const img = this.add.image(x0, y0, key).setOrigin(0, 0.5).setDepth(-98.5)
       .setRotation(ang - Math.PI).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD)
