@@ -25,6 +25,8 @@ export abstract class Enemy {
   isMovingShell = false;
   /** No hace daño ni choca con otros (p.ej. ya destruido) */
   harmless = false;
+  /** Voladores / nadadores: no se dan la vuelta al chocar con otros enemigos */
+  noWalkerCollide = false;
   /** Desplazamiento visual vertical (oscilación al flotar) */
   protected yOff = 0;
 
@@ -173,7 +175,7 @@ export class Chatarrin extends Enemy {
 }
 
 // ------------------------------------------------------------------ BLINDO araña / CÁPSULA / BLINDO JET (antes: Gremlin)
-type BState = 'walk' | 'broken' | 'shell' | 'spin';
+type BState = 'walk' | 'broken' | 'shell' | 'spin' | 'hang' | 'fall';
 
 /**
  * Robot araña. Al pisarlo sus patas se destrozan y solo queda el caparazón (Cápsula),
@@ -187,10 +189,20 @@ export class Blindo extends Enemy {
   /** tiempo durante el cual la cápsula recién pateada no daña al jugador */
   kickGrace = 0;
   combo = 0;
+  /** Blindo colgado: cable desde el techo (y del techo) */
+  private cable: Phaser.GameObjects.Graphics | null = null;
+  private ceilY = 0;
 
-  constructor(scene: GameScene, x: number, footY: number, jet = false) {
+  constructor(scene: GameScene, x: number, footY: number, jet = false, hangFromY?: number) {
     super(scene, x, footY, 24, jet ? 30 : 20, jet ? 'jet-0' : 'blindo-walk0');
     this.jet = jet;
+    if (hangFromY !== undefined) {
+      // BLINDO COLGADO: patas replegadas, colgado de un cable magnético; cae cuando Nova pasa debajo
+      this.state = 'hang';
+      this.ceilY = hangFromY;
+      this.sprite.setTexture('blindo-tucked');
+      this.cable = scene.add.graphics().setDepth(14);
+    }
   }
 
   protected tick(dt: number) {
@@ -198,6 +210,20 @@ export class Blindo extends Enemy {
     if (this.kickGrace > 0) this.kickGrace -= dt;
     this.animT += dt;
     switch (this.state) {
+      case 'hang': {
+        const p = this.scene.player;
+        const g = this.cable!;
+        g.clear(); g.lineStyle(4, 0x0a0b18, 1); g.lineBetween(this.cx, this.ceilY, this.cx, b.y + 2);
+        g.lineStyle(2, 0x7880aa, 1); g.lineBetween(this.cx, this.ceilY, this.cx, b.y + 2);
+        g.fillStyle(0x8f63ff, 1); g.fillRoundedRect(this.cx - 6, this.ceilY, 12, 6, 2);
+        if (!p.dead && Math.abs(p.cx - this.cx) < TILE * 1.6 && p.body.y > b.y) { this.state = 'fall'; g.clear(); this.cable!.destroy(); this.cable = null; Sfx.kick(); }
+        break;
+      }
+      case 'fall':
+        this.walk(dt, 0);
+        if (this.removed) return;
+        if (b.onGround) { this.state = 'walk'; this.dir = this.scene.player.cx >= this.cx ? 1 : -1; this.scene.dust(this.cx, b.y + b.h); this.scene.dust(this.cx - 8, b.y + b.h); }
+        break;
       case 'walk':
         if (this.jet && b.onGround) b.vy = -520;
         this.walk(dt, this.jet ? 60 : 50);
@@ -251,6 +277,7 @@ export class Blindo extends Enemy {
 
   onStomp(p: Player) {
     Sfx.stomp();
+    if (this.state === 'hang' || this.state === 'fall') { this.cable?.destroy(); this.cable = null; this.state = 'walk'; }
     if (this.jet) {
       // pierde los propulsores: pasa a ser un Blindo araña normal
       this.jet = false;
@@ -279,7 +306,10 @@ export class Blindo extends Enemy {
     p.hurt();
   }
 
+  remove() { this.cable?.destroy(); this.cable = null; super.remove(); }
+
   kill(fromX: number) {
+    this.cable?.destroy(); this.cable = null;
     if (this.state === 'walk' && !this.jet) this.sprite.setTexture('capsula-0');
     super.kill(fromX);
   }

@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 9,
   "time": 400,
-  "parTime": 60,
+  "parTime": 65,
   "music": "nucleo",
   "rows": [
     "                                                                                                                                                                                                                                                            ",
@@ -20,10 +20,10 @@
     "                                                                                                                                                              p        M       o          *                                                                 ",
     "              o                                                                                      ooo                                         o  o         [               o o        ===              p                                                 ",
     "                              b                                                                      ===                                                      {              o   o              ooooo     [                   g                             ",
-    "      M      o o                      b    b               BMB                                  ooo                *             M       g                    {                                           {                 GGGGGGGG                        ",
-    "                                                                                b               ===                                      G<<<<<GG    GGGGGGGGGGGGGGGGGGGGGGGG             g    e     g  e {              GGGGGGGGGGGGG                      ",
+    "      M      o o                      b    b               BMB                              v   ooo                *             M       l                    {                                           {                 GGGGGGGG                        ",
+    "                                                                                b               ===                                      G<<<<<GG    GGGGGGGGGGGGGGGGGGGGGGGG             k    j     g  t {              GGGGGGGGGGGGG                      ",
     "                         g                                                                                                            GGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGG>>>>GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG                    ",
-    "   P            GGGGGGGGGGGGGGG                 e   J           g                                            g               R      GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGG           F      ",
+    "   P            GGGGGGGGGGGGGGG              n  e   J           g                                            g               R      GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLL e       w   LLGGGGGGGGLLLLLLLLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGLLGGGGGGGGLLLLLLLLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
   ]

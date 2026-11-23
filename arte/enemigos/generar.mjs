@@ -5,7 +5,8 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { f, rect, circ, g, text, defs as defsNova, side as novaSide, PROPORCIONES, ALTURA_JUEGO as ALT_NOVA } from '../personajePrincipal/nova-arte.mjs';
-import { PALETA, VARIANTES_BLINDO, ALTURA_JUEGO, HITBOX, defsEnemigos, chatarrin, blindo, capsula, blindoJet, bolido, garfio, tubo } from './enemigos-arte.mjs';
+import { PALETA, VARIANTES_BLINDO, ALTURA_JUEGO, HITBOX, defsEnemigos, chatarrin, blindo, capsula, blindoJet, bolido, garfio, tubo, pua, medusa, mecano, llave, ovni, canon, blindoColgado } from './enemigos-arte.mjs';
+import { VERDE, REPTIL, defsMercenarios, zorg, gloop, parpadeo, cabezon, lagarton, raptoide, camaleon } from './mercenarios-arte.mjs';
 const DIR = dirname(fileURLToPath(import.meta.url));
 const BG = '#f4f2fb';
 
@@ -14,7 +15,7 @@ function doc(W, H, title, subtitle, body) {
   for (let x = 0; x <= W; x += 40) grid += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#e4e0f4" stroke-width="1"/>`;
   for (let y = 0; y <= H; y += 40) grid += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#e4e0f4" stroke-width="1"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Trebuchet MS, sans-serif">
-${defsNova()}${defsEnemigos()}
+${defsNova()}${defsEnemigos()}${defsMercenarios()}
 <rect width="${W}" height="${H}" fill="${BG}"/>${grid}
 ${text(40, 58, title, 34, '#1c2350', 'font-weight="800"')}
 ${text(40, 88, subtitle, 17, '#5a5f8f')}
@@ -217,7 +218,112 @@ function hojaTamanos() {
   return doc(1660, 640, 'Enemigos — Tamaños en el juego', 'Comparados con Nova pequeña sobre la cuadrícula de tiles', body);
 }
 
+// ------------------------------------------------------------------ 08 nuevos enemigos (propuesta)
+function hojaNuevos() {
+  let body = '';
+  const W = 196, H = 250;
+  const sec = (x, y, s) => text(x, y, s, 20, '#1c2350', 'font-weight="800"');
+  // fila 1: Púa y Medusa
+  body += sec(40, 140, 'Púa — no se puede pisar') + sec(40 + 3 * (W + 8) + 30, 140, 'Medusa espacial — solo en el agua');
+  [[pua(), 'Andar 1'], [pua({ frame: 1 }), 'Andar 2'], [pua({ destruido: true }), 'Destruida']]
+    .forEach(([fig, n], i) => { body += cell(40 + i * (W + 8), 152, W, H, fig, 1.2, n); });
+  const mx = 40 + 3 * (W + 8) + 30;
+  [[medusa(), 'Abierta (deriva)'], [medusa({ pulso: 1 }), 'Contraída (impulso)'], [medusa({ destruido: true }), 'Destruida']]
+    .forEach(([fig, n], i) => { body += cell(mx + i * (W + 8), 152, W, H, fig, 1.15, n); });
+  // fila 2: Mecano y OVNI
+  const y2 = 440;
+  body += sec(40, y2 - 12, 'Mecano — lanza llaves en arco') + sec(40 + 4 * (W + 8) + 30, y2 - 12, 'OVNI piloto — suelta Púas');
+  [[mecano(), 'Quieto'], [mecano({ pose: 'lanzar' }), 'Lanza'], [mecano({ pose: 'saltar' }), 'Salta'], [llave({ ang: -30 }), 'Llave (gira)']]
+    .forEach(([fig, n], i) => { body += cell(40 + i * (W + 8), y2, W, H, i === 3 ? { svg: g('translate(0 -60)', fig.svg), top: -90 } : fig, i === 3 ? 1.6 : 1.1, n); });
+  const ox = 40 + 4 * (W + 8) + 30;
+  [[ovni(), 'Vuela'], [ovni({ soltando: true, frame: 1 }), 'Suelta una Púa'], [ovni({ destruido: true }), 'Destruido']]
+    .forEach(([fig, n], i) => { body += cell(ox + i * (W + 8), y2, W, H, { svg: g('translate(0 -50)', fig.svg), top: fig.top - 50 }, 1.05, n); });
+  // fila 3: Cañón + escuadrón, y Blindo colgado
+  const y3 = 728;
+  body += sec(40, y3 - 12, 'Cañón de Bólidos') + sec(40 + 4 * (W + 8) + 30, y3 - 12, 'Blindo colgado — usa las patas replegadas');
+  body += cell(40, y3, W, H + 20, canon(), 1, 'Quieto (1×2 tiles)');
+  body += cell(40 + (W + 8), y3, W, H + 20, canon({ disparando: true }), 1, 'Dispara un Bólido');
+  // escuadrón saliendo del cañón
+  const sx = 40 + 2 * (W + 8), sw = 2 * W + 8;
+  body += card(sx, y3, sw, H + 20);
+  body += place(canon({ disparando: true }), sx + 70, y3 + H - 30, 0.85);
+  for (const [dx, dy] of [[0, 0], [70, -46], [70, 46]]) body += place(bolido({ frame: 0, noShadow: true }), sx + 200 + dx, y3 + 150 + dy, 0.55);
+  body += label(sx + sw / 2, y3 + H, 'Escuadrón de 3 (dificultad alta)', 16);
+  const bx = 40 + 4 * (W + 8) + 30;
+  const hang = (fig, x, n) => card(x, y3, W, H + 20) + rect(x + 16, y3 + 14, W - 32, 14, 4, '#c0c8e8', '#9aa2cc', 2) +
+    place({ svg: fig.svg }, x + W / 2, y3 + 28, 0.95) + label(x + W / 2, y3 + H + 2, n, 16);
+  body += hang(blindoColgado(), bx, 'Colgado del techo');
+  body += hang(blindoColgado({ cayendo: true }), bx + W + 8, 'Cae al pasar Nova');
+  body += cell(bx + 2 * (W + 8), y3, W, H + 20, blindo(), 1.1, 'Despliega y camina');
+  // notas
+  const ny = 1030;
+  body += card(40, ny, 1180, 230);
+  body += text(64, ny + 36, 'Comportamiento propuesto', 20, '#1c2350', 'font-weight="800"');
+  body += notes(70, ny + 72, [
+    'Púa (letra u): anda y cae por los bordes; pisarla HIERE. Se vence con plasma, Cápsula o campo de fuerza.',
+    'Medusa (letra m): en el agua; deriva hacia abajo y se impulsa hacia Nova cada ~1,2 s. Plasma o campo.',
+    'Mecano (letra k): en suelo; salta cada pocos segundos y lanza llaves en arco hacia Nova. Pisar o plasma.',
+    'OVNI piloto (letra v): vuela arriba siguiendo a Nova y suelta una Púa cada ~4 s. Pisar o plasma.',
+  ], 14);
+  body += notes(640, ny + 72, [
+    'Cañón (letra n): bloque sólido de 1×2 tiles. Dispara un Bólido hacia Nova cada ~3,5 s si está a ≥ 3 tiles.',
+    'Con dificultad alta dispara escuadrones de 3 Bólidos en formación.',
+    'Blindo colgado (letra h): cuelga del techo (fortalezas, cuevas); cae cuando Nova pasa debajo,',
+    'despliega las 8 patas y sigue como un Blindo normal (pisotón → Cápsula).',
+  ], 14);
+  return doc(1260, 1300, 'Enemigos nuevos — propuesta', 'Púa · Medusa espacial · Mecano · OVNI piloto · Cañón de Bólidos · Blindo colgado — misma paleta de la facción robot', body);
+}
+
+// ------------------------------------------------------------------ 09 extraterrestres verdes y reptiloides (propuesta)
+function hojaMercenarios() {
+  let body = '';
+  const W = 176, H = 250;
+  const sec = (x, y, s, col = '#1c2350') => text(x, y, s, 19, col, 'font-weight="800"');
+  const row = (y, x0, items, sc) => items.map(([fig, n, dy = 0], i) => cell(x0 + i * (W + 8), y, W, H, dy ? { svg: g(`translate(0 ${dy})`, fig.svg), top: fig.top + dy } : fig, sc, n)).join('');
+  body += text(40, 128, 'EXTRATERRESTRES VERDES', 16, VERDE.pielSombra, 'font-weight="800" letter-spacing="2"');
+  // fila 1: Zorg y Gloop
+  let y = 160;
+  body += sec(40, y - 10, 'Zorg — pistola de rayos') + sec(40 + 3 * (W + 8) + 24, y - 10, 'Gloop — se divide al pisarlo');
+  body += row(y, 40, [[zorg(), 'Andar 1'], [zorg({ frame: 1 }), 'Andar 2'], [zorg({ disparando: true }), 'Dispara']], 1.05);
+  body += row(y, 40 + 3 * (W + 8) + 24, [[gloop(), 'Grande'], [gloop({ frame: 1 }), 'Salta (se aplasta)'], [gloop({ dividiendose: true }), '¡Pisado! → 2 pequeños'], [gloop({ tam: 'pequeno' }), 'Pequeño']], 1.1);
+  // fila 2: Parpadeo y Cabezón
+  y = 450;
+  body += sec(40, y - 10, 'Parpadeo — se teletransporta') + sec(40 + 3 * (W + 8) + 24, y - 10, 'Cabezón — ondas psíquicas · 2 golpes');
+  body += row(y, 40, [[parpadeo(), 'Visible'], [parpadeo({ fase: 'desaparece' }), 'Desaparece'], [parpadeo({ fase: 'aparece' }), 'Aparece cerca']], 0.95);
+  body += row(y, 40 + 3 * (W + 8) + 24, [[cabezon(), 'Levita', -40], [cabezon({ onda: true }), 'Onda psíquica', -40], [cabezon({ golpeado: true }), 'Cúpula rota (1 golpe)', -40], [cabezon({ destruido: true }), 'Derrotado', -40]], 0.85);
+  // fila 3: reptiloides
+  y = 790;
+  body += text(40, y - 52, 'REPTILOIDES', 16, REPTIL.escamaSombra, 'font-weight="800" letter-spacing="2"');
+  body += sec(40, y - 10, 'Lagartón — escudo frontal') + sec(40 + 3 * (W + 8) + 24, y - 10, 'Raptoide — corre y salta huecos');
+  body += row(y, 40, [[lagarton(), 'Andar 1'], [lagarton({ frame: 1 }), 'Andar 2'], [lagarton({ embiste: true }), 'Embiste con el escudo']], 0.95);
+  body += row(y, 40 + 3 * (W + 8) + 24, [[raptoide(), 'Correr 1'], [raptoide({ frame: 1 }), 'Correr 2'], [raptoide({ salto: true }), 'Salta'], [raptoide({ destruido: true }), 'Derrotado']], 0.9);
+  // fila 4: camaleón + derrotados
+  y = 1080;
+  body += sec(40, y - 10, 'Camaleón — se camufla y atrapa con la lengua') + sec(40 + 4 * (W + 8) + 24, y - 10, 'Derrotados');
+  const wide = (x, fig, n, sc) => card(x, y, W * 2 + 8, H) + `<line x1="${x + 20}" y1="${y + H - 50}" x2="${x + W * 2 - 12}" y2="${y + H - 50}" stroke="#d0cce8" stroke-width="2"/>` + place(fig, x + 120, y + H - 50, sc) + label(x + W + 4, y + H - 18, n, 16);
+  body += row(y, 40, [[camaleon({ camuflado: true }), 'Camuflado'], [camaleon(), 'Se descubre']], 1.1);
+  body += wide(40 + 2 * (W + 8), camaleon({ lengua: true }), '¡Lengua! (3 tiles, atrapa)', 1.0);
+  body += row(y, 40 + 4 * (W + 8) + 24, [[zorg({ destruido: true }), 'Zorg'], [parpadeo({ destruido: true }), 'Parpadeo'], [lagarton({ destruido: true }), 'Lagartón'], [camaleon({ destruido: true }), 'Camaleón']], 0.85);
+  // notas
+  const ny = 1360;
+  body += card(40, ny, 1540, 280);
+  body += text(64, ny + 34, 'Comportamiento propuesto · mercenarios del Imperio Gremlin (llevan piezas de su armadura)', 19, '#1c2350', 'font-weight="800"');
+  body += notes(70, ny + 70, [
+    'Zorg (z): anda; si ve a Nova a su altura se para y dispara un rayo verde recto cada ~2,5 s. Pisar o plasma.',
+    'Gloop (j): avanza a saltitos. Al pisarlo se divide en 2 Gloops pequeños que huyen; los pequeños mueren al pisarlos.',
+    'Parpadeo (t): cada ~3 s desaparece y reaparece a 3-4 tiles de Nova (nunca encima). Solo se le golpea cuando es visible.',
+    'Cabezón (q): levita a media altura hacia Nova; cada ~3 s lanza una onda en anillo que hay que saltar. Aguanta 2 golpes.',
+    'Lagartón (l): el escudo para el plasma y las Cápsulas que llegan por delante; embiste si Nova está cerca. Pisar o por la espalda.',
+    'Raptoide (r): al ver a Nova corre al doble de velocidad y salta huecos y escalones bajos. Pisar o plasma.',
+    'Camaleón (y): casi invisible (solo se ve el ojo) hasta que Nova está a ~4 tiles; entonces lanza la lengua,',
+    'que atrapa y hiere como el Garfio. Pisar o plasma.     Dónde: verdes en los mundos 4-6 · reptiloides en Marte y la Jungla.',
+  ], 13.5);
+  return doc(1620, 1680, 'Extraterrestres verdes y reptiloides — propuesta', '7 enemigos nuevos: Zorg · Gloop · Parpadeo · Cabezón · Lagartón · Raptoide · Camaleón', body);
+}
+
 const files = {
+  '09-verdes-reptiloides.svg': hojaMercenarios(),
+  '08-nuevos.svg': hojaNuevos(),
   '01-elenco.svg': hojaElenco(),
   '02-chatarrin.svg': hojaChatarrin(),
   '03-blindo.svg': hojaBlindo(),

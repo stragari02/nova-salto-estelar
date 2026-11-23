@@ -34,7 +34,7 @@ writeFileSync(tmp, bundle.outputFiles[0].text);
 const { TileWorld, T, LOOP, PLAYER, TILE, stepMotor } = await import(pathToFileURL(tmp).href);
 
 const CHAR = { G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti, S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody, J: T.Bounce, L: T.Lava,
-  '~': T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR };
+  '~': T.Water, m: T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR };
 
 // --- acciones: [dirección, correr, pulsar salto, mantener salto]
 const ACTIONS = [
@@ -52,6 +52,7 @@ function loadLevel(file) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const ch = rows[y][x] ?? ' ';
     if (CHAR[ch] !== undefined) world.set(x, y, CHAR[ch]);
+    if (ch === 'n') { world.set(x, y, T.Solid); world.set(x, y - 1, T.Solid); }   // Cañón de Bólidos (1×2 sólido)
     if (ch === 'P') start = { x: x * TILE + TILE / 2, foot: (y + 1) * TILE };
     if (ch === 'F') goal = x * TILE + TILE / 2;
     if ('XYZ'.includes(ch)) arena = x * TILE - TILE * 9;   // entrar en la arena (donde despierta el jefe)

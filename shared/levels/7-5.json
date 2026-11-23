@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 8,
   "time": 400,
-  "parTime": 65,
+  "parTime": 70,
   "music": "jungla",
   "rows": [
     "                                                                                                                                                                                                                                                          ",
@@ -18,12 +18,12 @@
     "                                                                                                         o                                      ooo                        ooo                               oooooooo          g                          ",
     "                                                                                                     b  o o    b     *                          ===                         *                                w g            GGGGGG                        ",
     "                                                                                                       o   o                       M b    ooo        ooo           ?M?     ===     b??                      GGGGGGGGG       GGGGGG                        ",
-    "                                       b                      ooo                                                                         ===        ===                                  oooo              GGGGGGGGG e  J  GGGGGGGG                      ",
+    "                                       b                      ooo                                                                         ===        ===                                  oooo              GGGGGGGGG y  J  GGGGGGGG                      ",
     "                                                    o          *                 o                                                                                                                        GGGGGGGGGGGGGGGGGGGGGGGGGG                      ",
-    "      M                              ooooooo       o o        ===    b          o o             GGGGGGGCCCCCGGGGGGGGCCCGGGGG   R                               e          e   e     e        e       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "      M                              ooooooo       o o        ===    b          o o             GGGGGGGCCCCCGGGGGGGGCCCGGGGG   R                               r          e   y     e        e       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
     "                                     w            o   o                p       o   o         GGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
     "                                    GGGGGGGG                           [                   GGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  ",
-    "   P              g                 GGGGGGGG                           {                 GGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "   P              g                 GGGGGGGG                           {         n       GGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGGCCGGGGGGGGG         GGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGCCCCCGGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGG  GGGGGGGGG     GGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGG     GGGGGGGG   GGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
   ]

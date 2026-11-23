@@ -6,7 +6,7 @@
   "kind": "nave",
   "difficulty": 7,
   "time": 400,
-  "parTime": 75,
+  "parTime": 80,
   "music": "nave",
   "rows": [
     "                                                                                                                                                                                                                              ",
@@ -18,11 +18,11 @@
     "                                                                                                                                                                                                                             S",
     "                                             ooo                                 ooo                                                                         ooo                                                             S",
     "                                              *                                  ===                                                                          *               b                                              S",
-    "                                             ===                           ooo                  *             M    p                    ?M?                  ===                                                             S",
+    "                                             ===                           ooo                  *   v         M    p                    ?M?                  ===                                                             S",
     "                                   p                                       ===                                     [                                                                                                         S",
-    "      M                            [                   g w                                                         {   e      g               w       g                             w           M                            S",
+    "      M                            [                   k w                                                         {   e      g n             w     n g                        n    k           M                            S",
     "                                   {g g            GGGGGGG      e                                         R      GGGGGGG  GGGGGGGGG          GGGGGGGGGGG           GGGGGGG  GGGGGGGGGG                                       S",
-    "                       w    g   GGGGGGG   GGGGGGGGGGGGGGGG   GGGGGG    GGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGG  GGGGGGGGGG                                       S",
+    "                       k    k   GGGGGGG   GGGGGGGGGGGGGGGG   GGGGGG    GGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGG  GGGGGGGGGG                                       S",
     "   P      GGGGGGGGG   GGGGGGGG  GGGGGGG   GGGGGGGGGGGGGGGG   GGGGGG    GGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGG  GGGGGGGGGG  GG                           Y    F  S",
     "GGGGGGGGGGGGGGGGGGG   GGGGGGGG  GGGGGGG   GGGGGGGGGGGGGGGG   GGGGGG    GGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGG  GGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGG   GGGGGGGG  GGGGGGG   GGGGGGGGGGGGGGGG   GGGGGG    GGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGG  GGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"

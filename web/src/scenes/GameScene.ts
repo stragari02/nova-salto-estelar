@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
-import { TileWorld, T, isBumpable, overlap } from '../physics/TileWorld';
+import { TileWorld, T, isBumpable, isSolid, overlap } from '../physics/TileWorld';
 import { TimedTiles, MotorEnv, geyserPhase } from '../physics/Mechanics';
 import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
+import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, Projectile, ensureEnemyFx } from '../entities/NewEnemies';
 import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Boss } from '../entities/Boss';
@@ -47,7 +48,7 @@ export class GameScene extends Phaser.Scene {
   private attempt!: AttemptState;
   private controls!: Controls;
   private layer!: Phaser.Tilemaps.TilemapLayer;
-  private enemies: Enemy[] = [];
+  enemies: Enemy[] = [];
   private powerups: PowerUp[] = [];
   private plasmas: Plasma[] = [];
   private coins = new Map<number, Phaser.GameObjects.Image>();
@@ -165,6 +166,8 @@ export class GameScene extends Phaser.Scene {
     this.frontLayer = map.createBlankLayer('front', ts)!.setDepth(24);
     // Mecánicas del mundo
     this.geysers = [];
+    this.cannons = []; this.hiddenTiles = [];
+    ensureEnemyFx(this);
     this.timedSprites = new Map();
     this.timed = new TimedTiles(this.world, (tx, ty, st) => this.onTimedTile(tx, ty, st));
     this.mechEnv = {
@@ -195,6 +198,30 @@ export class GameScene extends Phaser.Scene {
           case 'w': this.enemies.push(new Blindo(this, px, foot, true)); break;
           case 'b': this.enemies.push(new Bolido(this, px, foot - 8)); break;
           case 'p': this.enemies.push(new Garfio(this, x * TILE + TILE / 2, (y + 1) * TILE)); break; // sobre el silo de esa columna
+          // enemigos nuevos (arte/enemigos, hojas 08 y 09)
+          case 'u': this.enemies.push(new Pua(this, px, foot)); break;
+          case 'm': this.world.set(x, y, T.Water); this.enemies.push(new Medusa(this, px, foot)); break;   // su casilla también es agua
+          case 'k': this.enemies.push(new Mecano(this, px, foot)); break;
+          case 'v': this.enemies.push(new Ovni(this, px, foot)); break;
+          case 'z': this.enemies.push(new Zorg(this, px, foot)); break;
+          case 'j': this.enemies.push(new Gloop(this, px, foot)); break;
+          case 't': this.enemies.push(new Parpadeo(this, px, foot)); break;
+          case 'q': this.enemies.push(new Cabezon(this, px, foot)); break;
+          case 'l': this.enemies.push(new Lagarton(this, px, foot)); break;
+          case 'r': this.enemies.push(new Raptoide(this, px, foot)); break;
+          case 'y': this.enemies.push(new Camaleon(this, px, foot)); break;
+          case 'h': {
+            // Blindo colgado: el cable sale del primer techo sólido por encima
+            let cy = y; while (cy > 0 && !isSolid(CHAR_TILE[rows[cy - 1][x] ?? ' '] ?? T.Empty)) cy--;
+            this.enemies.push(new Blindo(this, px, foot, false, cy * TILE));
+            break;
+          }
+          case 'n':
+            // Cañón de Bólidos: 2 tiles sólidos e invisibles (se ve el sprite)
+            this.world.set(x, y, T.Solid); this.world.set(x, y - 1, T.Solid);
+            this.hiddenTiles.push([x, y], [x, y - 1]);
+            this.cannons.push(new Cannon(this, px, foot, (this.level.difficulty ?? 1) >= 8));
+            break;
           case 'P': this.start = { x: px, y: foot }; break;
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
           case 'F': this.portal = new Portal(this, px, foot); break;
@@ -207,6 +234,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.boss && this.portal) { this.portal.setHidden(true); this.portalLocked = true; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
+    for (const [x, y] of this.hiddenTiles) this.layer.removeTileAt(x, y);
     // Géiseres: chorro de vapor encima de cada uno (se ve al avisar y en la erupción)
     if (!this.textures.exists('geyser-jet')) {
       const g = this.make.graphics({}, false);
@@ -656,6 +684,7 @@ export class GameScene extends Phaser.Scene {
 
     // Nubes / bloques que se derrumban (no vuelven mientras alguien ocupe su sitio) y géiseres
     this.timed.update(dt, (tx, ty) => overlap(p.body, { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE }));
+    if (this.state === 'play' && !p.dead && p.transformT <= 0) for (const cn of this.cannons) cn.update(dt);
     this.updateGeysers();
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
@@ -732,6 +761,8 @@ export class GameScene extends Phaser.Scene {
         if (e === s || e.dying || e.removed || !e.active) continue;
         if (overlap(s.body, e.body)) {
           if (e instanceof Garfio && !e.exposed) continue;
+          // el escudo del Lagartón para la cápsula: rebota
+          if (e instanceof Lagarton && e.blocks(s.cx)) { s.dir = -s.dir; s.body.x += s.dir * 6; Sfx.bump(); continue; }
           e.kill(s.cx);
           const n = Math.min(s.combo++, SCORES.stomp.length - 1);
           this.addScore(SCORES.stomp[n] + SCORES.shellKill - 100, e.cx, e.body.y);
@@ -743,7 +774,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Enemigos que se chocan entre sí: se dan la vuelta
-    const walkers = this.enemies.filter(e => e.active && !e.dying && !e.isMovingShell && !e.harmless && !(e instanceof Garfio) && !(e instanceof Bolido));
+    const walkers = this.enemies.filter(e => e.active && !e.dying && !e.isMovingShell && !e.harmless && !e.noWalkerCollide && !(e instanceof Garfio) && !(e instanceof Bolido) && !(e instanceof Projectile));
     for (let i = 0; i < walkers.length; i++) {
       for (let j = i + 1; j < walkers.length; j++) {
         const a = walkers[i], b = walkers[j];
@@ -758,7 +789,11 @@ export class GameScene extends Phaser.Scene {
       for (const e of this.enemies) {
         if (s.removed || e.dying || e.removed || !e.active) continue;
         if (e instanceof Garfio && !e.exposed) continue;
-        if (overlap(s.body, e.body)) { e.kill(s.body.x); this.addScore(200, e.cx, e.body.y); s.explode(); Sfx.kick(); }
+        if (overlap(s.body, e.body)) {
+          // el escudo del Lagartón para el plasma por delante
+          if (e instanceof Lagarton && e.blocks(s.body.x)) { s.explode(); Sfx.bump(); continue; }
+          e.kill(s.body.x); this.addScore(200, e.cx, e.body.y); s.explode(); Sfx.kick();
+        }
       }
     }
 
@@ -895,6 +930,9 @@ export class GameScene extends Phaser.Scene {
   private timed!: TimedTiles;
   private timedSprites = new Map<number, Phaser.GameObjects.Image>();
   private geysers: { tx: number; x: number; jet: Phaser.GameObjects.Image }[] = [];
+  /** Cañones de Bólidos y tiles sólidos que no se dibujan (los del cañón). */
+  private cannons: Cannon[] = [];
+  private hiddenTiles: [number, number][] = [];
   private pauseSel = 0;
   private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
   private pauseCursor: Phaser.GameObjects.Graphics | null = null;

@@ -326,15 +326,32 @@ Los sprites miran a la derecha y se voltean según la dirección.
 - **Derrota:** pisar, plasma. **Sprite** 34 px · **colisión** 30×22.
 - *Pendiente:* cañones y escuadrones en los niveles.
 
+#### Enemigos nuevos (aprobados: `arte/enemigos`, hojas 08 y 09) — `web/src/entities/NewEnemies.ts`
+Robots de la facción y **mercenarios** del Imperio (extraterrestres verdes y reptiloides: seres vivos con piezas
+de su armadura). Se reparten con `node tools/enemigos-nuevos.mjs` (cambia ~40 % de los enemigos de suelo por los
+del mundo, sin cambiar el total, y añade cañones, OVNIs, medusas y Blindos colgados).
+
+| Enemigo | Letra | Dónde | Comportamiento | Cómo vencerlo |
+|---|---|---|---|---|
+| **Púa** | `u` | Pradera, Marte, Europa, fortalezas | Cúpula con pinchos sobre orugas; anda y cae por los bordes | Plasma, Cápsula, campo (pisarla hiere) |
+| **Medusa espacial** | `m` | Agua de Europa | Deriva hacia abajo y se impulsa hacia Nova cada 1,2 s; no sale del agua | Plasma, campo |
+| **Mecano** | `k` | Europa, Plutón, naves, fortalezas | Salta de vez en cuando y lanza llaves en arco hacia Nova | Pisar, plasma |
+| **OVNI piloto** | `v` | Saturno, Núcleo, naves | Vuela 4 tiles por encima siguiendo a Nova; suelta una Púa cada 4 s (máx. 3) | Pisar, plasma |
+| **Cañón de Bólidos** | `n` | Naves, Núcleo, algunos niveles 5-7 | Bloque sólido 1×2; dispara un Bólido cada 3,5 s si Nova está a ≥ 3 tiles (escuadrón de 3 con dificultad ≥ 8); máx. 3 por cañón y 5 en el nivel | No se destruye |
+| **Blindo colgado** | `h` | Fortalezas, castillo | Cuelga del techo con las patas replegadas; cae cuando Nova pasa debajo y camina | Como Blindo |
+| **Zorg** | `z` | Titán, Saturno, Núcleo | Si ve a Nova a su altura se para y dispara un rayo verde recto cada 2,5 s | Pisar, plasma |
+| **Gloop** | `j` | Titán, Plutón, Núcleo | Avanza a saltitos; al pisarlo se divide en 2 pequeños que huyen | Pisar, plasma |
+| **Parpadeo** | `t` | Saturno, Plutón, Núcleo | Cada ~3 s desaparece y reaparece a 3-4 tiles de Nova, sobre suelo | Pisar, plasma (solo visible) |
+| **Cabezón** | `q` | Titán, Plutón, Núcleo | Levita hacia Nova; cada 3,2 s lanza ondas por el suelo que hay que saltar | 2 golpes |
+| **Lagartón** | `l` | Marte, Jungla, Núcleo, castillo | El escudo para el plasma y las Cápsulas por delante; embiste si Nova está cerca | Pisar, por la espalda |
+| **Raptoide** | `r` | Marte, Jungla, Núcleo | Al ver a Nova corre a 230 px/s y salta huecos y escalones | Pisar, plasma |
+| **Camaleón** | `y` | Marte, Jungla, Núcleo | Casi invisible; a ~4 tiles se descubre y lanza la lengua (3 tiles), que atrapa y hiere | Pisar, plasma |
+
 #### Enemigos previstos (sin diseño todavía)
 | Enemigo | Equivalente clásico | Comportamiento | Cómo vencerlo |
 |---|---|---|---|
-| **Púa** | Erizo | Robot con caparazón de pinchos | Plasma, Cápsula (no se puede pisar) |
-| **Medusa espacial** | Calamar | Dron acuático que persigue a impulsos | Plasma |
 | **Espectro** | Fantasma | Holograma que se acerca cuando no lo miras | Invencibilidad |
-| **Meteoro** | Bloque aplastador | Prensa que cae cuando pasas debajo | Esquivar |
-| **Mecano** | Hermano martillo | Lanza llaves inglesas en arco y salta entre plataformas | Pisar, plasma |
-| **OVNI piloto** | Nube que lanza enemigos | Te sigue desde arriba y lanza Púas | Pisar, plasma |
+| **Meteoro** | Bloque aplastador | Prensa que cae cuando pasas debajo (trampa de fortaleza) | Esquivar |
 | **Jefes Gremlin** (7) | Jefes de las naves | Uno por mundo, al final de la nave | 3 pisotones |
 | **Rey Gremlin** | Jefe final | Mundo 8 | Fase final especial |
 

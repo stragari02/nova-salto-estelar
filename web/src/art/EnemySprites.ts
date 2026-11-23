@@ -3,10 +3,22 @@
 import Phaser from 'phaser';
 import {
   ALTURA_JUEGO, defsEnemigos, chatarrin, blindo, capsula, blindoJet, bolido, garfio,
+  pua, medusa, mecano, llave, ovni, canon,
 } from '../../../arte/enemigos/enemigos-arte.mjs';
+import {
+  defsMercenarios, zorg, gloop, parpadeo, cabezon, lagarton, raptoide, camaleon,
+} from '../../../arte/enemigos/mercenarios-arte.mjs';
 import { defs as defsNova, side as novaSide, PROPORCIONES } from '../../../arte/personajePrincipal/nova-arte.mjs';
 
 type Fig = { svg: string; top: number };
+/** Sube una figura (para las que se dibujan centradas en y = 0, como la llave). */
+const lift = (fig: Fig, dy: number): Fig => ({ svg: `<g transform="translate(0 ${-dy})">${fig.svg}</g>`, top: fig.top - dy });
+
+/** Altura en el juego (px) de los enemigos nuevos (backlog P2-12). */
+export const ALTURA_NUEVOS = {
+  pua: 30, medusa: 34, mecano: 42, llave: 18, ovni: 34, canon: 64,
+  zorg: 40, gloop: 26, parpadeo: 46, cabezon: 44, lagarton: 42, raptoide: 36, camaleon: 28,
+};
 
 function loadSvg(svg: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -19,7 +31,7 @@ function loadSvg(svg: string): Promise<HTMLImageElement> {
 }
 
 function svgDoc(fig: Fig, W: number, H: number, scale: number) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defsNova()}${defsEnemigos()}` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defsNova()}${defsEnemigos()}${defsMercenarios()}` +
     `<g transform="translate(${W / 2} ${H - 0.5}) scale(${scale.toFixed(4)})">${fig.svg}</g></svg>`;
 }
 
@@ -30,6 +42,7 @@ function svgDoc(fig: Fig, W: number, H: number, scale: number) {
 function groups(): { key: string; h: number; ref: Fig; frames: Record<string, Fig>; wMul?: number }[] {
   const o = { noShadow: true };
   const nova = novaSide('estandar', PROPORCIONES.pequena, 'dano', { noShadow: true, noBob: true });
+  const A = ALTURA_NUEVOS;
   return [
     {
       key: 'chatarrin', h: ALTURA_JUEGO.chatarrin, ref: chatarrin(o),
@@ -65,6 +78,23 @@ function groups(): { key: string; h: number; ref: Fig; frames: Record<string, Fi
         closed: garfio({ abierta: 0 }), grab: garfio({ atrapando: true, nova }), dead: garfio({ destruido: true }),
       },
     },
+    // ---- enemigos nuevos (hoja 08: robots)
+    { key: 'pua', h: A.pua, ref: pua(o), frames: { walk0: pua(o), walk1: pua({ ...o, frame: 1 }), dead: pua({ ...o, destruido: true }) } },
+    { key: 'medusa', h: A.medusa, ref: medusa(o), frames: { open: medusa(o), pulse: medusa({ ...o, pulso: 1 }), dead: medusa({ ...o, destruido: true }) } },
+    { key: 'mecano', h: A.mecano, ref: mecano(o), frames: { idle: mecano(o), throw: mecano({ ...o, pose: 'lanzar' }), jump: mecano({ ...o, pose: 'saltar' }), dead: mecano({ ...o, destruido: true }) } },
+    { key: 'llave', h: A.llave, ref: lift(llave(), 30), wMul: 3, frames: { 0: lift(llave(), 30), 1: lift(llave({ ang: 90 }), 30), 2: lift(llave({ ang: 180 }), 30), 3: lift(llave({ ang: 270 }), 30) } },
+    { key: 'ovni', h: A.ovni, ref: ovni(o), wMul: 3.8, frames: { 0: ovni(o), 1: ovni({ ...o, frame: 1 }), dead: ovni({ ...o, destruido: true }) } },
+    { key: 'canon', h: A.canon, ref: canon(o), wMul: 1.4, frames: { idle: canon(o), fire: canon({ ...o, disparando: true }) } },
+    // ---- hoja 09: extraterrestres verdes y reptiloides
+    { key: 'zorg', h: A.zorg, ref: zorg(o), frames: { walk0: zorg(o), walk1: zorg({ ...o, frame: 1 }), shoot: zorg({ ...o, disparando: true }), dead: zorg({ ...o, destruido: true }) } },
+    { key: 'gloop', h: A.gloop, ref: gloop(o), wMul: 2.6, frames: { 0: gloop(o), 1: gloop({ ...o, frame: 1 }), dead: gloop({ ...o, destruido: true }) } },
+    { key: 'parpadeo', h: A.parpadeo, ref: parpadeo(o), wMul: 1.3, frames: { idle: parpadeo(o), out: parpadeo({ ...o, fase: 'desaparece' }), in: parpadeo({ ...o, fase: 'aparece' }), dead: parpadeo({ ...o, destruido: true }) } },
+    { key: 'cabezon', h: A.cabezon, ref: cabezon(o), frames: { 0: cabezon(o), 1: cabezon({ ...o, frame: 1 }), hit: cabezon({ ...o, golpeado: true }), dead: cabezon({ ...o, destruido: true }) } },
+    { key: 'lagarton', h: A.lagarton, ref: lagarton(o), frames: { walk0: lagarton(o), walk1: lagarton({ ...o, frame: 1 }), bash: lagarton({ ...o, embiste: true }), dead: lagarton({ ...o, destruido: true }) } },
+    { key: 'raptoide', h: A.raptoide, ref: raptoide(o), wMul: 2.6, frames: { run0: raptoide(o), run1: raptoide({ ...o, frame: 1 }), jump: raptoide({ ...o, salto: true }), dead: raptoide({ ...o, destruido: true }) } },
+    { key: 'camaleon', h: A.camaleon, ref: camaleon(o), wMul: 2.8, frames: { idle: camaleon(o), camo: camaleon({ ...o, camuflado: true }), dead: camaleon({ ...o, destruido: true }) } },
+    // la lengua llega a 3 tiles: lienzo más ancho (misma escala que el camaleón)
+    { key: 'camaleonL', h: A.camaleon, ref: camaleon(o), wMul: 12, frames: { tongue: camaleon({ ...o, lengua: true }) } },
   ];
 }
 

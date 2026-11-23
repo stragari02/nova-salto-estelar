@@ -526,3 +526,164 @@ export function garfio(o = {}) {
 
 /** Blindo Jet (diseño bípedo, se mantiene por ahora). frame 0|1 (aleteo / llama). */
 export function blindoJet(o = {}) { return blindoBipedo({ ...o, jet: o.frame || 0 }); }
+
+// ================================================================== NUEVOS (propuesta, backlog P2-12)
+// Púa, Medusa espacial, Mecano, OVNI piloto, Cañón de Bólidos y Blindo colgado.
+
+/** Púa: robot bajo de cúpula cubierta de pinchos; anda sobre dos orugas. NO se puede pisar. frame 0|1, destruido. */
+export function pua(o = {}) {
+  const fr = o.frame || 0;
+  let out = o.noShadow ? '' : ell(0, 2, 50, 5, P.line, null, 0, 'opacity="0.15"');
+  // orugas
+  out += rect(-44, -20, 88, 20, 10, P.dark, P.line, 3);
+  for (let i = 0; i < 5; i++) out += circ(-34 + i * 17, -10, 5.5, P.metalShade, P.line, 2) + circ(-34 + i * 17, -10, 2, P.metalHi);
+  for (let i = 0; i < 9; i++) out += rect(-42 + ((i * 10 + fr * 5) % 84), -21, 4, 3, 1, P.metalHi, null, 0, 'opacity="0.7"');
+  // pinchos (detrás de la cúpula)
+  const spikes = o.destruido ? [] : [[-44, -38, -150], [-36, -58, -130], [-18, -74, -105], [4, -80, -85], [24, -72, -62], [40, -54, -40], [46, -34, -20]];
+  for (const [x, y, ang] of spikes) {
+    out += g(`translate(${f(x)} ${f(y)}) rotate(${f(ang)})`,
+      `<path d="M 0 -9 L 26 0 L 0 9 Z" fill="${P.violeta}" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      `<path d="M 2 -4 L 18 0 L 2 1 Z" fill="${P.violetaHi}" opacity="0.6"/>` + circ(24, 0, 2.5, P.accent));
+  }
+  // cúpula
+  out += `<path d="M -40 -20 Q -40 -76 2 -76 Q 44 -76 44 -20 Z" fill="url(#e-metal)" stroke="${P.line}" stroke-width="3"/>`;
+  out += `<path d="M -28 -50 Q -18 -66 2 -68" stroke="${P.metalHi}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>`;
+  out += hazardBand(-40, -30, 84, 9);
+  // visor con ojo
+  out += rect(10, -56, 30, 16, 8, 'url(#e-visor)', P.line, 2.5);
+  out += o.destruido ? eyeX(26, -48, 5) : eye(26, -48, 5, 'e-glow-rojo', true, 1);
+  if (o.destruido) out += sparks(0, -60, 4, 34);
+  return { svg: out, top: -100 };
+}
+
+/** Medusa espacial: campana translúcida con aro de metal, ojo y 4 cables. Nada a impulsos (solo en el agua).
+ *  pulso: 0 abierta (tentáculos separados) · 1 contraída (impulso hacia arriba). destruido. */
+export function medusa(o = {}) {
+  const c = o.pulso ? 1 : 0;
+  let out = '';
+  const bw = c ? 36 : 46, bh = c ? 58 : 46, by = -92;
+  // tentáculos (cables con luces)
+  for (let i = 0; i < 4; i++) {
+    const x0 = -21 + i * 14, spread = (i - 1.5) * (c ? 4 : 16);
+    const d = `M ${f(x0)} ${f(by + 4)} Q ${f(x0 + spread * 0.5 + (i % 2 ? 8 : -8))} ${f(by + 40)} ${f(x0 + spread)} ${f(c ? -6 : -14)}`;
+    out += `<path d="${d}" stroke="${P.line}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    out += `<path d="${d}" stroke="${P.metalHi}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    out += circ(x0 + spread, c ? -6 : -14, 4, P.accent, P.line, 1.5);
+  }
+  // aro inferior de metal
+  out += ell(0, by + 6, bw * 0.95, 10, 'url(#e-metal)', P.line, 3);
+  // campana translúcida
+  out += `<path d="M ${-bw} ${by + 4} Q ${-bw} ${by - bh} 0 ${by - bh} Q ${bw} ${by - bh} ${bw} ${by + 4} Z" fill="#7ff6ff" fill-opacity="0.35" stroke="${P.line}" stroke-width="3"/>`;
+  out += `<path d="M ${-bw * 0.6} ${by - bh * 0.5} Q ${-bw * 0.4} ${by - bh * 0.85} ${-bw * 0.05} ${by - bh * 0.9}" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+  // núcleo con ojo dentro de la campana
+  out += circ(0, by - bh * 0.35, 13, P.violetaDark, P.line, 2.5);
+  out += o.destruido ? eyeX(0, by - bh * 0.35, 6) : eye(0, by - bh * 0.35, 6, 'e-glow-magenta', true, 1);
+  if (o.destruido) out += sparks(0, by - bh, 3, 24);
+  return { svg: out, top: by - bh - 4 };
+}
+
+/** Llave inglesa que lanza Mecano (gira en el aire). ang: rotación. y = 0 es su centro. */
+export function llave(o = {}) {
+  const inner = rect(-22, -5, 36, 10, 5, P.metalHi, P.line, 2.5) +
+    `<path d="M 12 -12 L 26 -12 L 26 -4 L 20 -4 L 20 4 L 26 4 L 26 12 L 12 12 Z" fill="${P.metalHi}" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    circ(-22, 0, 8, P.metalHi, P.line, 2.5) + circ(-22, 0, 3.5, P.darker);
+  return { svg: g(`rotate(${f(o.ang || 0)})`, inner), top: -28 };
+}
+
+/** Mecano: robot mecánico bípedo con gafas-visor y mochila de herramientas; lanza llaves en arco y salta.
+ *  pose: 'quieto' | 'lanzar' | 'saltar'. destruido. */
+export function mecano(o = {}) {
+  const pose = o.pose || 'quieto';
+  const jump = pose === 'saltar', throwing = pose === 'lanzar';
+  let out = o.noShadow || jump ? '' : ell(0, 2, 36, 5, P.line, null, 0, 'opacity="0.15"');
+  const lift = jump ? -14 : 0;
+  // piernas
+  const leg = (x, bend) => `<path d="M ${x} ${-38 + lift} L ${x + bend} ${-18 + lift} L ${x} ${lift - 2}" stroke="${P.line}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M ${x} ${-38 + lift} L ${x + bend} ${-18 + lift} L ${x} ${lift - 2}" stroke="${P.metalShade}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+    rect(x - 10, lift - 8, 22, 9, 4, P.dark, P.line, 2.5);
+  out += leg(-12, jump ? -10 : -4) + leg(10, jump ? 8 : 4);
+  // mochila de herramientas
+  out += rect(-36, -86 + lift, 18, 34, 5, P.violetaDark, P.line, 2.5) + rect(-33, -92 + lift, 6, 8, 2, P.metalHi, P.line, 1.5);
+  // cuerpo
+  out += shaded(-24, -90 + lift, 46, 54, 14);
+  out += hazardBand(-24, -50 + lift, 46, 8);
+  // cabeza con gafas-visor
+  out += shaded(-18, -122 + lift, 40, 34, 12);
+  out += rect(-12, -114 + lift, 36, 14, 7, 'url(#e-visor)', P.line, 2.5);
+  out += o.destruido ? eyeX(8, -107 + lift, 4.5) + eyeX(19, -107 + lift, 3.5) : eye(8, -107 + lift, 4.5, 'e-glow-rojo', true, 1) + eye(19, -107 + lift, 3.5, 'e-glow-rojo', true, 1);
+  out += antenna(-4, -122 + lift, -10, -140 + lift);
+  // brazo con llave
+  if (throwing) {
+    out += `<path d="M 6 -78 L 18 -104 L 22 -128" stroke="${P.line}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<path d="M 6 -78 L 18 -104 L 22 -128" stroke="${P.metal}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += g('translate(24 -136) scale(0.8)', llave({ ang: -60 }).svg);
+  } else {
+    out += `<path d="M 6 ${-78 + lift} L 22 ${-62 + lift} L 34 ${-70 + lift}" stroke="${P.line}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<path d="M 6 ${-78 + lift} L 22 ${-62 + lift} L 34 ${-70 + lift}" stroke="${P.metal}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (!o.destruido) out += g(`translate(40 ${-76 + lift}) scale(0.7)`, llave({ ang: -35 }).svg);
+  }
+  if (o.destruido) out += sparks(0, -100, 4, 34);
+  return { svg: out, top: -150 + lift };
+}
+
+/** OVNI piloto: platillo con cúpula y piloto Gremlin (un ojo); sigue a Nova desde arriba y suelta Púas.
+ *  frame 0|1 (luces), soltando (escotilla abierta con una Púa), destruido. Suelo y = 0 = parte inferior. */
+export function ovni(o = {}) {
+  const fr = o.frame || 0;
+  let out = '';
+  // haz de la escotilla
+  if (o.soltando) out += `<path d="M -16 -16 L -30 30 L 30 30 L 16 -16 Z" fill="${P.accent}" opacity="0.18"/>` + g('translate(0 28) scale(0.36)', pua({ noShadow: true }).svg);
+  // cúpula con piloto
+  out += `<path d="M -26 -42 Q -26 -82 0 -82 Q 26 -82 26 -42 Z" fill="#7ff6ff" fill-opacity="0.3" stroke="${P.line}" stroke-width="3"/>`;
+  out += circ(0, -56, 15, 'url(#e-metal)', P.line, 2.5);
+  out += o.destruido ? eyeX(4, -58, 6) : eye(4, -58, 6, 'e-glow-rojo', true, 1);
+  out += `<path d="M -16 -72 Q -8 -80 4 -80" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+  // platillo
+  out += ell(0, -36, 62, 16, 'url(#e-metal)', P.line, 3);
+  out += ell(0, -40, 50, 7, P.violeta, P.line, 2);
+  for (let i = 0; i < 5; i++) out += circ(-44 + i * 22, -32, 4, (i + fr) % 2 ? P.ojoAmbar : P.accent, P.line, 1.5);
+  // escotilla inferior
+  out += ell(0, -22, 18, 6, o.soltando ? P.darker : P.dark, P.line, 2.5);
+  if (o.destruido) out += sparks(0, -60, 4, 40) + g('rotate(18)', '');
+  const svg = o.destruido ? g('rotate(-18 0 -40)', out) : out;
+  return { svg, top: -86 };
+}
+
+/** Cañón de Bólidos: torreta de 1 tile de ancho y 2 de alto (base + cañón). Apunta a la DERECHA (se voltea).
+ *  disparando: fogonazo en la boca. y = 0 es el suelo; 64 unidades = 1 tile. */
+export function canon(o = {}) {
+  let out = '';
+  // base
+  out += shaded(-32, -64, 64, 64, 6);
+  out += hazardBand(-30, -16, 60, 10);
+  for (const [x, y] of [[-24, -56], [24, -56], [-24, -26], [24, -26]]) out += circ(x, y, 3, P.metalHi, P.line, 1.5);
+  // cabeza giratoria
+  out += rect(-30, -122, 60, 58, 12, 'url(#e-metal)', P.line, 3);
+  out += rect(-18, -112, 30, 14, 7, 'url(#e-visor)', P.line, 2);
+  out += eye(-3, -105, 4.5, 'e-glow-ambar', true, 1);
+  // tubo del cañón
+  out += rect(10, -104, 38, 28, 6, P.dark, P.line, 3);
+  out += rect(44, -108, 12, 36, 5, P.violeta, P.line, 3);
+  out += ell(56, -90, 4, 12, P.darker, P.line, 2);
+  if (o.disparando) {
+    out += `<path d="M 58 -90 L 82 -110 L 76 -94 L 96 -90 L 76 -86 L 82 -70 Z" fill="${P.llama}" stroke="${P.ojoAmbar}" stroke-width="2" stroke-linejoin="round"/>`;
+    out += circ(64, -90, 10, '#ffffff', null, 0, 'opacity="0.8"');
+  }
+  return { svg: out, top: -128 };
+}
+
+/** Blindo colgado: Blindo con las patas replegadas, colgado del techo por un cable magnético.
+ *  Cae cuando Nova pasa debajo, despliega las patas y camina. y = 0 es el techo (cuelga hacia abajo). */
+export function blindoColgado(o = {}) {
+  const cable = o.cayendo ? 0 : 40;
+  let out = '';
+  if (cable) {
+    out += rect(-12, 0, 24, 8, 3, P.dark, P.line, 2.5);
+    out += `<line x1="0" y1="8" x2="0" y2="${8 + cable}" stroke="${P.line}" stroke-width="5"/><line x1="0" y1="8" x2="0" y2="${8 + cable}" stroke="${P.metalHi}" stroke-width="2"/>`;
+    out += rect(-9, 6 + cable, 18, 10, 4, P.violeta, P.line, 2);
+  }
+  const b = blindo({ replegado: true, noShadow: true });
+  out += g(`translate(0 ${f(16 + cable + 70)})`, b.svg);
+  if (o.cayendo) out += [[-40, 20], [0, 10], [40, 20]].map(([x, y]) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 26}" stroke="${P.line}" stroke-width="3" stroke-linecap="round" opacity="0.35"/>`).join('');
+  return { svg: out, top: 0, bottom: 16 + cable + 70 };
+}
