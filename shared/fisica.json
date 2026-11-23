@@ -56,6 +56,14 @@
     "cinta": { "velocidad": 80 }
   },
 
+  "trampas": {
+    "_info": "Trampas de fortaleza (arte/trampas). Tiempos en s, velocidades en px/s.",
+    "laser": { "ciclo": 3, "apagado": 1.6, "aviso": 0.6 },
+    "pinchos": { "ciclo": 2.6, "dentro": 1.4, "aviso": 0.5, "alto": 16 },
+    "barra": { "vueltaSeg": 4, "separacion": 17, "radioBola": 7 },
+    "prensa": { "aviso": 0.25, "caida": 900, "espera": 0.8, "subida": 80, "alcance": 20 }
+  },
+
   "cuerpo": {
     "smallW": 20, "smallH": 28,
     "bigW": 22, "bigH": 56,

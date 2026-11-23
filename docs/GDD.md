@@ -347,6 +347,20 @@ del mundo, sin cambiar el total, y añade cañones, OVNIs, medusas y Blindos col
 | **Raptoide** | `r` | Marte, Jungla, Núcleo | Al ver a Nova corre a 230 px/s y salta huecos y escalones | Pisar, plasma |
 | **Camaleón** | `y` | Marte, Jungla, Núcleo | Casi invisible; a ~4 tiles se descubre y lanza la lengua (3 tiles), que atrapa y hiere | Pisar, plasma |
 
+#### Trampas de fortaleza (aprobadas: `arte/trampas`) — `physics/Traps.ts`, `entities/Prensa.ts`
+Tiempos en `shared/fisica.json` → `trampas`. Láser, pinchos y barra van con el reloj del nivel (funciones puras que
+comparten el juego y el bot: el bot las esquiva). Se colocan con `node tools/trampas.mjs`
+(fortalezas 4-6 según la dificultad, castillo 8, niveles del Núcleo 1-2 pinchos).
+
+| Trampa | Letra | Comportamiento |
+|---|---|---|
+| **Prensa Meteoro** (2×2) | `W` | Cuelga del techo; si Nova pasa debajo abre los ojos, tiembla 0,25 s y cae a 900 px/s. Aplasta (daño) solo al caer; espera 0,8 s y sube a 80 px/s. Es un bloque: se puede subir encima (si la llevaría contra el techo, la empuja fuera). Indestructible. |
+| **Barra de plasma** | `O` | Bloque pivote sólido con 3-5 bolas (según la dificultad) que dan una vuelta cada 4 s; las barras vecinas giran en sentido contrario. |
+| **Láser intermitente** | `I` | Del suelo al techo. Ciclo 3 s: apagado 1,6 · aviso 0,6 (haz fino parpadeando) · encendido 0,8. |
+| **Pinchos retráctiles** | `^` | Suelo con pinchos. Ciclo 2,6 s: dentro 1,4 · asoman 0,5 · fuera 0,7. Los contiguos van a la vez. |
+
+Todas avisan antes de hacer daño; el campo de fuerza protege de todas. Las trampas iguales van desfasadas.
+
 #### Enemigos previstos (sin diseño todavía)
 | Enemigo | Equivalente clásico | Comportamiento | Cómo vencerlo |
 |---|---|---|---|

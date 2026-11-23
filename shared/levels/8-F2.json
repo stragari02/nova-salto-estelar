@@ -6,13 +6,13 @@
   "kind": "fortaleza",
   "difficulty": 10,
   "time": 400,
-  "parTime": 100,
+  "parTime": 95,
   "music": "fortaleza",
   "rows": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
-    "                                                 h                                                                 h                                                                       SSSSSS                                 h                                            S",
+    "                                                 h                                                                 h                                                                       SSSSSS     W                           h                                            S",
     "                                                                                                                                                                                           SSSSSS                                                                              S",
     "                                                                                                                                                                                           SSSSSS                                                                              S",
     "                                                                                                                                                                              *            SSSSSS                                                                              S",
@@ -20,11 +20,11 @@
     "                                                                                                                                                                                           SSSSSS                                                                              S",
     "                                      ooo           ooo                                                                                                     ooo                            SSSSSS            b                                                                 S",
     "                                      ===            *            b                                                                                         ===                            SSSSSS                  SS       SS    SS                                           S",
-    "      M         b               ooo                 ===                SS       SS                 b         *             M                           ooo       ooo                  M                            SS       SS    SS             BMU                           S",
+    "      M         b               ooo                 ===                SS       SS                 b   O     *             M                           ooo       ooo                  M                            SS       SS    SS             BMU                           S",
     "             SS   SS   SS       ===                                    SS       SS     SS                                        SS   SS   SS          ===       ===                                       ug    w SS    w  SS    SS                                           S",
-    "             SS   SS   SS                                              SS      gSS     SS e   u                                  SS   SS   SS                                               oooo    GGGGGGGGGGGGGGGGG   GGGGGGGGGGGG   GGG                                     S",
-    "   P         SS   SS e SS                         g        u  GGGGGGGGGGG   GGGGGG  GGGGGGGGGGG                  g   w R    g  k SS   SS g SS     e                         e J      e   u   e ew GGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGG   GGGGG                           X    F  S",
-    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLGGGGGGLLGGGGGGGGGGGLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "             SS   SS   SS                                              SS      gSS     SS e   u                                  SS   SS   SS                                               oooo    GGGGGGGGGGG^^GGGG   GGGGGGGGGGGG   GGG                                     S",
+    "   P         SS   SS e SS                    I    g     I  u  GGGGGGGGGGG   GGGGGG  GGGGGGGGGGG                  g   w R    g  k SS   SS g SS     e                         e J      e   u   e ew GGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGG   GGGGG                           X    F  S",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLGGGGGGLLGGGGGGGGGGGLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGLLLLLLLLLLLLLLLLLGGGGGGGGGG^^GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLGGGGGGLLGGGGGGGGGGGLLLLGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
   ]
 }

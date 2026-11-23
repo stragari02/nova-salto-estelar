@@ -27,6 +27,8 @@ export abstract class Enemy {
   harmless = false;
   /** Voladores / nadadores: no se dan la vuelta al chocar con otros enemigos */
   noWalkerCollide = false;
+  /** No se destruye (plasma, Cápsula y campo de fuerza no le hacen nada): trampas como la Prensa */
+  indestructible = false;
   /** Desplazamiento visual vertical (oscilación al flotar) */
   protected yOff = 0;
 

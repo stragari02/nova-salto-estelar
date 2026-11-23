@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
 import { TileWorld, T, isBumpable, isSolid, overlap } from '../physics/TileWorld';
 import { TimedTiles, MotorEnv, geyserPhase } from '../physics/Mechanics';
+import { Trap, buildTraps, trapHit, applyTrapTiles, laserPhase, spikesPhase, barBalls } from '../physics/Traps';
+import { Prensa } from '../entities/Prensa';
 import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
@@ -177,6 +179,7 @@ export class GameScene extends Phaser.Scene {
     };
 
     let fragIdx = 0;
+    const prensas: [number, number][] = [];
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const ch = rows[y][x] ?? ' ';
@@ -216,6 +219,7 @@ export class GameScene extends Phaser.Scene {
             this.enemies.push(new Blindo(this, px, foot, false, cy * TILE));
             break;
           }
+          case 'W': prensas.push([x, y]); break;   // Prensa Meteoro (se crea al final: necesita el suelo de debajo)
           case 'n':
             // Cañón de Bólidos: 2 tiles sólidos e invisibles (se ve el sprite)
             this.world.set(x, y, T.Solid); this.world.set(x, y - 1, T.Solid);
@@ -233,8 +237,13 @@ export class GameScene extends Phaser.Scene {
       }
     }
     if (this.boss && this.portal) { this.portal.setHidden(true); this.portalLocked = true; }
+    for (const [x, y] of prensas) this.enemies.push(new Prensa(this, x, y));
+    // Trampas de fortaleza: los pinchos son suelo; el pivote de la barra, un bloque (se dibuja con su sprite)
+    applyTrapTiles(this.world, rows, T.Ground, T.Solid);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rows[y][x] === 'O') this.hiddenTiles.push([x, y]);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
     for (const [x, y] of this.hiddenTiles) this.layer.removeTileAt(x, y);
+    this.setupTraps(rows);
     // Géiseres: chorro de vapor encima de cada uno (se ve al avisar y en la erupción)
     if (!this.textures.exists('geyser-jet')) {
       const g = this.make.graphics({}, false);
@@ -273,8 +282,52 @@ export class GameScene extends Phaser.Scene {
     else this.layer.putTileAt(this.tileFrame(x, y), x, y);
   }
 
-  // ---------------------------------------------------------------- mecánicas del mundo
-  /** Nubes y bloques que se derrumban: tiemblan, desaparecen y vuelven (ver TimedTiles). */
+  // ---------------------------------------------------------------- trampas de fortaleza
+  private setupTraps(rows: string[]) {
+    this.traps = buildTraps(rows, this.level.difficulty ?? 5);
+    this.trapGfx = [];
+    this.laserBeams = this.add.graphics().setDepth(13);
+    for (const t of this.traps) {
+      const imgs: Phaser.GameObjects.Image[] = [];
+      if (t.kind === 'laser') {
+        imgs.push(this.add.image(t.x, t.y1 + 8, 'laser-apagado').setOrigin(0.5, 1).setDepth(12));
+        imgs.push(this.add.image(t.x, t.y0 - 8, 'laser-apagado').setOrigin(0.5, 1).setFlipY(true).setDepth(12));
+      } else if (t.kind === 'spikes') {
+        imgs.push(this.add.image(t.tx * TILE + TILE / 2, t.ty * TILE + 2, 'pinchos-dentro').setOrigin(0.5, 1).setDepth(11));
+      } else {
+        imgs.push(this.add.image(t.cx, t.cy + TILE / 2, 'barra-pivote').setOrigin(0.5, 1).setDepth(11));
+        for (let i = 0; i < t.n; i++) imgs.push(this.add.image(t.cx, t.cy, 'barra-bola').setOrigin(0.5, 0.5).setDepth(13));
+      }
+      this.trapGfx.push({ t, imgs });
+    }
+  }
+
+  /** Dibuja las trampas según el reloj del nivel (las mismas funciones que deciden si hacen daño). */
+  private updateTraps() {
+    if (!this.trapGfx.length) return;
+    const time = this.mechEnv.time, g = this.laserBeams;
+    g.clear();
+    for (const { t, imgs } of this.trapGfx) {
+      const x = t.kind === 'laser' ? t.x : t.kind === 'spikes' ? t.tx * TILE : t.cx;
+      if (!this.isOnScreen(x, 160)) continue;
+      if (t.kind === 'laser') {
+        const ph = laserPhase(t, time), key = ['laser-apagado', 'laser-aviso', 'laser-encendido'][ph];
+        imgs.forEach(im => im.setTexture(key));
+        if (ph === 1 && Math.floor(time * 12) % 2 === 0) { g.fillStyle(0xff2f6d, 0.7); g.fillRect(t.x - 1.5, t.y0, 3, t.y1 - t.y0); }
+        if (ph === 2) {
+          g.fillStyle(0xff2f6d, 0.25); g.fillRect(t.x - 9, t.y0, 18, t.y1 - t.y0);
+          g.fillStyle(0xff2f6d, 0.9); g.fillRect(t.x - 5, t.y0, 10, t.y1 - t.y0);
+          g.fillStyle(0xffffff, 0.9); g.fillRect(t.x - 1.5, t.y0, 3, t.y1 - t.y0);
+        }
+      } else if (t.kind === 'spikes') {
+        imgs[0].setTexture(['pinchos-dentro', 'pinchos-asoman', 'pinchos-fuera'][spikesPhase(t, time)]);
+      } else {
+        barBalls(t, time).forEach(([bx, by], i) => imgs[i + 1].setPosition(bx, by));
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- mecánicas del mundo  /** Nubes y bloques que se derrumban: tiemblan, desaparecen y vuelven (ver TimedTiles). */
   private onTimedTile(tx: number, ty: number, st: 'shake' | 'gone' | 'back') {
     const k = ty * this.world.cols + tx;
     const px = tx * TILE + TILE / 2, py = ty * TILE + TILE / 2;
@@ -547,7 +600,7 @@ export class GameScene extends Phaser.Scene {
   private shieldHits(p: Player) {
     const pb = p.body, pcy = pb.y + pb.h / 2;
     for (const e of this.enemies) {
-      if (!e.active || e.dying || e.removed || e.harmless) continue;
+      if (!e.active || e.dying || e.removed || e.harmless || e.indestructible) continue;
       if (e instanceof Garfio && !e.exposed) continue;
       const dx = e.cx - p.cx, dy = e.body.y + e.body.h / 2 - pcy;
       if (Math.hypot(dx, dy) < SHIELD_R + Math.min(e.body.w, e.body.h) / 2) {
@@ -670,6 +723,7 @@ export class GameScene extends Phaser.Scene {
       const prevBottom = p.bottom;
       this.mechEnv.time += h;
       if (!this.playerGone) p.update(h, this.controls);
+      if (!p.dead && !this.playerGone && this.traps.length && trapHit(this.traps, this.mechEnv.time, p.body)) p.hurt();
       const frozen = p.transformT > 0 || p.dead;
       if (!frozen) {
         if (this.state === 'play') {
@@ -686,6 +740,7 @@ export class GameScene extends Phaser.Scene {
     this.timed.update(dt, (tx, ty) => overlap(p.body, { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE }));
     if (this.state === 'play' && !p.dead && p.transformT <= 0) for (const cn of this.cannons) cn.update(dt);
     this.updateGeysers();
+    this.updateTraps();
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
@@ -738,6 +793,7 @@ export class GameScene extends Phaser.Scene {
     // Jugador vs enemigos
     for (const e of this.enemies) {
       if (!e.active || e.dying || e.removed) continue;
+      if (e instanceof Prensa) { if (!p.grabbed) e.collide(p, prevBottom); continue; }
       if (e.harmless || p.grabbed) continue;
       if (!overlap(pb, e.body)) continue;
       const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * 0.45);
@@ -758,7 +814,7 @@ export class GameScene extends Phaser.Scene {
     for (const s of this.enemies) {
       if (!(s instanceof Blindo) || !s.isMovingShell || s.dying) continue;
       for (const e of this.enemies) {
-        if (e === s || e.dying || e.removed || !e.active) continue;
+        if (e === s || e.dying || e.removed || !e.active || e.indestructible) continue;
         if (overlap(s.body, e.body)) {
           if (e instanceof Garfio && !e.exposed) continue;
           // el escudo del Lagartón para la cápsula: rebota
@@ -791,7 +847,7 @@ export class GameScene extends Phaser.Scene {
         if (e instanceof Garfio && !e.exposed) continue;
         if (overlap(s.body, e.body)) {
           // el escudo del Lagartón para el plasma por delante
-          if (e instanceof Lagarton && e.blocks(s.body.x)) { s.explode(); Sfx.bump(); continue; }
+          if (e.indestructible || (e instanceof Lagarton && e.blocks(s.body.x))) { s.explode(); Sfx.bump(); continue; }
           e.kill(s.body.x); this.addScore(200, e.cx, e.body.y); s.explode(); Sfx.kick();
         }
       }
@@ -933,6 +989,10 @@ export class GameScene extends Phaser.Scene {
   /** Cañones de Bólidos y tiles sólidos que no se dibujan (los del cañón). */
   private cannons: Cannon[] = [];
   private hiddenTiles: [number, number][] = [];
+  /** Trampas de reloj (láser, pinchos, barra de plasma) y sus dibujos */
+  private traps: Trap[] = [];
+  private trapGfx: { t: Trap; imgs: Phaser.GameObjects.Image[] }[] = [];
+  private laserBeams!: Phaser.GameObjects.Graphics;
   private pauseSel = 0;
   private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
   private pauseCursor: Phaser.GameObjects.Graphics | null = null;

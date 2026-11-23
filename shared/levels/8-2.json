@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 9,
   "time": 400,
-  "parTime": 65,
+  "parTime": 70,
   "music": "nucleo",
   "rows": [
     "                                                                                                                                                                                                                                                     ",
@@ -23,7 +23,7 @@
     "      M      GG  G             o            GGGGG                            ===         ===                     GGGGGGGw                                         GGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGG                                ",
     "            GGG  GG           o o           GGGGGGG                                                              GGGGGGGGG                                     GGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGG       oo                       ",
     "           GGGG  GGG         o   o          GGGGGGG          w  t   l                                 g  e    J  GGGGGGGGG   k            R         u       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG                              ",
-    "   P      GGGGG  GGGG   nn                  GGGGGGGGGGGGGGGGG<<<<GGGGGGGGGGG                  GGGGGG>>>>>>GGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG>>>>>>GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG  g                    F      ",
+    "   P      GGGGG  GGGG   nn                  GGGGGGGGGGGGGGGGG<<<<GGGGGG^^GGG                  GGGGGG>>>>>>GGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGG>>>>>>GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG  g                    F      ",
     "GGGGGGGGGGGGGGGLLGGGGGG>>>>GGLLLLL    e  J  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGLLGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGG"
   ]

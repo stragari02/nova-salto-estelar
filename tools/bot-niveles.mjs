@@ -26,12 +26,12 @@ const esbuild = require('esbuild');
 
 // --- la física del juego, tal cual
 const bundle = await esbuild.build({
-  stdin: { contents: `export * from './src/physics/TileWorld.ts'; export * from './src/config.ts'; export * from './src/physics/Mechanics.ts';`, resolveDir: join(root, 'web'), loader: 'ts' },
+  stdin: { contents: `export * from './src/physics/TileWorld.ts'; export * from './src/config.ts'; export * from './src/physics/Mechanics.ts'; export * from './src/physics/Traps.ts';`, resolveDir: join(root, 'web'), loader: 'ts' },
   bundle: true, format: 'esm', platform: 'node', write: false,
 });
 const tmp = join(root, 'tools', '.bot-fisica.mjs');
 writeFileSync(tmp, bundle.outputFiles[0].text);
-const { TileWorld, T, LOOP, PLAYER, TILE, stepMotor } = await import(pathToFileURL(tmp).href);
+const { TileWorld, T, LOOP, PLAYER, TILE, stepMotor, buildTraps, trapHit, applyTrapTiles } = await import(pathToFileURL(tmp).href);
 
 const CHAR = { G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti, S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody, J: T.Bounce, L: T.Lava,
   '~': T.Water, m: T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR };
@@ -57,7 +57,9 @@ function loadLevel(file) {
     if (ch === 'F') goal = x * TILE + TILE / 2;
     if ('XYZ'.includes(ch)) arena = x * TILE - TILE * 9;   // entrar en la arena (donde despierta el jefe)
   }
-  return { L, world, start, goal: arena ?? goal - 18, W, slippery: L.theme === 'hielo', geyser: rows.some(r => r.includes('V')), swim: rows.some(r => /[~A]/.test(r)) };
+  applyTrapTiles(world, rows, T.Ground, T.Solid);   // pinchos = suelo · pivote de la barra = bloque
+  const traps = buildTraps(rows, L.difficulty ?? 5);
+  return { L, world, traps, start, goal: arena ?? goal - 18, W, slippery: L.theme === 'hielo', geyser: rows.some(r => r.includes('V')), swim: rows.some(r => /[~A]/.test(r)) };
 }
 
 function touchesLava(world, x, y, w, h) {
@@ -76,12 +78,14 @@ function stepFrame(level, s, dir, run, pressed, down) {
     const b = s.body;
     if (b.y > world.pixelH + 40) return false;
     if (touchesLava(world, b.x + 4, b.y + 6, b.w - 8, b.h - 6)) return false;
+    // trampas de reloj (láser, pinchos, barra): el bot no se deja tocar (ni siquiera con Nova grande)
+    if (level.traps.length && trapHit(level.traps, s.t + (s.f ?? 0) * DT + i * h, b)) return false;
   }
   return true;
 }
 const clone = s => ({ body: { ...s.body }, pMeter: s.pMeter, jumpBuf: s.jumpBuf, coyote: s.coyote, jumpHeld: s.jumpHeld, t: s.t, standKey: s.standKey, standT: s.standT });
 // con géiseres el momento del ciclo importa (en tramos de 0,2 s); si no, el tiempo no cuenta
-const keyOf = (s, level) => `${level.geyser ? Math.floor((s.t % 3.2) / 0.2) : ''},${Math.round(s.body.x / 6)},${Math.round(s.body.y / 6)},${Math.round(s.body.vx / 50)},${Math.round(s.body.vy / 100)},${s.body.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
+const keyOf = (s, level) => `${level.geyser ? Math.floor((s.t % 3.2) / 0.2) : ''}${level.traps.length ? ':' + Math.floor((s.t % 78) / 0.2) : ''},${Math.round(s.body.x / 6)},${Math.round(s.body.y / 6)},${Math.round(s.body.vx / 50)},${Math.round(s.body.vy / 100)},${s.body.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
 
 /** Cola de prioridad simple (montículo binario) por avance. */
 class Heap {

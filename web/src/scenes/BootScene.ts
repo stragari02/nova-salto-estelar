@@ -5,6 +5,7 @@ import { rasterizeNova } from '../art/NovaSprites';
 import { rasterizeEnemies } from '../art/EnemySprites';
 import { rasterizePortal } from '../art/PortalSprites';
 import { rasterizePowerups } from '../art/PowerupSprites';
+import { rasterizeTraps } from '../art/TrapSprites';
 import { generateMapArt } from '../art/MapArt';
 import { generateBossArt } from '../art/BossArt';
 import { WORLDS } from '../data/levels';
@@ -30,7 +31,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private async finish() {
-    await Promise.all([rasterizeNova(this), rasterizeEnemies(this), rasterizePortal(this), rasterizePowerups(this)]);   // diseños aprobados
+    await Promise.all([rasterizeNova(this), rasterizeEnemies(this), rasterizePortal(this), rasterizePowerups(this), rasterizeTraps(this)]);   // diseños aprobados
     generateAllTextures(this);   // el resto del arte (y respaldo de Nova si algo falló)
     generateMapArt(this, WORLDS.map(w => w.theme));   // fondos y retos del Mapa Estelar
     generateBossArt(this);                             // jefes del Imperio Gremlin
