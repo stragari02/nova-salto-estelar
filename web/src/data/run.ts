@@ -4,7 +4,9 @@ import type { Power } from '../entities/Player';
 
 /** Estado de la partida en curso (no se guarda entre sesiones). */
 /** ecoDouble: se tomó un segundo ECO; no se queda con Nova, mejora al primero, que dispara dos plasmas a la vez. */
-export interface RunState { lives: number; score: number; coins: number; power: Power; cards: string[]; ecoDouble?: boolean }
+export interface RunState { lives: number; score: number; coins: number; power: Power; cards: string[]; ecoDouble?: boolean;
+  /** Comprado en la Estación de Kai: el próximo reto empieza con el campo de fuerza. */
+  startShield?: boolean }
 
 /** Estado del intento actual de un nivel (se conserva al morir). */
 export interface AttemptState { level: string; checkpoint: boolean; fragments: [boolean, boolean, boolean]; elapsed: number }

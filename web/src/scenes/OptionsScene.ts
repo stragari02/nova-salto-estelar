@@ -4,7 +4,7 @@ import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { settings, setSetting } from '../data/settings';
-import { resetSave } from '../data/save';
+import { resetSave, load } from '../data/save';
 import { txt, panel } from '../ui/ui';
 
 /**
@@ -42,6 +42,13 @@ export class OptionsScene extends Phaser.Scene {
       { label: 'Sacudidas de cámara', value: () => (s().shake ? 'Sí' : 'No'), change: () => setSetting('shake', !s().shake), activate: () => setSetting('shake', !s().shake) },
       { label: 'Pantalla completa', value: () => (this.scale.isFullscreen ? 'Sí' : 'No'), activate: () => this.scale.toggleFullscreen(), change: () => this.scale.toggleFullscreen() },
     ];
+    // Desde el título, cuando ya se terminó el juego: volver a ver el final y los créditos
+    if (data.allowReset && load().endingSeen) {
+      this.rows.push({
+        label: 'Ver el final y los créditos', value: () => '',
+        activate: () => { Sfx.select(); Music.duck(false); this.scene.stop(this.from); this.scene.start('Ending'); },
+      });
+    }
     if (data.allowReset) {
       this.rows.push({
         label: 'Borrar la partida', danger: true,

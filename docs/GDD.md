@@ -100,6 +100,15 @@ y solo tras probar la sensación de juego.
 5. **Opciones** (tecla O en el título y el mapa, o desde la pausa): volumen de música y de efectos (0–10),
    sacudidas de cámara sí/no, pantalla completa y, solo desde el título, borrar la partida (pide confirmación).
    Se guardan aparte de la partida.
+6. **Estación de Kai** (tienda, tecla T en el mapa). Dos monedas:
+   - **Astrocitos** para gastar = los recogidos en total − los gastados (`save.spent`). Suministros para la partida
+     en curso: Traje de combate 40 · Robot ECO 100 · Campo de fuerza al empezar el próximo reto 30 · Vida extra 60.
+   - **Fragmentos estelares**: no se gastan; al reunirlos se activan **mejoras permanentes**:
+     15 ★ Imán de astrocitos (atrae los de menos de 3 tiles) · 40 ★ Campo de entrada (3 s al empezar cada reto) ·
+     90 ★ Traje de reserva (tras perder una vida vuelves con el traje de combate).
+7. **Final y créditos**: al superar por primera vez el Castillo del Rey Gremlin (8-C) se ve el epílogo
+   (Nova vuelve a casa), los créditos con el reparto y el resumen de la partida. Después se puede volver
+   a ver desde Opciones en el título.
 
 ### 1.3.1 Música
 Chiptune generado en tiempo real (sin archivos). Una pista por pantalla y temática:

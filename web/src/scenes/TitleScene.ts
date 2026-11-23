@@ -64,7 +64,9 @@ export class TitleScene extends Phaser.Scene {
     this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { if (!over.includes(opts)) this.go(); });
     Music.play('title');
     // si en Opciones se borró la partida, las estadísticas se vuelven a dibujar
-    this.events.on('resume', () => { if (this.registry.get('saveReset')) { this.registry.set('saveReset', false); this.scene.restart(); } });
+    const onResume = () => { if (this.registry.get('saveReset')) { this.registry.set('saveReset', false); this.scene.restart(); } };
+    this.events.on('resume', onResume);
+    this.events.once('shutdown', () => this.events.off('resume', onResume));
     this.cameras.main.fadeIn(400, 7, 6, 26);
   }
 

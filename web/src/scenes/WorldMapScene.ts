@@ -5,7 +5,7 @@ import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { shake } from '../data/settings';
 import { WORLDS, NodeData, getLevel, findNode } from '../data/levels';
-import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards } from '../data/save';
+import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards, wallet } from '../data/save';
 import { getRun } from '../data/run';
 import { txt, panel } from '../ui/ui';
 import { MAP_W, MAP_H } from '../art/MapArt';
@@ -47,7 +47,7 @@ export class WorldMapScene extends Phaser.Scene {
     thumb: Phaser.GameObjects.Graphics; soon: Phaser.GameObjects.Text;
   };
   private leaving = false;
-  private keys!: { q: Phaser.Input.Keyboard.Key; e: Phaser.Input.Keyboard.Key; pgup: Phaser.Input.Keyboard.Key; pgdn: Phaser.Input.Keyboard.Key; o: Phaser.Input.Keyboard.Key };
+  private keys!: { q: Phaser.Input.Keyboard.Key; e: Phaser.Input.Keyboard.Key; pgup: Phaser.Input.Keyboard.Key; pgdn: Phaser.Input.Keyboard.Key; o: Phaser.Input.Keyboard.Key; t: Phaser.Input.Keyboard.Key };
 
   constructor() { super('WorldMap'); }
 
@@ -56,8 +56,12 @@ export class WorldMapScene extends Phaser.Scene {
     this.nodes = [];
     this.controls = new Controls(this);
     const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = this.input.keyboard!.addKeys({ q: K.Q, e: K.E, pgup: K.PAGE_UP, pgdn: K.PAGE_DOWN, o: K.O }) as typeof this.keys;
+    this.keys = this.input.keyboard!.addKeys({ q: K.Q, e: K.E, pgup: K.PAGE_UP, pgdn: K.PAGE_DOWN, o: K.O, t: K.T }) as typeof this.keys;
     Music.play('map');
+    // al volver de la Estación de Kai tras comprar, se redibuja (vidas y astrocitos)
+    const onResume = () => { if (this.registry.get('shopBought')) { this.registry.set('shopBought', false); this.scene.restart(); } };
+    this.events.on('resume', onResume);
+    this.events.once('shutdown', () => this.events.off('resume', onResume));
     const save = load();
 
     this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(VIEW_W, VIEW_H);
@@ -190,10 +194,10 @@ export class WorldMapScene extends Phaser.Scene {
     const t = (x: number, s: string, col = '#ffffff') => txt(this, x, y, s, 15, col).setOrigin(0, 0.5).setScrollFactor(0).setDepth(101);
     t(28, 'MAPA ESTELAR', '#7ff6ff');
     t(160, `Vidas ×${r.lives}`);
-    t(255, `Astrocitos ×${r.coins}`);
+    t(255, `Astrocitos ×${wallet()}`);
     t(385, `Puntos ${String(r.score).padStart(7, '0')}`);
     r.cards.forEach((k, i) => this.add.image(548 + i * 22, y, `card-${k}`).setScale(0.32).setScrollFactor(0).setDepth(101));
-    txt(this, VIEW_W - 28, y, '←↑↓→ elegir · Q/E mundo · Enter jugar · O opciones', 12, '#b8b0e0', { strokeThickness: 0 })
+    txt(this, VIEW_W - 28, y, '←↑↓→ elegir · Q/E mundo · Enter jugar · T tienda · O opciones', 12, '#b8b0e0', { strokeThickness: 0 })
       .setOrigin(1, 0.5).setScrollFactor(0).setDepth(101);
   }
 
@@ -369,6 +373,12 @@ export class WorldMapScene extends Phaser.Scene {
       if (Phaser.Input.Keyboard.JustDown(this.keys.e) || Phaser.Input.Keyboard.JustDown(this.keys.pgdn)) this.jumpWorld(1);
       if (Phaser.Input.Keyboard.JustDown(this.keys.q) || Phaser.Input.Keyboard.JustDown(this.keys.pgup)) this.jumpWorld(-1);
       if (c.confirmPressed) this.play();
+      if (Phaser.Input.Keyboard.JustDown(this.keys.t)) {
+        Sfx.select();
+        this.scene.launch('Shop');
+        this.scene.pause();
+        return;
+      }
       if (Phaser.Input.Keyboard.JustDown(this.keys.o)) {
         Sfx.select();
         this.scene.launch('Options', { from: this.scene.key });

@@ -19,6 +19,10 @@ export interface SaveData {
   levels: Record<string, LevelRecord>;
   unlocked: string[];
   lastNode: string;
+  /** Astrocitos gastados en la Estación de Kai (los disponibles = stats.coins − spent). */
+  spent?: number;
+  /** Ya se vio el final del juego (tras vencer al Rey Gremlin). */
+  endingSeen?: boolean;
 }
 
 const KEY = 'nova-salto-estelar-save';
@@ -84,6 +88,30 @@ export function recentAchievements(id: string, n = 3) {
 /** Las últimas n tarjetas ganadas en un reto (más reciente primero). */
 export function recentCards(id: string, n = 5) {
   return (levelRecord(id).cards ?? []).slice(0, n);
+}
+
+/** Astrocitos que se pueden gastar en la Estación de Kai. */
+export function wallet(): number {
+  const s = load();
+  return Math.max(0, s.stats.coins - (s.spent ?? 0));
+}
+
+/** Fragmentos estelares conseguidos en total (todas las partidas). */
+export function totalFragments(): number {
+  return Object.values(load().levels).reduce((n, r) => n + r.fragments.filter(Boolean).length, 0);
+}
+
+/** Mejoras permanentes que se desbloquean al reunir fragmentos estelares (automáticas). */
+export const UPGRADES = [
+  { id: 'iman', need: 15, name: 'Imán de astrocitos', desc: 'Los astrocitos cercanos vuelan hacia Nova' },
+  { id: 'campo', need: 40, name: 'Campo de entrada', desc: 'Cada reto empieza con 3 s de campo de fuerza' },
+  { id: 'reserva', need: 90, name: 'Traje de reserva', desc: 'Tras perder una vida vuelves con el traje de combate' },
+] as const;
+export type UpgradeId = typeof UPGRADES[number]['id'];
+
+export function hasUpgrade(id: UpgradeId): boolean {
+  const u = UPGRADES.find(x => x.id === id)!;
+  return totalFragments() >= u.need;
 }
 
 export function resetSave() { cache = fresh(); persist(); }

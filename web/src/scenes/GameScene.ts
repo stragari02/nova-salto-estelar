@@ -11,7 +11,7 @@ import { Sfx } from '../audio/Sfx';
 import { Music, trackForTheme } from '../audio/Music';
 import { shake } from '../data/settings';
 import { getLevel, LevelData } from '../data/levels';
-import { load, persist, levelRecord } from '../data/save';
+import { load, persist, levelRecord, hasUpgrade } from '../data/save';
 import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
 import { TILE_GROUND_FILL } from '../art/TextureFactory';
 import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
@@ -24,6 +24,8 @@ const CHAR_TILE: Record<string, T> = {
 /** Jefes en el mapa ASCII. */
 const BOSS_CHAR = { X: 'guardian', Y: 'capitan', Z: 'rey' } as const;
 const CARDS = ['star', 'planet', 'rocket'];
+/** Último reto: el Castillo del Rey Gremlin. Al superarlo se ve el final del juego. */
+const FINAL_LEVEL = '8-C';
 /** Campo de fuerza: duración (s) y radio de la burbuja (px). */
 const SHIELD_TIME = 5;
 const SHIELD_R = 40;
@@ -116,6 +118,10 @@ export class GameScene extends Phaser.Scene {
     this.shieldT = 0;
     this.shieldSprite = this.add.image(0, 0, 'campo-0').setDepth(22).setVisible(false);
     this.shieldBar = this.add.graphics().setScrollFactor(0).setDepth(101);
+    this.magnet = hasUpgrade('iman');
+    // Campo de fuerza al empezar: comprado en la Estación de Kai (5 s) o mejora «Campo de entrada» (3 s)
+    if (this.run.startShield) { this.run.startShield = false; this.startShield(); }
+    else if (hasUpgrade('campo')) this.startShield(3);
     this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.world.pixelW - VIEW_W);
 
     this.fx = {
@@ -135,7 +141,9 @@ export class GameScene extends Phaser.Scene {
     this.showBanner();
     Music.play(trackForTheme(this.level.theme));
     // al volver del menú de Opciones (abierto desde la pausa) la música sigue baja
-    this.events.on('resume', () => { if (this.state === 'paused') Music.duck(true); });
+    const onResume = () => { if (this.state === 'paused') Music.duck(true); };
+    this.events.on('resume', onResume);
+    this.events.once('shutdown', () => this.events.off('resume', onResume));
   }
 
   // ---------------------------------------------------------------- construcción del nivel
@@ -397,8 +405,9 @@ export class GameScene extends Phaser.Scene {
   /** Campo de fuerza activo: Nova no recibe daño y destruye a los enemigos que chocan con la burbuja. */
   get shieldActive() { return this.shieldT > 0; }
 
-  private startShield() {
-    this.shieldT = SHIELD_TIME;
+  private shieldMax = SHIELD_TIME;
+  private startShield(secs = SHIELD_TIME) {
+    this.shieldT = secs; this.shieldMax = secs;
     Sfx.shield();
     const s = this.shieldSprite;
     s.setVisible(true).setScale(0.2).setAlpha(1);
@@ -417,7 +426,7 @@ export class GameScene extends Phaser.Scene {
     // barra de tiempo bajo el HUD
     const w = 140, x = VIEW_W / 2 - w / 2, y = 66;
     g.fillStyle(0x100c30, 0.8); g.fillRoundedRect(x - 2, y - 2, w + 4, 10, 4);
-    g.fillStyle(0x2fa8ff, 1); g.fillRoundedRect(x, y, w * (this.shieldT / SHIELD_TIME), 6, 3);
+    g.fillStyle(0x2fa8ff, 1); g.fillRoundedRect(x, y, w * (this.shieldT / this.shieldMax), 6, 3);
   }
 
   private shieldHits(p: Player) {
@@ -697,6 +706,19 @@ export class GameScene extends Phaser.Scene {
       const c = this.coins.get(k);
       if (c) { this.coins.delete(k); this.puff(c.x, c.y, 0xffd84c); c.destroy(); this.addCoin(); }
     }
+    // Imán: los astrocitos a menos de 3 tiles vuelan hacia Nova
+    if (this.magnet) {
+      const cy = pb.y + pb.h / 2, R = TILE * 3;
+      for (const [k, c] of this.coins) {
+        const dx = p.cx - c.x, dy = cy - c.y;
+        if (Math.abs(dx) > R || Math.abs(dy) > R) continue;
+        const d = Math.hypot(dx, dy);
+        if (d > R) continue;
+        if (d < 14) { this.coins.delete(k); this.puff(c.x, c.y, 0xffd84c); c.destroy(); this.addCoin(); continue; }
+        const v = Math.min(d, 520 * dt);
+        c.x += dx / d * v; c.y += dy / d * v;
+      }
+    }
 
     // Fragmentos estelares
     for (const f of this.fragments) {
@@ -746,7 +768,8 @@ export class GameScene extends Phaser.Scene {
   private onDeath() {
     this.state = 'over';
     this.run.lives--;
-    this.run.power = 0;
+    // Mejora «Traje de reserva» (90 fragmentos): se vuelve con el traje de combate
+    this.run.power = hasUpgrade('reserva') ? 1 : 0;
     this.run.ecoDouble = false;
     this.stats.deaths++;
     persist();
@@ -772,6 +795,8 @@ export class GameScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- pausa
   private entryCover: Phaser.GameObjects.Rectangle | null = null;
+  /** Mejora «Imán de astrocitos» (15 fragmentos). */
+  private magnet = false;
   private pauseSel = 0;
   private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
   private pauseCursor: Phaser.GameObjects.Graphics | null = null;
@@ -933,6 +958,13 @@ export class GameScene extends Phaser.Scene {
       this.clearStage = 3;
       this.run.power = p.power;
       clearAttempt(this);
+      // Tras vencer al Rey Gremlin por primera vez: final del juego y créditos
+      if (this.level.id === FINAL_LEVEL && !load().endingSeen) {
+        persist();
+        this.cameras.main.fadeOut(800, 255, 255, 255);
+        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Ending'));
+        return;
+      }
       this.toMap();
     }
   }

@@ -46,6 +46,7 @@ export const TRACKS: Record<string, TrackDef> = {
   fortaleza: { bpm: 134, root: 50, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 111 },
   castillo:  { bpm: 144, root: 49, scale: HARM_MINOR, prog: [0, 5, 1, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 121, arp: true },
   nave:      { bpm: 138, root: 58, scale: DORIAN,     prog: [0, 6, 3, 4], lead: 'square',   bass: 'square',   drums: 3, seed: 131, arp: true },
+  ending:    { bpm: 84,  root: 55, scale: LYDIAN,     prog: [0, 3, 5, 4], lead: 'triangle', bass: 'triangle', drums: 1, seed: 151, arp: true, pad: true, density: 0.6 },
   boss:      { bpm: 158, root: 52, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'square',   bass: 'sawtooth', drums: 3, seed: 141, arp: true, density: 0.8 },
 };
 
