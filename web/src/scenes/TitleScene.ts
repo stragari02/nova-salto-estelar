@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
+import { setTouchMode } from '../input/Touch';
 import { Sfx, toggleMute, muted } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { load } from '../data/save';
@@ -30,6 +31,7 @@ export class TitleScene extends Phaser.Scene {
   create() {
     this.leaving = false;
     this.controls = new Controls(this);
+    setTouchMode('title');
     this.bg = spaceBackground(this, VIEW_W, VIEW_H, { planet: false });
     this.planets = [];
     this.nextPlanet = 0;
@@ -53,14 +55,13 @@ export class TitleScene extends Phaser.Scene {
     this.buildStats();
     this.buildTutorial();
 
-    const press = txt(this, VIEW_W / 2, 470, 'Pulsa ENTER para jugar', 28, '#ffffff').setOrigin(0.5);
+    const press = txt(this, VIEW_W / 2, 470, (window.matchMedia?.('(pointer: coarse)').matches ? 'Toca A para jugar' : 'Pulsa ENTER para jugar'), 28, '#ffffff').setOrigin(0.5);
     this.tweens.add({ targets: press, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
     this.muteText = txt(this, VIEW_W / 2 - 90, 512, muted ? 'M: sonido silenciado' : 'M: sonido activado', 14, '#b8b0e0').setOrigin(0.5);
     const opts = txt(this, VIEW_W / 2 + 90, 512, 'O: opciones', 14, '#b8b0e0').setOrigin(0.5).setInteractive({ useHandCursor: true });
     opts.on('pointerdown', () => this.openOptions());
 
     this.input.keyboard!.on('keydown-M', () => this.muteText.setText(toggleMute() ? 'M: sonido silenciado' : 'M: sonido activado'));
-    this.input.keyboard!.on('keydown-O', () => this.openOptions());
     this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { if (!over.includes(opts)) this.go(); });
     Music.play('title');
     // si en Opciones se borró la partida, las estadísticas se vuelven a dibujar
@@ -175,6 +176,7 @@ export class TitleScene extends Phaser.Scene {
       const c = Phaser.Display.Color.HSLToColor(hue, 0.6, 0.72);
       this.logo.setShadow(0, 0, Phaser.Display.Color.RGBToString(c.red, c.green, c.blue), 24, true, true);
     }
-    if (this.controls.confirmPressed) this.go();
+    if (this.controls.optionsPressed) this.openOptions();
+    else if (this.controls.confirmPressed) this.go();
   }
 }

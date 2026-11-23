@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
+import { setTouchMode, getTouchMode, TouchMode } from '../input/Touch';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { load, persist, wallet, totalFragments, UPGRADES } from '../data/save';
@@ -23,6 +24,7 @@ const SUPPLIES: Supply[] = [
 
 export class ShopScene extends Phaser.Scene {
   private controls!: Controls;
+  private prevTouch: TouchMode = 'title';
   private sel = 0;
   private rows: { name: Phaser.GameObjects.Text; price: Phaser.GameObjects.Text; desc: Phaser.GameObjects.Text; y: number }[] = [];
   private back!: Phaser.GameObjects.Text;
@@ -35,6 +37,8 @@ export class ShopScene extends Phaser.Scene {
 
   create() {
     this.controls = new Controls(this);
+    this.prevTouch = getTouchMode();
+    setTouchMode('menu');
     this.sel = 0;
     this.bought = false;
     this.rows = [];
@@ -118,6 +122,7 @@ export class ShopScene extends Phaser.Scene {
   private close() {
     Sfx.select();
     Music.duck(false);
+    setTouchMode(this.prevTouch);
     if (this.bought) this.registry.set('shopBought', true);
     this.scene.resume('WorldMap');
     this.scene.stop();

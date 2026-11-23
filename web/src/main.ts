@@ -8,6 +8,7 @@ import { OptionsScene } from './scenes/OptionsScene';
 import { EndingScene } from './scenes/EndingScene';
 import { ShopScene } from './scenes/ShopScene';
 import { Sfx } from './audio/Sfx';
+import { installTouch } from './input/Touch';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -20,6 +21,9 @@ const game = new Phaser.Game({
   input: { gamepad: true },
   scene: [BootScene, TitleScene, WorldMapScene, GameScene, OptionsScene, EndingScene, ShopScene],
 });
+
+// Controles táctiles en pantalla (aparecen al tocar la pantalla)
+installTouch();
 
 // Los navegadores exigen un gesto del usuario antes de reproducir audio.
 const unlock = () => Sfx.unlock();

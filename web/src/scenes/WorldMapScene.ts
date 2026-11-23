@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
+import { setTouchMode } from '../input/Touch';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { shake } from '../data/settings';
@@ -47,7 +48,6 @@ export class WorldMapScene extends Phaser.Scene {
     thumb: Phaser.GameObjects.Graphics; soon: Phaser.GameObjects.Text;
   };
   private leaving = false;
-  private keys!: { q: Phaser.Input.Keyboard.Key; e: Phaser.Input.Keyboard.Key; pgup: Phaser.Input.Keyboard.Key; pgdn: Phaser.Input.Keyboard.Key; o: Phaser.Input.Keyboard.Key; t: Phaser.Input.Keyboard.Key };
 
   constructor() { super('WorldMap'); }
 
@@ -55,8 +55,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.leaving = false;
     this.nodes = [];
     this.controls = new Controls(this);
-    const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = this.input.keyboard!.addKeys({ q: K.Q, e: K.E, pgup: K.PAGE_UP, pgdn: K.PAGE_DOWN, o: K.O, t: K.T }) as typeof this.keys;
+    setTouchMode('map');
     Music.play('map');
     // al volver de la Estación de Kai tras comprar, se redibuja (vidas y astrocitos)
     const onResume = () => { if (this.registry.get('shopBought')) { this.registry.set('shopBought', false); this.scene.restart(); } };
@@ -370,16 +369,16 @@ export class WorldMapScene extends Phaser.Scene {
       if (c.leftPressed) this.move(-1, 0);
       if (c.downPressed) this.move(0, 1);
       if (c.upPressed) this.move(0, -1);
-      if (Phaser.Input.Keyboard.JustDown(this.keys.e) || Phaser.Input.Keyboard.JustDown(this.keys.pgdn)) this.jumpWorld(1);
-      if (Phaser.Input.Keyboard.JustDown(this.keys.q) || Phaser.Input.Keyboard.JustDown(this.keys.pgup)) this.jumpWorld(-1);
+      if (c.nextWorldPressed) this.jumpWorld(1);
+      if (c.prevWorldPressed) this.jumpWorld(-1);
       if (c.confirmPressed) this.play();
-      if (Phaser.Input.Keyboard.JustDown(this.keys.t)) {
+      if (c.shopPressed) {
         Sfx.select();
         this.scene.launch('Shop');
         this.scene.pause();
         return;
       }
-      if (Phaser.Input.Keyboard.JustDown(this.keys.o)) {
+      if (c.optionsPressed) {
         Sfx.select();
         this.scene.launch('Options', { from: this.scene.key });
         this.scene.pause();

@@ -1,14 +1,18 @@
 import Phaser from 'phaser';
 
-// ------------------------------------------------------------------ estado global del teclado
+// ------------------------------------------------------------------ estado global de la entrada
 // Se lleva FUERA de las escenas, con eventos del navegador, por dos motivos:
 //  1. Al reiniciar el nivel (morir) Phaser crea teclas nuevas y una tecla que ya estaba
 //     mantenida no se registraba hasta soltarla y volver a pulsarla ("los controles no responden").
 //  2. Una pulsación muy corta (pulsar y soltar dentro del mismo frame) no debe perderse.
+// Los botones táctiles (input/Touch.ts) usan los mismos conjuntos con códigos virtuales ("Touch…").
 const held = new Set<string>();        // teclas mantenidas ahora mismo (KeyboardEvent.code)
 const pressed = new Set<string>();     // teclas pulsadas desde la última lectura
 const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
 let installed = false;
+/** Se avisa cuando se usa el teclado (los controles táctiles se ocultan). */
+let onKeyboard: (() => void) | null = null;
+export function onKeyboardUsed(f: () => void) { onKeyboard = f; }
 
 function installKeyboard() {
   if (installed) return;
@@ -17,48 +21,77 @@ function installKeyboard() {
     if (!e.repeat) pressed.add(e.code);
     held.add(e.code);
     if (GAME_KEYS.has(e.code)) e.preventDefault(); // que flechas/espacio no desplacen la página
+    onKeyboard?.();
   });
   window.addEventListener('keyup', e => { held.delete(e.code); });
   // si la ventana pierde el foco no recibimos los keyup: soltamos todo
   window.addEventListener('blur', () => { held.clear(); pressed.clear(); });
 }
 
+/** Botón virtual pulsado / soltado (controles táctiles). */
+export function virtualDown(code: string) { if (!held.has(code)) pressed.add(code); held.add(code); }
+export function virtualUp(code: string) { held.delete(code); }
+
 const KEYS = {
-  left: ['ArrowLeft', 'KeyA'], 
-  right: ['ArrowRight', 'KeyD'], 
-  up: ['ArrowUp', 'KeyW'], 
-  down: ['ArrowDown', 'KeyS'],
-  jump: ['KeyZ', 'Space', 'ArrowUp', 'KeyW'], 
-  run: ['KeyX', 'ShiftLeft', 'ShiftRight'],
-  pause: ['Escape', 'KeyP'], 
-  confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space'], 
-  back: ['Escape', 'Backspace'],
+  left: ['ArrowLeft', 'KeyA', 'TouchLeft'],
+  right: ['ArrowRight', 'KeyD', 'TouchRight'],
+  up: ['ArrowUp', 'KeyW', 'TouchUp'],
+  down: ['ArrowDown', 'KeyS', 'TouchDown'],
+  jump: ['KeyZ', 'Space', 'ArrowUp', 'KeyW', 'TouchA'],
+  run: ['KeyX', 'ShiftLeft', 'ShiftRight', 'TouchB'],
+  pause: ['Escape', 'KeyP', 'TouchPause'],
+  confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space', 'TouchA'],
+  back: ['Escape', 'Backspace', 'TouchPause'],
+  options: ['KeyO', 'TouchOptions'],
+  shop: ['KeyT', 'TouchShop'],
+  prevWorld: ['KeyQ', 'PageUp'],
+  nextWorld: ['KeyE', 'PageDown'],
 };
 type Action = keyof typeof KEYS;
 const isHeld = (a: Action) => KEYS[a].some(c => held.has(c));
 const wasPressed = (a: Action) => KEYS[a].some(c => pressed.has(c));
 
-/** Abstracción de entrada: teclado + mando. Las escenas solo leen estos booleanos. */
+// Mando estándar (W3C "standard mapping"): 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 8 Select/Back · 9 Start
+const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9 };
+
+/**
+ * Abstracción de entrada: teclado + mando + táctil. Las escenas solo leen estos booleanos.
+ * Mando: A saltar/aceptar · X o B correr/disparar · B volver (menús) · Start pausa · Select opciones ·
+ *        Y tienda (mapa) · LB/RB cambiar de mundo (mapa) · cruceta o stick para moverse.
+ */
 export class Controls {
   left = false; right = false; up = false; down = false;
   jump = false; run = false;
   jumpPressed = false; runPressed = false; pausePressed = false; confirmPressed = false; backPressed = false;
   leftPressed = false; rightPressed = false; upPressed = false; downPressed = false;
+  optionsPressed = false; shopPressed = false; prevWorldPressed = false; nextWorldPressed = false;
 
-  private prev = { padA: false, padRun: false, padPause: false, left: false, right: false, up: false, down: false };
+  private prevPad: boolean[] = [];
+  private prevDir = { left: false, right: false, up: false, down: false };
 
   constructor(private scene: Phaser.Scene) {
     installKeyboard();
     pressed.clear(); // una pulsación de la escena anterior no cuenta en la nueva
+    // el mando también: lo que ya estaba pulsado al entrar no cuenta como pulsación nueva
+    const pad = this.pad();
+    if (pad) this.prevPad = pad.buttons.map(b => b.pressed);
+  }
+
+  private pad(): Phaser.Input.Gamepad.Gamepad | null {
+    const gp = this.scene.input.gamepad;
+    if (!gp || !gp.total) return null;
+    return gp.getAll()[0] ?? null;
   }
 
   update() {
-    const pad = this.scene.input.gamepad?.total ? this.scene.input.gamepad.getPad(0) : null;
+    const pad = this.pad();
+    const btn = (i: number) => !!pad?.buttons[i]?.pressed;
+    const now = pad ? pad.buttons.map(b => b.pressed) : [];
+    const edge = (i: number) => btn(i) && !this.prevPad[i];
     const ax = pad ? pad.axes[0]?.getValue() ?? 0 : 0;
     const ay = pad ? pad.axes[1]?.getValue() ?? 0 : 0;
-    const padA = pad?.A ?? false;
-    const padRun = (pad?.X ?? false) || (pad?.B ?? false);
-    const padPause = pad ? pad.buttons[9]?.pressed ?? false : false;
+    const padA = btn(PAD.A);
+    const padRun = btn(PAD.X) || btn(PAD.B);
 
     const padLeft = (pad?.left ?? false) || ax < -0.4, padRight = (pad?.right ?? false) || ax > 0.4;
     const padUp = (pad?.up ?? false) || ay < -0.5, padDown = (pad?.down ?? false) || ay > 0.5;
@@ -70,22 +103,27 @@ export class Controls {
     this.jump = isHeld('jump') || padA;
     this.run = isHeld('run') || padRun;
 
-    const edge = (now: boolean, before: boolean) => now && !before;
-    this.jumpPressed = wasPressed('jump') || edge(padA, this.prev.padA);
-    this.runPressed = wasPressed('run') || edge(padRun, this.prev.padRun);
-    this.pausePressed = wasPressed('pause') || edge(padPause, this.prev.padPause);
-    this.confirmPressed = wasPressed('confirm') || edge(padA, this.prev.padA);
-    this.backPressed = wasPressed('back');
-    this.leftPressed = wasPressed('left') || edge(padLeft, this.prev.left);
-    this.rightPressed = wasPressed('right') || edge(padRight, this.prev.right);
-    this.upPressed = wasPressed('up') || edge(padUp, this.prev.up);
-    this.downPressed = wasPressed('down') || edge(padDown, this.prev.down);
+    const dirEdge = (now: boolean, before: boolean) => now && !before;
+    this.jumpPressed = wasPressed('jump') || edge(PAD.A);
+    this.runPressed = wasPressed('run') || edge(PAD.X) || edge(PAD.B);
+    this.pausePressed = wasPressed('pause') || edge(PAD.START);
+    this.confirmPressed = wasPressed('confirm') || edge(PAD.A);
+    this.backPressed = wasPressed('back') || edge(PAD.B);
+    this.optionsPressed = wasPressed('options') || edge(PAD.SELECT);
+    this.shopPressed = wasPressed('shop') || edge(PAD.Y);
+    this.prevWorldPressed = wasPressed('prevWorld') || edge(PAD.LB);
+    this.nextWorldPressed = wasPressed('nextWorld') || edge(PAD.RB);
+    this.leftPressed = wasPressed('left') || dirEdge(padLeft, this.prevDir.left);
+    this.rightPressed = wasPressed('right') || dirEdge(padRight, this.prevDir.right);
+    this.upPressed = wasPressed('up') || dirEdge(padUp, this.prevDir.up);
+    this.downPressed = wasPressed('down') || dirEdge(padDown, this.prevDir.down);
     pressed.clear();
 
     // Si la tecla se soltó dentro del mismo frame, cuenta como mantenida este frame.
     if (this.jumpPressed) this.jump = true;
     if (this.runPressed) this.run = true;
 
-    this.prev = { padA, padRun, padPause, left: padLeft, right: padRight, up: padUp, down: padDown };
+    this.prevPad = now;
+    this.prevDir = { left: padLeft, right: padRight, up: padUp, down: padDown };
   }
 }

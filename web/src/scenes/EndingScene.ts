@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
+import { setTouchMode } from '../input/Touch';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { load, persist, totalFragments } from '../data/save';
@@ -59,6 +60,7 @@ export class EndingScene extends Phaser.Scene {
     this.leaving = false;
     this.phase = 'story';
     this.controls = new Controls(this);
+    setTouchMode('title');
     const s = load();
     s.endingSeen = true;
     persist();

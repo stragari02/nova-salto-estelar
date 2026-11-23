@@ -138,6 +138,15 @@ Estadísticas, niveles desbloqueados, retos y mejores tiempos (web: `localStorag
 | Correr / disparar | X / Shift | X / B |
 | Pausa | Esc / P | Start |
 | Confirmar en menús | Enter / Z | A |
+| Volver en menús | Esc / Retroceso | B |
+| Opciones | O | Select / Back |
+| Tienda (mapa) | T | Y |
+| Cambiar de mundo (mapa) | Q / E · RePág / AvPág | LB / RB |
+
+**Táctil (web, móvil y tablet):** capa HTML encima del juego (`input/Touch.ts`) que aparece al tocar la
+pantalla y se oculta al usar el teclado. Cruceta a la izquierda (se puede deslizar el pulgar), **A** saltar/aceptar
+y **B** correr/disparar a la derecha; arriba a la derecha pausa/volver, opciones y, en el mapa, tienda.
+Cada escena elige qué botones se ven. En vertical pide girar el dispositivo.
 
 ### 1.7 Datos compartidos
 - `shared/worlds.json`: los 8 mundos y sus 90 nodos.

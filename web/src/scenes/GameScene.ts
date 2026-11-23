@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
 import { TileWorld, T, isBumpable, overlap } from '../physics/TileWorld';
 import { Controls } from '../input/Controls';
+import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
 import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
@@ -98,6 +99,7 @@ export class GameScene extends Phaser.Scene {
     this.run = getRun(this);
     this.attempt = getAttempt(this, this.level.id);
     this.controls = new Controls(this);
+    setTouchMode('game');
     this.keyQ = this.input.keyboard!.addKey('Q');
     this.timeLeft = this.level.time;
     this.cameras.main.setBackgroundColor('#0b0a2e');

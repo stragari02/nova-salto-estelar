@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
+import { setTouchMode, getTouchMode, TouchMode } from '../input/Touch';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { settings, setSetting } from '../data/settings';
@@ -16,6 +17,7 @@ interface Row { label: string; value: () => string; change?: (d: number) => void
 
 export class OptionsScene extends Phaser.Scene {
   private controls!: Controls;
+  private prevTouch: TouchMode = 'title';
   private from = '';
   private rows: Row[] = [];
   private texts: { label: Phaser.GameObjects.Text; value: Phaser.GameObjects.Text }[] = [];
@@ -67,6 +69,8 @@ export class OptionsScene extends Phaser.Scene {
 
   create() {
     this.controls = new Controls(this);
+    this.prevTouch = getTouchMode();
+    setTouchMode('menu');
     Music.duck(true);
     this.texts = [];
     const w = 520, h = 96 + this.rows.length * 44, x = VIEW_W / 2 - w / 2;
@@ -128,6 +132,7 @@ export class OptionsScene extends Phaser.Scene {
   private close() {
     Sfx.select();
     Music.duck(false);
+    setTouchMode(this.prevTouch);
     this.scene.resume(this.from);
     this.scene.stop();
   }
