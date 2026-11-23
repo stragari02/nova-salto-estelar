@@ -56,6 +56,11 @@
     "cinta": { "velocidad": 80 }
   },
 
+  "naves": {
+    "_info": "Naves: la cámara avanza sola (velocidadBase + porDificultad × dificultad 1-10, px/s) tras un retraso inicial, hasta la arena del jefe. Si el borde izquierdo empuja a Nova contra un muro, la aplasta.",
+    "retraso": 1.5, "velocidadBase": 64, "porDificultad": 4, "margen": 4
+  },
+
   "trampas": {
     "_info": "Trampas de fortaleza (arte/trampas). Tiempos en s, velocidades en px/s.",
     "laser": { "ciclo": 3, "apagado": 1.6, "aviso": 0.6 },

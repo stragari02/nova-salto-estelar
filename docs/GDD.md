@@ -175,6 +175,9 @@ del reto; cada tema cambia la mezcla (Marte: pirámides; Europa: témpanos; Tit�
 Plutón: huecos y cristales; Jungla: silos con Garfio; Núcleo: lava). Dificultad 1-10 según mundo y posición
 (se ve en la ficha del mapa). **Fortalezas**: +1 grado, interior con techo, lava, pilares, ~1,6× enemigos y el
 Guardián (2 golpes). **Naves**: cubiertas sobre el vacío con Bólidos y el Capitán (3 golpes, dispara).
+**La pantalla avanza sola** (`fisica.json` → `naves`): tras 1,5 s, a 64 + 4 × dificultad px/s, hasta la arena del jefe
+(desde ahí la cámara vuelve a seguir a Nova sin retroceder). El borde izquierdo empuja a Nova; si la empuja contra un
+muro, la aplasta. El bot simula la misma cámara; el contrarreloj de las naves es su recorrido + 10 s + 20 s del jefe.
 **Castillo**: el Rey Gremlin (5 golpes, disparo triple, llama refuerzos). En los niveles con jefe el portal
 aparece al derrotarlo. El generador valida huecos (≤ 5), escalones (≤ 3) y que haya P, F y 3 fragmentos.
 

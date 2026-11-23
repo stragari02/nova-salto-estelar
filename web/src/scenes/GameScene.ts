@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
 import { TileWorld, T, isBumpable, isSolid, overlap } from '../physics/TileWorld';
-import { TimedTiles, MotorEnv, geyserPhase } from '../physics/Mechanics';
+import { TimedTiles, MotorEnv, geyserPhase, autoScrollSpeed, autoScrollX, scrollBounds } from '../physics/Mechanics';
 import { Trap, buildTraps, trapHit, applyTrapTiles, laserPhase, spikesPhase, barBalls } from '../physics/Traps';
 import { Prensa } from '../entities/Prensa';
 import { Controls } from '../input/Controls';
@@ -131,6 +131,12 @@ export class GameScene extends Phaser.Scene {
     if (this.run.startShield) { this.run.startShield = false; this.startShield(); }
     else if (hasUpgrade('campo')) this.startShield(3);
     this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.world.pixelW - VIEW_W);
+    this.autoScroll = null;
+    if (this.level.kind === 'nave') {
+      const maxX = this.world.pixelW - VIEW_W;
+      const stop = this.boss ? Phaser.Math.Clamp(this.boss.cx - TILE * 14, 0, maxX) : maxX;
+      if (stop > this.camX) this.autoScroll = { speed: autoScrollSpeed(this.level.difficulty ?? 5), stop, camX0: this.camX, t: 0 };
+    }
 
     this.fx = {
       spark: this.add.particles(0, 0, 'spark', { speed: { min: 60, max: 220 }, lifespan: 450, scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(30),
@@ -724,6 +730,8 @@ export class GameScene extends Phaser.Scene {
       this.mechEnv.time += h;
       if (!this.playerGone) p.update(h, this.controls);
       if (!p.dead && !this.playerGone && this.traps.length && trapHit(this.traps, this.mechEnv.time, p.body)) p.hurt();
+      // Nave: la pantalla avanza sola; el borde izquierdo empuja a Nova (y la aplasta contra un muro)
+      if (this.autoScroll && this.camX < this.autoScroll.stop && this.state === 'play' && !p.dead && !p.grabbed && scrollBounds(this.world, p.body, this.camX, VIEW_W)) p.die();
       const frozen = p.transformT > 0 || p.dead;
       if (!frozen) {
         if (this.state === 'play') {
@@ -938,7 +946,14 @@ export class GameScene extends Phaser.Scene {
     const targetLook = Phaser.Math.Clamp(p.body.vx * CAMERA.anticipacionFactor, -CAMERA.anticipacionMax, CAMERA.anticipacionMax);
     this.lookAhead += (targetLook - this.lookAhead) * (1 - Math.exp(-dt * CAMERA.anticipacionSuavizado));
     const target = p.cx - VIEW_W * CAMERA.posicionX + this.lookAhead;
-    if (!p.dead) this.camX += (target - this.camX) * (1 - Math.exp(-dt * CAMERA.seguimiento));
+    const as = this.autoScroll;
+    if (as && this.camX < as.stop) {
+      if (this.state === 'play' && !p.dead && p.transformT <= 0) as.t += dt;
+      this.camX = autoScrollX(as.t, as.camX0, as.speed, as.stop);
+    } else {
+      if (!p.dead) this.camX += (target - this.camX) * (1 - Math.exp(-dt * CAMERA.seguimiento));
+      if (as) this.camX = Math.max(this.camX, as.stop);   // ya en la arena: no se vuelve atrás
+    }
     this.camX = Phaser.Math.Clamp(this.camX, 0, this.world.pixelW - VIEW_W);
     const cam = this.cameras.main;
     cam.scrollX = this.camX;
@@ -980,6 +995,8 @@ export class GameScene extends Phaser.Scene {
   private entryCover: Phaser.GameObjects.Rectangle | null = null;
   /** Mejora «Imán de astrocitos» (15 fragmentos). */
   private magnet = false;
+  /** Naves: la cámara avanza sola hasta la arena del jefe (ver Mechanics.ts → autoScrollX). */
+  private autoScroll: { speed: number; stop: number; camX0: number; t: number } | null = null;
   /** Capa delantera (agua, arena movediza) y estado de las mecánicas del mundo. */
   private frontLayer!: Phaser.Tilemaps.TilemapLayer;
   mechEnv!: MotorEnv;

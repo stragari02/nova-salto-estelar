@@ -206,3 +206,26 @@ export class TimedTiles {
     }
   }
 }
+
+// ------------------------------------------------------------------ NAVES: desplazamiento automático
+export const NAVES = fisica.naves;
+/** Velocidad de la cámara en una nave (px/s) según la dificultad (1-10). */
+export function autoScrollSpeed(difficulty: number) { return NAVES.velocidadBase + NAVES.porDificultad * difficulty; }
+/** Posición de la cámara t s después de empezar (desde camX0, sin pasar de stop). */
+export function autoScrollX(t: number, camX0: number, speed: number, stop: number) {
+  return Math.min(stop, camX0 + Math.max(0, t - NAVES.retraso) * speed);
+}
+/**
+ * Mantiene a Nova dentro de la pantalla que avanza. Devuelve true si el borde izquierdo
+ * la empuja contra un muro (queda aplastada).
+ */
+export function scrollBounds(world: TileWorld, b: Body, camX: number, viewW: number): boolean {
+  const m = NAVES.margen;
+  if (b.x < camX + m) {
+    b.x = camX + m;
+    if (b.vx < 0) b.vx = 0;
+    if (world.overlapsSolid(b.x, b.y, b.w, b.h)) return true;
+  }
+  if (b.x + b.w > camX + viewW - m) { b.x = camX + viewW - m - b.w; if (b.vx > 0) b.vx = 0; }
+  return false;
+}

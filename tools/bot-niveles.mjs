@@ -31,7 +31,7 @@ const bundle = await esbuild.build({
 });
 const tmp = join(root, 'tools', '.bot-fisica.mjs');
 writeFileSync(tmp, bundle.outputFiles[0].text);
-const { TileWorld, T, LOOP, PLAYER, TILE, stepMotor, buildTraps, trapHit, applyTrapTiles } = await import(pathToFileURL(tmp).href);
+const { TileWorld, T, LOOP, PLAYER, TILE, VIEW_W, stepMotor, buildTraps, trapHit, applyTrapTiles, autoScrollSpeed, autoScrollX, scrollBounds } = await import(pathToFileURL(tmp).href);
 
 const CHAR = { G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti, S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody, J: T.Bounce, L: T.Lava,
   '~': T.Water, m: T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR };
@@ -59,7 +59,15 @@ function loadLevel(file) {
   }
   applyTrapTiles(world, rows, T.Ground, T.Solid);   // pinchos = suelo · pivote de la barra = bloque
   const traps = buildTraps(rows, L.difficulty ?? 5);
-  return { L, world, traps, start, goal: arena ?? goal - 18, W, slippery: L.theme === 'hielo', geyser: rows.some(r => r.includes('V')), swim: rows.some(r => /[~A]/.test(r)) };
+  // naves: la cámara avanza sola hasta la arena del jefe (igual que en GameScene)
+  let scroll = null;
+  if (L.kind === 'nave') {
+    const maxX = W * TILE - VIEW_W;
+    const stop = arena !== null ? Math.max(0, Math.min(maxX, arena + TILE * 9 + TILE / 2 - TILE * 14)) : maxX;
+    const camX0 = Math.max(0, Math.min(maxX, start.x - VIEW_W * 0.4));
+    if (stop > camX0) scroll = { speed: autoScrollSpeed(L.difficulty ?? 5), stop, camX0 };
+  }
+  return { L, world, traps, scroll, start, goal: arena ?? goal - 18, W, slippery: L.theme === 'hielo', geyser: rows.some(r => r.includes('V')), swim: rows.some(r => /[~A]/.test(r)) };
 }
 
 function touchesLava(world, x, y, w, h) {
@@ -80,12 +88,16 @@ function stepFrame(level, s, dir, run, pressed, down) {
     if (touchesLava(world, b.x + 4, b.y + 6, b.w - 8, b.h - 6)) return false;
     // trampas de reloj (láser, pinchos, barra): el bot no se deja tocar (ni siquiera con Nova grande)
     if (level.traps.length && trapHit(level.traps, s.t + (s.f ?? 0) * DT + i * h, b)) return false;
+    if (level.scroll) {
+      const cx = autoScrollX(s.t + (s.f ?? 0) * DT + i * h, level.scroll.camX0, level.scroll.speed, level.scroll.stop);
+      if (cx < level.scroll.stop && scrollBounds(world, b, cx, VIEW_W)) return false;
+    }
   }
   return true;
 }
 const clone = s => ({ body: { ...s.body }, pMeter: s.pMeter, jumpBuf: s.jumpBuf, coyote: s.coyote, jumpHeld: s.jumpHeld, t: s.t, standKey: s.standKey, standT: s.standT });
 // con géiseres el momento del ciclo importa (en tramos de 0,2 s); si no, el tiempo no cuenta
-const keyOf = (s, level) => `${level.geyser ? Math.floor((s.t % 3.2) / 0.2) : ''}${level.traps.length ? ':' + Math.floor((s.t % 78) / 0.2) : ''},${Math.round(s.body.x / 6)},${Math.round(s.body.y / 6)},${Math.round(s.body.vx / 50)},${Math.round(s.body.vy / 100)},${s.body.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
+const keyOf = (s, level) => `${level.geyser ? Math.floor((s.t % 3.2) / 0.2) : ''}${level.traps.length ? ':' + Math.floor((s.t % 78) / 0.2) : ''}${level.scroll ? ';' + Math.floor(s.t / 0.25) : ''},${Math.round(s.body.x / 6)},${Math.round(s.body.y / 6)},${Math.round(s.body.vx / 50)},${Math.round(s.body.vy / 100)},${s.body.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
 
 /** Cola de prioridad simple (montículo binario) por avance. */
 class Heap {
