@@ -23,6 +23,20 @@ export const PALETAS = {
     dark: '#4a5272', accent: '#38d6ff', panelBg: '#1c2350', plate: '#e4e8f8',
     visorA: '#33398a', visorB: '#110e33', glow: '#7ff6ff',
   },
+  // PROPUESTA v2 del Traje de combate (pendiente de aprobación): placas blancas sobre un mono negro
+  // que se ve en las articulaciones, casco blanco con visor negro grande y luz cian, mochila compacta.
+  combate2: {
+    nombre: 'Traje de combate v2', armor2: true,
+    suit: '#f4f6fb', shade: '#c4cad8', shellHi: '#ffffff', line: '#14161f',
+    under: '#1c1f2b', dark: '#1c1f2b', accent: '#5ff0e0', panelBg: '#14161f', plate: '#eef1f7',
+    visorA: '#2c3446', visorB: '#04050a', glow: '#8ffcf0',
+  },
+  combateNegro2: {
+    nombre: 'Traje de combate v2 negro', armor2: true, reflect: true,
+    suit: '#3c4260', shade: '#191c2c', shellHi: '#aab2d4', line: '#05060c',
+    under: '#08090f', dark: '#08090f', accent: '#45e6ff', panelBg: '#05060c', plate: '#333852',
+    visorA: '#1e2a4a', visorB: '#020308', glow: '#7ff6ff',
+  },
   // Traje de combate negro metálico reflejante (al tener al robot compañero)
   combateNegro: {
     nombre: 'Traje de combate negro', armor: true, reflect: true,
@@ -223,9 +237,174 @@ function gauntlet(p, y, w = 19, h = 13) {
 }
 function kneeCap(p) { return circ(0, 0, 8.5, p.plate, p.line, 2.5) + circ(-2, -2.5, 2.4, '#ffffff', null, 0, 'opacity="0.55"'); }
 
+// ------------------------------------------------------------------ traje de combate v2 (placas sobre mono negro)
+/** Línea de energía (costura cian) sobre una placa. */
+const seam = (p, x, y, h) => rect(x, y, 2.2, h, 1, p.accent);
+/** Bota blanca robusta de perfil (origen = tobillo): caña con banda negra, puntera ancha y suela negra gruesa. */
+function bootArmorSide(p, bootH, shaft, back) {
+  const top = -4 - shaft, bot = bootH - 1;
+  const fill = back ? p.shade : p.plate;
+  let o = `<path d="M -11 ${f(top)} L 9 ${f(top)} L 10 ${f(2)} Q 14 3 20 5 Q 26 7 26 ${f(bot - 6)} L 26 ${f(bot)} L -13 ${f(bot)} L -13 ${f(bot - 9)} ` +
+    `Q -13 ${f(top + 8)} -11 ${f(top)} Z" fill="${fill}" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  o += rect(-12, top - 1, 23, 6, 2.5, p.under, p.line, 2);
+  o += rect(-13, bot - 7, 39, 7, 3, p.line);
+  if (!back) o += `<path d="M 12 6 Q 21 7 22 ${f(bot - 9)}" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.5"/>` + rect(-8, top + 8, 9, 2.2, 1, p.accent);
+  return o;
+}
+function bootArmorFront(p, lx, h) {
+  const top = -h, w0 = 12, w1 = 17;
+  let o = `<path d="M ${f(lx - w0)} ${f(top)} L ${f(lx + w0)} ${f(top)} L ${f(lx + w0 + 1)} ${f(top + h * 0.5)} ` +
+    `Q ${f(lx + w1)} ${f(top + h * 0.6)} ${f(lx + w1)} ${f(-8)} L ${f(lx + w1)} 0 L ${f(lx - w1)} 0 L ${f(lx - w1)} ${f(-8)} ` +
+    `Q ${f(lx - w1)} ${f(top + h * 0.6)} ${f(lx - w0 - 1)} ${f(top + h * 0.5)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  o += rect(lx - w0 - 1, top - 1, (w0 + 1) * 2, 6, 2.5, p.under, p.line, 2);
+  o += rect(lx - w1, -7, w1 * 2, 7, 3, p.line);
+  o += rect(lx - 6, top + h * 0.42, 12, 2.2, 1, p.accent);
+  return o;
+}
+/** Hombrera grande y redondeada. */
+function pauldron2(p, back) {
+  const fill = back ? p.shade : p.plate;
+  return `<path d="M -13 8 Q -15 -10 2 -12 Q 17 -12 16 6 Q 8 13 -13 8 Z" fill="${fill}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    (back ? '' : ell(-3, -5, 6, 3, '#ffffff', null, 0, 'opacity="0.65"') + (p.reflect ? streak(-10, -10, 16, 16) : ''));
+}
+/** Casco v2 de perfil: blanco, visor negro grande que envuelve el frente, disco lateral y luz cian en la barbilla. */
+function helmetArmorSide(p, id, R) {
+  let o = circ(0, 0, R, `url(#shell-${id})`, p.line, 3.5);
+  o += `<path d="M ${f(R * 0.02)} ${f(-R * 0.52)} Q ${f(R * 0.86)} ${f(-R * 0.6)} ${f(R * 0.99)} ${f(-R * 0.06)} Q ${f(R * 0.97)} ${f(R * 0.42)} ${f(R * 0.5)} ${f(R * 0.44)} ` +
+    `L ${f(R * 0.04)} ${f(R * 0.44)} Q ${f(-R * 0.08)} 0 ${f(R * 0.02)} ${f(-R * 0.52)} Z" fill="url(#visor-${id})" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  o += `<path d="M ${f(R * 0.16)} ${f(-R * 0.36)} Q ${f(R * 0.62)} ${f(-R * 0.46)} ${f(R * 0.84)} ${f(-R * 0.16)}" stroke="#ffffff" stroke-width="${f(R * 0.07)}" fill="none" stroke-linecap="round" opacity="0.45"/>`;
+  o += ell(R * 0.66, R * 0.12, R * 0.12, R * 0.2, '#ffffff', null, 0, 'opacity="0.12"');
+  o += circ(-R * 0.26, R * 0.02, R * 0.22, p.plate, p.line, 2.5) + circ(-R * 0.26, R * 0.02, R * 0.11, p.under);
+  o += rect(R * 0.42, R * 0.52, R * 0.32, R * 0.08, 2, p.accent);
+  if (p.reflect) o += streak(-R * 0.75, -R * 0.8, R * 0.7, R * 0.75);
+  else o += ell(-R * 0.38, -R * 0.5, R * 0.26, R * 0.12, '#ffffff', null, 0, 'opacity="0.7"');
+  return o;
+}
+/** Casco v2 de frente: visor negro grande con forma de escudo y luz cian bajo el visor. */
+function helmetArmorFront(p, id, R, hy, turn = 0, back = false) {
+  const vx = turn * R * 0.45;
+  let o = circ(R * 0.98, hy + 4, R * 0.16, p.plate, p.line, 2.5) + circ(-R * 0.98 + turn * R * 0.12, hy + 4, R * 0.16, p.plate, p.line, 2.5);
+  o += circ(0, hy, R, `url(#shell-${id})`, p.line, 3.5);
+  if (back) return o + `<path d="M ${f(-R * 0.7)} ${f(hy + R * 0.1)} Q 0 ${f(hy - R * 0.3)} ${f(R * 0.7)} ${f(hy + R * 0.1)}" fill="none" stroke="${p.shade}" stroke-width="3"/>`;
+  const w = R * 0.82 * (1 - turn * 0.25);
+  o += `<path d="M ${f(vx - w)} ${f(hy - R * 0.4)} Q ${f(vx)} ${f(hy - R * 0.62)} ${f(vx + w)} ${f(hy - R * 0.4)} L ${f(vx + w * 0.92)} ${f(hy + R * 0.22)} Q ${f(vx + w * 0.6)} ${f(hy + R * 0.5)} ${f(vx)} ${f(hy + R * 0.52)} ` +
+    `Q ${f(vx - w * 0.6)} ${f(hy + R * 0.5)} ${f(vx - w * 0.92)} ${f(hy + R * 0.22)} Z" fill="url(#visor-${id})" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  o += `<path d="M ${f(vx - w * 0.7)} ${f(hy - R * 0.3)} Q ${f(vx - w * 0.2)} ${f(hy - R * 0.44)} ${f(vx + w * 0.3)} ${f(hy - R * 0.4)}" stroke="#ffffff" stroke-width="${f(R * 0.07)}" fill="none" stroke-linecap="round" opacity="0.45"/>`;
+  o += rect(vx - R * 0.16, hy + R * 0.62, R * 0.32, R * 0.08, 2, p.accent);
+  if (p.reflect) o += streak(-R * 0.7, hy - R * 0.9, R * 0.6, R * 0.6);
+  return o;
+}
+
+/** Vista de perfil del traje v2 (misma cinemática de poses que side()). */
+function sideArmor2(id, p, s, poseName, o) {
+  const P = { lean: 0, bob: 0, tilt: 0, armF: 6, armB: -6, legF: [4, 0], legB: [-4, 0], ...POSES[poseName] };
+  const bootH = 16, R = s.R, tw = s.sideW;
+  const legH = ([t, k]) => s.thigh * Math.cos(rad(t)) + s.shin * Math.cos(rad(t - k));
+  const hipY = -(bootH - 2 + Math.max(legH(P.legF), legH(P.legB))) + (o.noBob ? 0 : P.bob);
+  const tTop = hipY - s.torsoH + 14, hy = tTop - R * 0.8;
+
+  const leg = ([t, k], back) => {
+    const pl = back ? p.shade : p.plate;
+    return g(`translate(${back ? -4 : 2} ${f(hipY)}) rotate(${f(-t)})`,
+      rect(-8, -6, 16, s.thigh + 10, 7, p.under, p.line, 2.5) +
+      rect(-10, -3, 20, s.thigh * 0.8, 7, pl, p.line, 2.5) + (back ? '' : seam(p, 3, 1, s.thigh * 0.55)) +
+      g(`translate(0 ${s.thigh}) rotate(${f(k)})`,
+        rect(-8, -3, 16, s.shin + 6, 7, p.under, p.line, 2.5) +
+        rect(-10, 4, 20, s.shin * 0.78, 7, pl, p.line, 2.5) + (back ? '' : seam(p, 3, 7, s.shin * 0.5)) +
+        rect(-7, -7, 16, 11, 5, pl, p.line, 2.5) +
+        g(`translate(0 ${s.shin}) rotate(${f(t - k)})`, bootArmorSide(p, bootH, s.shaft, back))));
+  };
+  const arm = (a, back) => g(`translate(${f(tw * 0.08)} ${f(tTop + 14)}) rotate(${f(-a)})`,
+    rect(-7, -4, 14, s.arm + 4, 7, p.under, p.line, 2.5) +
+    rect(-9, s.arm * 0.4, 18, s.arm * 0.5, 6, back ? p.shade : p.plate, p.line, 2.5) + (back ? '' : seam(p, 1.5, s.arm * 0.48, s.arm * 0.3)) +
+    circ(0, s.arm + 4, 9.5, p.under, p.line) + circ(-3, s.arm + 1, 2.5, '#ffffff', null, 0, 'opacity="0.25"') +
+    pauldron2(p, back));
+
+  const airborne = P.bob < -6;
+  let out = o.noShadow ? '' : ell(0, 2, 38 * (airborne ? 0.6 : 1), 6, '#1c2350', null, 0, 'opacity="0.15"');
+  out += leg(P.legB, true);
+  out += leg(P.legF, false);
+  let up = arm(P.armB, true);
+  // mochila compacta
+  const bh = s.torsoH * 0.6, bx = -tw / 2 - 15;
+  up += rect(bx, tTop + 8, 21, bh, 7, p.shade, p.line);
+  up += rect(bx + 3, tTop + 11, 6, bh - 6, 3, p.plate);
+  for (let i = 0; i < 2; i++) up += rect(bx + 12, tTop + 16 + i * bh * 0.28, 5, bh * 0.14, 1.5, p.under);
+  up += rect(bx + 3, tTop + 8 + bh - 2, 14, 7, 3, p.under, p.line, 2);
+  if (['salto', 'despegue'].includes(poseName)) up += `<path d="M ${f(bx + 5)} ${f(tTop + bh + 13)} q 5 ${poseName === 'salto' ? 22 : 12} 10 0 z" fill="${p.glow}" stroke="${p.accent}" stroke-width="2" opacity="0.9"/>`;
+  // torso: mono negro + peto, placas abdominales y placa de cadera
+  up += rect(-tw / 2, tTop, tw, s.torsoH, 16, p.under, p.line, 3);
+  const H = s.torsoH;
+  up += `<path d="M ${f(-tw * 0.44)} ${f(tTop + 3)} L ${f(tw / 2 + 2)} ${f(tTop + 3)} L ${f(tw / 2 + 2)} ${f(tTop + H * 0.44)} L ${f(tw * 0.16)} ${f(tTop + H * 0.52)} L ${f(-tw * 0.36)} ${f(tTop + H * 0.46)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  up += rect(tw / 2 - 10, tTop + 9, 7, 2.6, 1, p.accent);
+  up += rect(-tw * 0.06, tTop + H * 0.57, tw * 0.5, H * 0.12, 4, p.plate, p.line, 2);
+  up += rect(-tw * 0.02, tTop + H * 0.72, tw * 0.44, H * 0.1, 4, p.plate, p.line, 2);
+  up += rect(-tw * 0.3, hipY - 9, tw * 0.74, 11, 5, p.plate, p.line, 2.5);
+  if (p.reflect) up += streak(-tw * 0.3, tTop + 6, tw * 0.5, H * 0.38);
+  else up += ell(tw * 0.05, tTop + 10, tw * 0.22, 3.5, '#ffffff', null, 0, 'opacity="0.7"');
+  // cuello negro y casco
+  up += ell(2, tTop + 2, tw * 0.32, 6, p.under, p.line, 2.5);
+  up += g(`translate(4 ${f(hy)}) rotate(${f(P.tilt)})`, helmetArmorSide(p, id, R));
+  up += arm(P.armF, false);
+  out += g(`rotate(${f(P.lean)} 0 ${f(hipY)})`, up);
+  return { svg: out, top: hy - R * 1.05, helmetTop: hy - R, hy, tTop, hipY };
+}
+
+/** Vista frontal / 3-4 / espalda del traje v2. */
+function frontArmor2(id, p, s, o) {
+  const turn = o.turn || 0, back = !!o.back;
+  const bootH = 18, legL = s.thigh + s.shin;
+  const hipY = -(bootH + legL) + 6;
+  const tTop = hipY - s.torsoH + 14;
+  const tw = s.torsoW, R = s.R, hy = tTop - R * 0.8, cx = turn * 12, H = s.torsoH;
+  const armL = o.armL ?? 12, armR = o.armR ?? 12;
+  let out = o.noShadow ? '' : ell(0, 2, tw * 0.78, 7, '#1c2350', null, 0, 'opacity="0.15"');
+  if (!back) out += rect(-tw / 2 - 8 - turn * 26, tTop + 8, tw + 16 - turn * 8, H * 0.6, 10, p.shade, p.line);
+  for (const sx of [-1, 1]) {
+    const lx = sx * tw * 0.2 + cx;
+    out += rect(lx - 9, hipY - 6, 18, legL + 8, 8, p.under, p.line, 2.5);
+    out += rect(lx - 11, hipY - 1, 22, s.thigh * 0.85, 8, p.plate, p.line, 2.5) + seam(p, lx + sx * 4 - 1, hipY + 3, s.thigh * 0.55);
+    out += rect(lx - 11, hipY + s.thigh + 6, 22, s.shin * 0.78, 8, p.plate, p.line, 2.5);
+    out += rect(lx - 8, hipY + s.thigh - 3, 16, 11, 5, p.plate, p.line, 2.5);
+    out += bootArmorFront(p, lx, bootH + s.shaft);
+  }
+  out += rect(-tw / 2 + cx, tTop, tw, H, 18, p.under, p.line, 3);
+  if (back) {
+    // mochila compacta en la espalda
+    const bw = tw * 0.7, bh = H * 0.62, by = tTop + 8;
+    out += rect(-bw / 2 + cx, by, bw, bh, 10, p.shade, p.line);
+    out += rect(-bw / 2 + cx + 4, by + 4, bw - 8, bh - 8, 7, p.plate, p.line, 2);
+    for (let i = 0; i < 2; i++) out += rect(-bw * 0.3 + cx, by + 12 + i * bh * 0.25, bw * 0.6, bh * 0.1, 3, p.under);
+    out += rect(-bw * 0.32 + cx, by + bh + 1, bw * 0.24, 8, 3, p.under, p.line, 2) + rect(bw * 0.08 + cx, by + bh + 1, bw * 0.24, 8, 3, p.under, p.line, 2);
+  } else {
+    const pc = cx + turn * 8;
+    // peto segmentado (dos mitades con el canal negro en el centro) y luz cian
+    for (const sx of [-1, 1]) {
+      out += `<path d="M ${f(pc + sx * 3)} ${f(tTop + 4)} L ${f(pc + sx * tw * 0.46)} ${f(tTop + 4)} L ${f(pc + sx * tw * 0.42)} ${f(tTop + H * 0.42)} L ${f(pc + sx * 3)} ${f(tTop + H * 0.5)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }
+    out += rect(pc - 7, tTop + 10, 14, 3, 1.5, p.accent);
+    // placas abdominales hexagonales
+    const hex = (x, y, w, h) => `<path d="M ${f(x - w / 2)} ${f(y)} L ${f(x - w / 3)} ${f(y - h / 2)} L ${f(x + w / 3)} ${f(y - h / 2)} L ${f(x + w / 2)} ${f(y)} L ${f(x + w / 3)} ${f(y + h / 2)} L ${f(x - w / 3)} ${f(y + h / 2)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
+    out += hex(pc - tw * 0.2, tTop + H * 0.6, tw * 0.26, H * 0.15) + hex(pc + tw * 0.2, tTop + H * 0.6, tw * 0.26, H * 0.15);
+    out += hex(pc, tTop + H * 0.78, tw * 0.34, H * 0.15);
+    if (p.reflect) out += streak(pc - tw * 0.36, tTop + 6, tw * 0.4, H * 0.36);
+  }
+  const arm = (sx, ang) => g(`translate(${f(sx * (tw / 2 - 2) + cx)} ${f(tTop + 14)}) rotate(${f(-sx * ang)})`,
+    rect(-7, -4, 14, s.arm + 4, 7, p.under, p.line, 2.5) +
+    rect(-9, s.arm * 0.4, 18, s.arm * 0.5, 6, p.plate, p.line, 2.5) + seam(p, -1, s.arm * 0.48, s.arm * 0.3) +
+    circ(0, s.arm + 4, 9.5, p.under, p.line) + g(`scale(${sx} 1)`, pauldron2(p, false)));
+  if (turn > 0) out = arm(1, armR) + out;
+  out += arm(-1, armL);
+  if (!(turn > 0)) out += arm(1, armR);
+  out += ell(cx, tTop + 2, R * 0.42, 7, p.under, p.line, 2.5);
+  out += helmetArmorFront(p, id, R, hy, turn, back);
+  return { svg: out, top: hy - R * 1.05, helmetTop: hy - R, hy, tTop, hipY, R, tw };
+}
+
 // ------------------------------------------------------------------ vista frontal / 3-4 / espalda
 export function front(id, s, o = {}) {
   const p = PALETAS[id];
+  if (p.armor2) return frontArmor2(id, p, s, o);
   const turn = o.turn || 0, back = !!o.back;
   const bootH = 18, legL = s.thigh + s.shin;
   const hipY = -(bootH + legL) + 6;
@@ -336,6 +515,7 @@ export const POSE_NOMBRES = {
  */
 export function side(id, s, poseName = 'reposo', o = {}) {
   const p = PALETAS[id];
+  if (p.armor2) return sideArmor2(id, p, s, poseName, o);
   const P = { lean: 0, bob: 0, tilt: 0, armF: 6, armB: -6, legF: [4, 0], legB: [-4, 0], ...POSES[poseName] };
   const bootH = 16, R = s.R, tw = s.sideW;
   const legH = ([t, k]) => s.thigh * Math.cos(rad(t)) + s.shin * Math.cos(rad(t - k));

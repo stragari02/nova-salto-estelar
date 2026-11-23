@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { f, rect, circ, g, text, defs as defsNova, side, front, PROPORCIONES, ALTURA_JUEGO, PALETAS } from '../personajePrincipal/nova-arte.mjs';
-import { defsPowerups, PALETA_PU, objetoTraje, objetoCampo, objetoEco, eco, campo, piezaPeto, piezaHombro, piezaGuante, piezaRodilla, piezaCasco } from './powerups-arte.mjs';
+import { defsPowerups, PALETA_PU, objetoTraje, objetoCampo, objetoEco, eco, ecoX2, campo, piezaPeto, piezaHombro, piezaGuante, piezaRodilla, piezaCasco } from './powerups-arte.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const BG = '#f4f2fb', NIGHT = '#120d33';
@@ -210,6 +210,56 @@ function hojaTamanos() {
   return doc(1500, 720, 'Power-ups — Tamaño en el juego', 'Sobre la cuadrícula de tiles, junto a Nova', body);
 }
 
+// ------------------------------------------------------------------ 07 propuesta v2: traje y ECO ×2
+function hojaPropuestaV2() {
+  const sc = scB();
+  let body = night(40, 130, 1400, 470);
+  const g0 = 130 + 470 - 46;
+  body += text(64, 168, 'Actual', 16, '#b8b0e0', 'font-weight="700"');
+  body += place(side('combate', B, 'reposo', { noShadow: true }), 140, g0, sc);
+  body += rect(250, 150, 2, 420, 1, '#3a2f7a');
+  body += text(280, 168, 'Propuesta v2', 16, '#7ff6ff', 'font-weight="700"');
+  const views = [
+    [front('combate2', B, { noShadow: true }), 'Frente'],
+    [front('combate2', B, { turn: 0.6, noShadow: true }), '3/4'],
+    [front('combate2', B, { back: true, noShadow: true }), 'Espalda'],
+    [side('combate2', B, 'reposo', { noShadow: true }), 'Perfil'],
+    [side('combate2', B, 'correr1', { noShadow: true }), 'Correr'],
+    [side('combate2', B, 'salto', { noShadow: true }), 'Salto'],
+  ];
+  views.forEach(([fig, n], i) => {
+    const x = 360 + i * 178;
+    body += place(fig, x, g0, sc);
+    body += label(x, 130 + 470 - 16, n, 16, '#ffffff');
+  });
+  // fila 2: traje negro v2 + ECO ×2
+  body += night(40, 620, 1400, 440);
+  const g1 = 620 + 440 - 46;
+  const se = (28 * ZOOM) / 68, se2 = (32 * ZOOM) / 75;
+  body += text(64, 658, 'ECO actual', 16, '#b8b0e0', 'font-weight="700"');
+  body += place(eco({ frame: 0 }), 150, g1 - 60, se);
+  body += rect(260, 640, 2, 400, 1, '#3a2f7a');
+  body += text(290, 658, 'ECO ×2 (propuesta)', 16, '#7ff6ff', 'font-weight="700"');
+  body += place(ecoX2({ frame: 0 }), 380, g1 - 60, se2) + label(380, g1 + 30, 'Flota', 15, '#ffffff');
+  body += place(ecoX2({ estado: 'dispara' }), 580, g1 - 60, se2) + label(580, g1 + 30, 'Dispara (×2)', 15, '#ffffff');
+  body += place(side('combateNegro2', B, 'reposo', { noShadow: true }), 900, g1, sc);
+  body += place(ecoX2({ frame: 1 }), 805, g1 - 215, se2);
+  body += label(880, g1 + 30, 'Traje negro v2 + ECO ×2', 15, '#ffffff');
+  body += place(side('combateNegro2', B, 'correr2', { noShadow: true }), 1240, g1, sc);
+  body += place(ecoX2({ estado: 'dispara' }), 1145, g1 - 215, se2);
+  for (const [dx, dy] of [[100, -258], [150, -270], [100, -235], [150, -220]]) body += circ(1145 + dx, g1 + dy, 9, 'url(#pu-glow)');
+  body += label(1230, g1 + 30, 'Dos disparos a la vez', 15, '#ffffff');
+  body += card(40, 1080, 1400, 170);
+  body += text(64, 1116, 'Propuesta v2', 20, '#1c2350', 'font-weight="800"');
+  body += notes(70, 1150, [
+    'Traje: placas blancas sobre un mono negro que se ve en cuello, codos, cintura y rodillas; hombreras grandes, peto segmentado',
+    'y placas abdominales hexagonales; antebrazos, muslos y espinillas con costuras de luz cian; botas blancas con suela negra gruesa.',
+    'Casco blanco con visor negro grande y luz cian bajo el visor. Mochila más compacta. Con ECO: el mismo traje en negro metálico.',
+    'ECO ×2: caparazón por capas con bordes cian, ojos-rendija en ángulo, brazos más grandes con anillos de luz; dispara con los dos.',
+  ], 14);
+  return doc(1480, 1290, 'Propuesta v2 — Traje de combate y ECO ×2', 'Más parecidos a las referencias · pendiente de aprobación', body);
+}
+
 const files = {
   '01-objetos.svg': hojaObjetos(),
   '02-traje-combate.svg': hojaTraje(),
@@ -217,5 +267,6 @@ const files = {
   '04-eco.svg': hojaEco(),
   '05-campo-fuerza.svg': hojaCampo(),
   '06-tamanos.svg': hojaTamanos(),
+  '07-propuesta-v2.svg': hojaPropuestaV2(),
 };
 for (const [n, c] of Object.entries(files)) { writeFileSync(join(DIR, n), c, 'utf8'); console.log('escrito', n); }

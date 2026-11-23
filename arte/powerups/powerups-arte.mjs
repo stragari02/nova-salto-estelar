@@ -130,6 +130,49 @@ export function eco({ estado = 'flota', frame = 0 } = {}) {
   return { svg: o, top: cy - 28 };
 }
 
+/**
+ * ECO ×2 (PROPUESTA, pendiente de aprobación): versión mejorada, más fiel a la referencia.
+ * Caparazón negro brillante por capas con bordes de luz cian, cara oscura con ojos-rendija en ángulo,
+ * dos brazos-cápsula grandes con anillos de luz cian en la punta (los dos disparan) y luces rojas.
+ * Mira a la DERECHA. estado: 'flota' | 'dispara'. frame 0-1.
+ */
+export function ecoX2({ estado = 'flota', frame = 0 } = {}) {
+  const cy = -44 + (frame ? -2 : 0);
+  const shoot = estado === 'dispara';
+  let o = '';
+  // haz de flotación
+  o += `<path d="M -12 ${f(cy + 26)} L 12 ${f(cy + 26)} L 18 -2 L -18 -2 Z" fill="url(#hover-beam)" opacity="${frame ? 0.6 : 0.45}"/>`;
+  // brazo trasero (también dispara): cápsula con anillo de luz
+  const arm = (x, y, rot, front) => g(`translate(${f(x)} ${f(y)}) rotate(${rot})`,
+    ell(0, 0, 17, 10.5, 'url(#eco-pod)', '#05060f', 2.5) +
+    `<path d="M -10 -6 Q 0 -11 10 -6" stroke="${P.cian}" stroke-width="2" fill="none" opacity="${front ? 1 : 0.6}"/>` +
+    rect(-12, 2, 6, 2.4, 1, P.rojo) +
+    ell(14, 0, 4.5, 9, '#03040a', P.cian, 3) + ell(14, 0, 2.5, 6.5, P.cianLuz, null, 0, `opacity="${front ? 0.95 : 0.6}"`));
+  o += arm(-20, cy - 2, shoot ? -6 : 12, false);
+  // cuerpo: cúpula con capas de caparazón
+  o += ell(0, cy, 32, 28, 'url(#eco-body)', '#05060f', 3);
+  for (const [r0, op] of [[26, 0.9], [19, 0.75]]) {
+    o += `<path d="M ${f(-r0)} ${f(cy + 6)} Q ${f(-r0 - 2)} ${f(cy - r0)} ${f(r0 * 0.25)} ${f(cy - r0 - 2)}" stroke="#3e4870" stroke-width="5" fill="none" stroke-linecap="round" opacity="${op}"/>`;
+    o += `<path d="M ${f(-r0 + 2)} ${f(cy + 4)} Q ${f(-r0)} ${f(cy - r0 + 3)} ${f(r0 * 0.2)} ${f(cy - r0)}" stroke="${P.cian}" stroke-width="1.6" fill="none" opacity="${op}"/>`;
+  }
+  // circuitos y luces rojas
+  o += `<path d="M -24 ${f(cy + 12)} L -12 ${f(cy + 12)} L -6 ${f(cy + 18)} L 6 ${f(cy + 18)}" stroke="${P.cian}" stroke-width="2" fill="none"/>`;
+  o += circ(-4, cy - 25, 3, P.rojo) + rect(-22, cy + 16, 6, 2.5, 1, P.rojo) + circ(8, cy - 18, 1.8, P.rojo);
+  // cara: placa oscura con borde de luz y ojos-rendija en ángulo
+  o += ell(13, cy - 2, 18.5, 14, '#03040a', P.cian, 1.8);
+  o += ell(13, cy - 2, 17, 12, 'url(#pu-glow)', null, 0, 'opacity="0.22"');
+  o += `<path d="M 3 ${f(cy - 7)} L 12 ${f(cy - 3)} L 11 ${f(cy + 1)} L 3 ${f(cy - 3)} Z" fill="${P.cianLuz}"/>`;
+  o += `<path d="M 16 ${f(cy - 3)} L 25 ${f(cy - 7)} L 25 ${f(cy - 3)} L 17 ${f(cy + 1)} Z" fill="${P.cianLuz}"/>`;
+  o += ell(-12, cy - 15, 11, 5, '#ffffff', null, 0, 'opacity="0.35"');
+  // brazo delantero
+  o += arm(shoot ? 30 : 25, cy + 14, shoot ? -2 : -10, true);
+  if (shoot) {
+    o += circ(52, cy + 13, 10, 'url(#pu-glow)') + circ(52, cy + 13, 3.8, '#ffffff');
+    o += circ(-2, cy - 6, 8, 'url(#pu-glow)', null, 0, 'opacity="0.8"');
+  }
+  return { svg: o, top: cy - 31 };
+}
+
 /** Robot compañero como objeto: ECO dormido sobre su peana (no se mueve hasta que Nova lo toca). */
 export function objetoEco(frame = 0) {
   const e = eco({ estado: 'duerme' });
