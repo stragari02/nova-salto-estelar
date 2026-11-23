@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA — Jefes</title>
+<style>
+  :root { --bg:#14102e; --card:#1e1946; --ink:#f4f2fb; --muted:#b8b0e0; --accent:#ff3d6e; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", system-ui, sans-serif; }
+  header, main { max-width:1240px; margin:auto; padding:0 16px; }
+  header { padding-top:32px; }
+  h1 { margin:0; font-size:34px; } h1 span { color:var(--accent); }
+  h2 { margin:8px 0 0; font-size:20px; }
+  p.lead { color:var(--muted); max-width:820px; line-height:1.5; }
+  img { width:100%; height:auto; border-radius:16px; display:block; background:#f4f2fb; margin:16px 0 48px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>· jefes del Imperio Gremlin</span></h1>
+  <p class="lead">Aprobado y en el juego: ocho jefes en lugar de tres. Cuatro de fortaleza (uno cada dos mundos),
+  tres de nave y el Rey Gremlin con una segunda fase. Cada uno tiene un momento claro para golpearlo, que se ve en su pose.
+  Se genera con <code>node arte/jefes/generar.mjs</code> a partir de <code>jefes-arte.mjs</code>.</p>
+</header>
+<main>
+  <h2>01 · Jefes de fortaleza</h2><img src="01-fortalezas.svg" alt="Jefes de fortaleza">
+  <h2>02 · Jefes de nave y del castillo</h2><img src="02-naves-castillo.svg" alt="Jefes de nave y del castillo">
+  <h2>03 · Reparto y escala</h2><img src="03-reparto.svg" alt="Reparto de jefes por mundo y escala">
+</main>
+</body>
+</html>

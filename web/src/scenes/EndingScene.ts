@@ -37,7 +37,12 @@ const CREDITS: Line[] = [
   { t: 'img', key: 'garfio-open0' }, { t: 'text', s: 'Garfio' },
   { t: 'img', key: 'bolido-0' }, { t: 'text', s: 'Bólido' },
   { t: 'img', key: 'boss-guardian-0', scale: 1.1 }, { t: 'text', s: 'El Guardián' },
+  { t: 'img', key: 'boss-rodillo-pie', scale: 1.1 }, { t: 'text', s: 'El Rodillo' },
+  { t: 'img', key: 'boss-martillo-pie', scale: 1.1 }, { t: 'text', s: 'El Martillo' },
+  { t: 'img', key: 'boss-espectro-flota', scale: 1.1 }, { t: 'text', s: 'El Espectro' },
   { t: 'img', key: 'boss-capitan-0', scale: 1.1 }, { t: 'text', s: 'El Capitán' },
+  { t: 'img', key: 'boss-almirante-vuelo', scale: 1.1 }, { t: 'text', s: 'El Almirante Jet' },
+  { t: 'img', key: 'boss-tanque-0', scale: 1.1 }, { t: 'text', s: 'El Comandante Tanque' },
   { t: 'img', key: 'boss-rey-0', scale: 1.1 }, { t: 'text', s: 'El Rey Gremlin' }, { t: 'gap' },
   { t: 'head', s: 'Inspirado en' }, { t: 'text', s: 'los grandes juegos de plataformas clásicos' }, { t: 'gap' },
 ];

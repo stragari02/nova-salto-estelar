@@ -11,7 +11,7 @@ import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
 import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, Projectile, ensureEnemyFx } from '../entities/NewEnemies';
 import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
-import { Boss } from '../entities/Boss';
+import { Boss, bossFor } from '../entities/Boss';
 import { Sfx } from '../audio/Sfx';
 import { Music, trackForTheme } from '../audio/Music';
 import { shake } from '../data/settings';
@@ -29,7 +29,6 @@ const CHAR_TILE: Record<string, T> = {
   '~': T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR,
 };
 /** Jefes en el mapa ASCII. */
-const BOSS_CHAR = { X: 'guardian', Y: 'capitan', Z: 'rey' } as const;
 const CARDS = ['star', 'planet', 'rocket'];
 /** Último reto: el Castillo del Rey Gremlin. Al superarlo se ve el final del juego. */
 const FINAL_LEVEL = '8-C';
@@ -236,7 +235,7 @@ export class GameScene extends Phaser.Scene {
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
           case 'F': this.portal = new Portal(this, px, foot); break;
           case 'X': case 'Y': case 'Z':
-            this.boss = new Boss(this, px, foot, BOSS_CHAR[ch]);
+            this.boss = new Boss(this, px, foot, bossFor(ch, parseInt(this.level.id, 10) || 1, this.level.name), parseInt(this.level.id, 10) || 1);
             this.enemies.push(this.boss);
             break;
         }
@@ -805,7 +804,10 @@ export class GameScene extends Phaser.Scene {
       if (e.harmless || p.grabbed) continue;
       if (!overlap(pb, e.body)) continue;
       const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * 0.45);
-      if (fromAbove && e.stompable) {
+      if (fromAbove && e instanceof Boss && e.armored && !e.defeated) {
+        // coraza (el Tanque con la escotilla cerrada): rebota sin hacerle nada
+        e.onStomp(p); p.bounce(this.controls.jump); pb.y = Math.min(pb.y, e.body.y - pb.h);
+      } else if (fromAbove && e.stompable) {
         e.onStomp(p);
         p.bounce(this.controls.jump);
         const n = Math.min(p.stompCombo++, SCORES.stomp.length - 1);

@@ -1,4 +1,4 @@
-{
+﻿{
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "../shared", "../arte/personajePrincipal/nova-arte.mjs", "../arte/enemigos/enemigos-arte.mjs", "../arte/enemigos/mercenarios-arte.mjs", "../arte/portal/portal-arte.mjs", "../arte/trampas/trampas-arte.mjs", "../arte/powerups/powerups-arte.mjs"]
+  "include": ["src", "../shared", "../arte/personajePrincipal/nova-arte.mjs", "../arte/enemigos/enemigos-arte.mjs", "../arte/enemigos/mercenarios-arte.mjs", "../arte/portal/portal-arte.mjs", "../arte/trampas/trampas-arte.mjs", "../arte/jefes/jefes-arte.mjs", "../arte/powerups/powerups-arte.mjs"]
 }

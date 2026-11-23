@@ -167,19 +167,36 @@ Leyenda del mapa ASCII:
 | `=` | Plataforma atravesable | `R` | Baliza intermedia |
 | `[` | Boca de silo (1 tile) | `F` | Portal Estelar (meta) |
 | `{` | Cuerpo de silo (1 tile) | ` ` | Vacío |
-| `L` | Lava (mortal) | `X` | Guardián Gremlin (jefe de fortaleza) |
-| `Y` | Capitán Gremlin (jefe de nave) | `Z` | Rey Gremlin (jefe final) |
+| `L` | Lava (mortal) | `X` | Jefe de fortaleza (según el mundo) |
+| `Y` | Jefe de nave (según el mundo) | `Z` | Rey Gremlin (jefe final) |
 
 **Niveles generados** (`tools/gen-levels.mjs`): todos los retos salvo 1-1 y 1-2. Se encadenan tramos con semilla = id
 del reto; cada tema cambia la mezcla (Marte: pirámides; Europa: témpanos; Titán: mesetas; Saturno: islas de nubes;
 Plutón: huecos y cristales; Jungla: silos con Garfio; Núcleo: lava). Dificultad 1-10 según mundo y posición
-(se ve en la ficha del mapa). **Fortalezas**: +1 grado, interior con techo, lava, pilares, ~1,6× enemigos y el
-Guardián (2 golpes). **Naves**: cubiertas sobre el vacío con Bólidos y el Capitán (3 golpes, dispara).
+(se ve en la ficha del mapa). **Fortalezas**: +1 grado, interior con techo, lava, pilares, ~1,6× enemigos y su
+jefe. **Naves**: cubiertas sobre el vacío con Bólidos y su jefe (ver «Jefes» más abajo).
 **La pantalla avanza sola** (`fisica.json` → `naves`): tras 1,5 s, a 64 + 4 × dificultad px/s, hasta la arena del jefe
 (desde ahí la cámara vuelve a seguir a Nova sin retroceder). El borde izquierdo empuja a Nova; si la empuja contra un
 muro, la aplasta. El bot simula la misma cámara; el contrarreloj de las naves es su recorrido + 10 s + 20 s del jefe.
-**Castillo**: el Rey Gremlin (5 golpes, disparo triple, llama refuerzos). En los niveles con jefe el portal
+**Castillo**: el Rey Gremlin. En los niveles con jefe el portal
 aparece al derrotarlo. El generador valida huecos (≤ 5), escalones (≤ 3) y que haya P, F y 3 fragmentos.
+
+**Jefes** (backlog P2-15; arte en `arte/jefes`, lógica en `web/src/entities/Boss.ts`). Ocho jefes; el carácter del
+nivel (X fortaleza, Y nave, Z castillo) se convierte en el jefe que toca según el mundo (`bossFor`). Todos despiertan
+cuando Nova se acerca a 9 tiles, se quedan en la arena (muro derecho y 13 tiles a la izquierda), parpadean
+invulnerables 1,4 s tras cada golpe (pisotón, plasma o cápsula) y al caer revelan el portal. Cada uno tiene un
+momento claro para golpearlo:
+
+| Jefe | Dónde | Vida | Ataque | Cuándo golpearlo |
+|---|---|---|---|---|
+| Guardián | Fortalezas 1-2 | 2 (M1) / 3 | Camina hacia Nova y salta | Siempre |
+| Rodillo | Fortalezas 3-4 | 3 | Hecho bola con pinchos rueda de pared a pared (a veces saltando) | Mareado 1,4 s tras chocar (hecho bola, el plasma rebota) |
+| Martillo | Fortalezas 5-6 | 3 | Salta hacia Nova; al caer, dos ondas de choque por el suelo | Siempre; mejor quieto 0,8 s tras el golpe |
+| Espectro | Fortalezas 7-8 | 3 (M7) / 4 | Se desvanece, reaparece en otro punto y lanza 3 orbes (5 con poca vida) | Visible (al reaparecer) |
+| Capitán | Naves 1-3 | 3 | Persigue, salta y dispara (ráfagas de 2 en el mundo 3) | Siempre |
+| Almirante Jet | Naves 4-6 y flotas del Núcleo | 3 | Vuela soltando 3 bombas que rebotan (4 desde el mundo 6) y aterriza agotado 2,2 s | Agotado (o con plasma en vuelo: cae) |
+| Comandante Tanque | Naves 7 y tanques del Núcleo | 4 | Morteros en arco; con 2 de vida embiste | Escotilla abierta (cada 2 disparos); plasma y pisotones a la coraza no le hacen nada |
+| Rey Gremlin | Castillo | 3 + 2 | Fase 1: disparo triple y refuerzos. Fase 2 (sin capa): salta, ondas dobles y escombros del techo (su sombra avisa) | Siempre (salvo en la transición) |
 
 **Bot de pruebas** (`tools/bot-niveles.mjs`): con la misma física del juego (TileWorld + `fisica.json`) busca un
 camino hasta el Portal (o la arena del jefe) con Nova pequeña y grande, probando correr, caminar y saltos cada 0,1 s.
@@ -369,8 +386,8 @@ Todas avisan antes de hacer daño; el campo de fuerza protege de todas. Las tram
 |---|---|---|---|
 | **Espectro** | Fantasma | Holograma que se acerca cuando no lo miras | Invencibilidad |
 | **Meteoro** | Bloque aplastador | Prensa que cae cuando pasas debajo (trampa de fortaleza) | Esquivar |
-| **Jefes Gremlin** (7) | Jefes de las naves | Uno por mundo, al final de la nave | 3 pisotones |
-| **Rey Gremlin** | Jefe final | Mundo 8 | Fase final especial |
+| **Jefes Gremlin** (7) | Jefes de fortalezas y naves | Cambian cada pocos mundos (ver «Jefes») | 2-4 golpes en su momento vulnerable |
+| **Rey Gremlin** | Jefe final | Mundo 8 | Dos fases |
 
 ### 3.4 Monedas y objetos
 | Objeto | Función |
