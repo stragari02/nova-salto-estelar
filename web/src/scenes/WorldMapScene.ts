@@ -3,7 +3,7 @@ import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
 import { WORLDS, NodeData, getLevel, findNode } from '../data/levels';
-import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements } from '../data/save';
+import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards } from '../data/save';
 import { getRun } from '../data/run';
 import { txt, panel } from '../ui/ui';
 import { MAP_W, MAP_H } from '../art/MapArt';
@@ -41,6 +41,7 @@ export class WorldMapScene extends Phaser.Scene {
   private card!: {
     name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text; req: Phaser.GameObjects.Text; worldTitle: Phaser.GameObjects.Text;
     info: Phaser.GameObjects.Text[]; logs: Phaser.GameObjects.Text[]; logTimes: Phaser.GameObjects.Text[];
+    cards: Phaser.GameObjects.Image[]; cardsLabel: Phaser.GameObjects.Text;
     thumb: Phaser.GameObjects.Graphics; soon: Phaser.GameObjects.Text;
   };
   private leaving = false;
@@ -216,7 +217,10 @@ export class WorldMapScene extends Phaser.Scene {
     fix(txt(this, 656, top, 'ÚLTIMOS LOGROS', 11, '#ffc21f'));
     const logs = [0, 1, 2].map(i => fix(txt(this, 656, top + 18 + i * 25, '', 12, '#ffffff', { strokeThickness: 0 })));
     const logTimes = [0, 1, 2].map(i => fix(txt(this, 924, top + 20 + i * 25, '', 10.5, '#8a84aa', { strokeThickness: 0 }).setOrigin(1, 0)));
-    this.card = { name, type, req, worldTitle, info, logs, logTimes, thumb, soon };
+    // tarjetas ganadas al cruzar el portal (cuadradas, la más reciente a la izquierda)
+    const cardsLabel = fix(txt(this, 656, top + 104, 'TARJETAS', 11, '#7ff6ff'));
+    const cards = [0, 1, 2, 3, 4].map(i => fix(this.add.image(752 + i * 34, top + 110, 'card-star').setScale(0.62).setVisible(false)));
+    this.card = { name, type, req, worldTitle, info, logs, logTimes, thumb, soon, cards, cardsLabel };
   }
 
   private drawThumb(nd: NodeData, unlocked: boolean) {
@@ -282,6 +286,9 @@ export class WorldMapScene extends Phaser.Scene {
     const logs = recentAchievements(n.data.id, 3);
     c.logs.forEach((t, k) => t.setText(logs[k] ? `• ${logs[k].text}` : k === 0 ? 'Aún no hay logros en este reto' : '').setColor(logs[k] ? '#ffffff' : '#8a84aa'));
     c.logTimes.forEach((t, k) => t.setText(logs[k] ? this.ago(logs[k].t) : ''));
+    const won = recentCards(n.data.id, c.cards.length);
+    c.cards.forEach((img, k) => { img.setVisible(!!won[k]); if (won[k]) img.setTexture(`card-${won[k]}`); });
+    c.cardsLabel.setText(won.length ? 'TARJETAS' : 'TARJETAS  —').setColor(won.length ? '#7ff6ff' : '#8a84aa');
     this.drawThumb(n.data, unlocked);
   }
 

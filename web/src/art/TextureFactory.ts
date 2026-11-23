@@ -235,8 +235,11 @@ function makeItems() {
   tex('beacon-off', 24, 72, c => drawBeacon(c, false));
   tex('beacon-on', 24, 72, c => drawBeacon(c, true));
   // (El Portal Estelar se genera en PortalSprites.ts a partir de arte/portal.)
-  for (const k of ['star', 'planet', 'rocket'] as const) tex(`card-${k}`, 44, 56, c => drawCard(c, k));
+  for (const k of ['star', 'planet', 'rocket'] as const) tex(`card-${k}`, CARD_SIZE, CARD_SIZE, c => drawCard(c, k));
 }
+
+/** Tarjetas del portal: cuadradas (lado igual) con el borde redondeado. */
+export const CARD_SIZE = 48;
 
 function drawBeacon(c: Ctx, on: boolean) {
   c.fillStyle = '#8a92c0'; c.fillRect(10, 14, 4, 56);
@@ -249,18 +252,24 @@ function drawBeacon(c: Ctx, on: boolean) {
 }
 
 function drawCard(c: Ctx, kind: 'star' | 'planet' | 'rocket') {
-  rr(c, 1, 1, 42, 54, 6); c.fillStyle = lg(c, 0, 0, 0, 56, [[0, '#ffffff'], [1, '#c8d0ff']]); c.fill();
-  c.strokeStyle = '#3a3470'; c.lineWidth = 2; c.stroke();
-  if (kind === 'star') { star(c, 22, 28, 15, 7); c.fillStyle = lg(c, 0, 12, 0, 44, [[0, '#fff07a'], [1, '#ff8a1f']]); c.fill(); c.strokeStyle = '#7a3b00'; c.stroke(); }
+  const S = CARD_SIZE, m = S / 2;
+  // cuadrado con el borde redondeado: marco oscuro, borde cian y fondo claro
+  rr(c, 1.5, 1.5, S - 3, S - 3, 11); c.fillStyle = '#3a3470'; c.fill();
+  rr(c, 4, 4, S - 8, S - 8, 9); c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#ffffff'], [1, '#c8d0ff']]); c.fill();
+  c.strokeStyle = '#7ff6ff'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.7)'; rr(c, 8, 7, S - 22, 4, 2); c.fill();   // brillo
+  c.save(); c.translate(m - 22, m - 26);   // los iconos se dibujaron para 44×52: se centran en el cuadrado
+  if (kind === 'star') { star(c, 22, 26, 14, 6.5); c.fillStyle = lg(c, 0, 12, 0, 40, [[0, '#fff07a'], [1, '#ff8a1f']]); c.fill(); c.strokeStyle = '#7a3b00'; c.lineWidth = 2; c.stroke(); }
   if (kind === 'planet') {
-    circle(c, 22, 28, 11, lg(c, 0, 17, 0, 39, [[0, '#7ff6ff'], [1, '#1d3fd6']]));
-    c.strokeStyle = '#b04cff'; c.lineWidth = 3; c.beginPath(); c.ellipse(22, 28, 18, 5, -0.35, 0, Math.PI * 2); c.stroke();
+    circle(c, 22, 26, 10, lg(c, 0, 16, 0, 36, [[0, '#7ff6ff'], [1, '#1d3fd6']]));
+    c.strokeStyle = '#b04cff'; c.lineWidth = 3; c.beginPath(); c.ellipse(22, 26, 16, 4.5, -0.35, 0, Math.PI * 2); c.stroke();
   }
   if (kind === 'rocket') {
-    c.fillStyle = '#ff4c6d'; c.beginPath(); c.moveTo(22, 10); c.quadraticCurveTo(32, 22, 28, 38); c.lineTo(16, 38); c.quadraticCurveTo(12, 22, 22, 10); c.fill();
-    circle(c, 22, 24, 4, '#7ff6ff');
-    c.fillStyle = '#ffc21f'; c.beginPath(); c.moveTo(17, 39); c.lineTo(22, 48); c.lineTo(27, 39); c.fill();
+    c.fillStyle = '#ff4c6d'; c.beginPath(); c.moveTo(22, 12); c.quadraticCurveTo(31, 22, 27.5, 35); c.lineTo(16.5, 35); c.quadraticCurveTo(13, 22, 22, 12); c.fill();
+    circle(c, 22, 23, 3.6, '#7ff6ff');
+    c.fillStyle = '#ffc21f'; c.beginPath(); c.moveTo(17.5, 36); c.lineTo(22, 43); c.lineTo(26.5, 36); c.fill();
   }
+  c.restore();
 }
 
 // ------------------------------------------------------------------ Tiles

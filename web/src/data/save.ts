@@ -6,6 +6,8 @@ export interface LevelRecord {
   bestScore: number;
   /** Logros conseguidos en este reto, del más reciente al más antiguo (t = fecha en ms). */
   log?: { t: number; text: string }[];
+  /** Tarjetas ganadas al cruzar el portal ('star' | 'planet' | 'rocket'), la más reciente primero. */
+  cards?: string[];
 }
 
 export interface SaveData {
@@ -77,6 +79,11 @@ export function nodeUnlocked(requires: string[]): boolean {
 /** Los últimos n logros de un reto (más reciente primero). */
 export function recentAchievements(id: string, n = 3) {
   return (levelRecord(id).log ?? []).slice(0, n);
+}
+
+/** Las últimas n tarjetas ganadas en un reto (más reciente primero). */
+export function recentCards(id: string, n = 5) {
+  return (levelRecord(id).cards ?? []).slice(0, n);
 }
 
 export function resetSave() { cache = fresh(); persist(); }

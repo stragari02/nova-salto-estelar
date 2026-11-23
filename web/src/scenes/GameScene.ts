@@ -801,6 +801,8 @@ export class GameScene extends Phaser.Scene {
       fragments: prev.fragments.map((v, i) => v || this.attempt.fragments[i]) as [boolean, boolean, boolean],
       bestScore: Math.max(prev.bestScore, this.run.score),
       log: [...(prev.log ?? [])],
+      // tarjeta ganada al cruzar el portal (se muestran en el mapa, en "Últimos logros")
+      cards: [this.resultCard, ...(prev.cards ?? [])].slice(0, 10),
     };
     // Logros nuevos de esta partida (se muestran en el mapa: los 3 últimos de cada reto)
     const now = Date.now();
