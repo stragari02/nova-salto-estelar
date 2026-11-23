@@ -55,6 +55,8 @@ export const ALTURA_JUEGO = { pequena: 40, potenciada: 64 };
 export const PROPORCIONES = {
   potenciada: { R: 42, torsoH: 74, torsoW: 60, sideW: 46, thigh: 24, shin: 24, arm: 46, panel: 1, shaft: 9 },
   pequena:    { R: 40, torsoH: 52, torsoW: 52, sideW: 42, thigh: 14, shin: 13, arm: 30, panel: 0.6, shaft: 4 },
+  // Traje de combate v2: proporciones más adultas, como el modelo (casco más pequeño, piernas y brazos largos)
+  armadura:   { R: 31, torsoH: 80, torsoW: 66, sideW: 44, thigh: 34, shin: 32, arm: 56, panel: 1, shaft: 10 },
 };
 
 // ------------------------------------------------------------------ utilidades SVG
@@ -95,6 +97,7 @@ function defs() {
     <linearGradient id="visor-${id}" x1="0" y1="0" x2="0.35" y2="1">
       <stop offset="0" stop-color="${p.visorA}"/><stop offset="1" stop-color="${p.visorB}"/></linearGradient>
     <radialGradient id="glow-${id}"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0.15"/></radialGradient>
+    <radialGradient id="vglow-${id}" cx="0.6" cy="0.55" r="0.55"><stop offset="0" stop-color="${p.glow}" stop-opacity="0.9"/><stop offset="0.45" stop-color="${p.accent}" stop-opacity="0.3"/><stop offset="1" stop-color="${p.visorB}" stop-opacity="0"/></radialGradient>
     <linearGradient id="nebula-${id}" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${p.visorB}"/><stop offset="0.45" stop-color="${p.visorA}"/><stop offset="1" stop-color="#1a0f3d"/></linearGradient>`;
   }
@@ -267,13 +270,30 @@ function pauldron2(p, back) {
   return `<path d="M -13 8 Q -15 -10 2 -12 Q 17 -12 16 6 Q 8 13 -13 8 Z" fill="${fill}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>` +
     (back ? '' : ell(-3, -5, 6, 3, '#ffffff', null, 0, 'opacity="0.65"') + (p.reflect ? streak(-10, -10, 16, 16) : ''));
 }
-/** Casco v2 de perfil: blanco, visor negro grande que envuelve el frente, disco lateral y luz cian en la barbilla. */
+/**
+ * Visor negro translúcido con luz cian: resplandor cian al fondo, cristal negro semitransparente encima,
+ * una línea de luz (HUD) que lo cruza, reflejo blanco y borde cian.
+ */
+function visorTrans(p, id, d, R, hudY, x0, x1) {
+  const cid = `vt${++clipN}`;
+  let o = `<clipPath id="${cid}"><path d="${d}"/></clipPath>`;
+  let inner = `<path d="${d}" fill="url(#vglow-${id})"/>`;
+  inner += `<path d="${d}" fill="${p.visorB}" opacity="0.8"/>`;
+  inner += rect(x0, hudY - R * 0.025, x1 - x0, R * 0.05, 1, p.glow, null, 0, 'opacity="0.85"');
+  inner += rect(x0, hudY + R * 0.1, (x1 - x0) * 0.55, R * 0.025, 1, p.accent, null, 0, 'opacity="0.6"');
+  o += `<g clip-path="url(#${cid})">${inner}</g>`;
+  o += `<path d="${d}" fill="none" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  o += `<path d="${d}" fill="none" stroke="${p.accent}" stroke-width="1.3" stroke-linejoin="round" opacity="0.85" transform="translate(0 0)"/>`;
+  return o;
+}
+
+/** Casco v2 de perfil: blanco, visor negro translúcido con luz cian, disco lateral, luz en la barbilla y collarín. */
 function helmetArmorSide(p, id, R) {
   let o = circ(0, 0, R, `url(#shell-${id})`, p.line, 3.5);
-  o += `<path d="M ${f(R * 0.02)} ${f(-R * 0.52)} Q ${f(R * 0.86)} ${f(-R * 0.6)} ${f(R * 0.99)} ${f(-R * 0.06)} Q ${f(R * 0.97)} ${f(R * 0.42)} ${f(R * 0.5)} ${f(R * 0.44)} ` +
-    `L ${f(R * 0.04)} ${f(R * 0.44)} Q ${f(-R * 0.08)} 0 ${f(R * 0.02)} ${f(-R * 0.52)} Z" fill="url(#visor-${id})" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  const d = `M ${f(R * 0.02)} ${f(-R * 0.52)} Q ${f(R * 0.86)} ${f(-R * 0.6)} ${f(R * 0.99)} ${f(-R * 0.06)} Q ${f(R * 0.97)} ${f(R * 0.42)} ${f(R * 0.5)} ${f(R * 0.44)} ` +
+    `L ${f(R * 0.04)} ${f(R * 0.44)} Q ${f(-R * 0.08)} 0 ${f(R * 0.02)} ${f(-R * 0.52)} Z`;
+  o += visorTrans(p, id, d, R, -R * 0.02, -R * 0.1, R);
   o += `<path d="M ${f(R * 0.16)} ${f(-R * 0.36)} Q ${f(R * 0.62)} ${f(-R * 0.46)} ${f(R * 0.84)} ${f(-R * 0.16)}" stroke="#ffffff" stroke-width="${f(R * 0.07)}" fill="none" stroke-linecap="round" opacity="0.45"/>`;
-  o += ell(R * 0.66, R * 0.12, R * 0.12, R * 0.2, '#ffffff', null, 0, 'opacity="0.12"');
   o += circ(-R * 0.26, R * 0.02, R * 0.22, p.plate, p.line, 2.5) + circ(-R * 0.26, R * 0.02, R * 0.11, p.under);
   o += rect(R * 0.42, R * 0.52, R * 0.32, R * 0.08, 2, p.accent);
   if (p.reflect) o += streak(-R * 0.75, -R * 0.8, R * 0.7, R * 0.75);
@@ -287,8 +307,9 @@ function helmetArmorFront(p, id, R, hy, turn = 0, back = false) {
   o += circ(0, hy, R, `url(#shell-${id})`, p.line, 3.5);
   if (back) return o + `<path d="M ${f(-R * 0.7)} ${f(hy + R * 0.1)} Q 0 ${f(hy - R * 0.3)} ${f(R * 0.7)} ${f(hy + R * 0.1)}" fill="none" stroke="${p.shade}" stroke-width="3"/>`;
   const w = R * 0.82 * (1 - turn * 0.25);
-  o += `<path d="M ${f(vx - w)} ${f(hy - R * 0.4)} Q ${f(vx)} ${f(hy - R * 0.62)} ${f(vx + w)} ${f(hy - R * 0.4)} L ${f(vx + w * 0.92)} ${f(hy + R * 0.22)} Q ${f(vx + w * 0.6)} ${f(hy + R * 0.5)} ${f(vx)} ${f(hy + R * 0.52)} ` +
-    `Q ${f(vx - w * 0.6)} ${f(hy + R * 0.5)} ${f(vx - w * 0.92)} ${f(hy + R * 0.22)} Z" fill="url(#visor-${id})" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
+  const d = `M ${f(vx - w)} ${f(hy - R * 0.4)} Q ${f(vx)} ${f(hy - R * 0.62)} ${f(vx + w)} ${f(hy - R * 0.4)} L ${f(vx + w * 0.92)} ${f(hy + R * 0.22)} Q ${f(vx + w * 0.6)} ${f(hy + R * 0.5)} ${f(vx)} ${f(hy + R * 0.52)} ` +
+    `Q ${f(vx - w * 0.6)} ${f(hy + R * 0.5)} ${f(vx - w * 0.92)} ${f(hy + R * 0.22)} Z`;
+  o += visorTrans(p, id, d, R, hy - R * 0.02, vx - w, vx + w);
   o += `<path d="M ${f(vx - w * 0.7)} ${f(hy - R * 0.3)} Q ${f(vx - w * 0.2)} ${f(hy - R * 0.44)} ${f(vx + w * 0.3)} ${f(hy - R * 0.4)}" stroke="#ffffff" stroke-width="${f(R * 0.07)}" fill="none" stroke-linecap="round" opacity="0.45"/>`;
   o += rect(vx - R * 0.16, hy + R * 0.62, R * 0.32, R * 0.08, 2, p.accent);
   if (p.reflect) o += streak(-R * 0.7, hy - R * 0.9, R * 0.6, R * 0.6);
@@ -316,7 +337,8 @@ function sideArmor2(id, p, s, poseName, o) {
   };
   const arm = (a, back) => g(`translate(${f(tw * 0.08)} ${f(tTop + 14)}) rotate(${f(-a)})`,
     rect(-7, -4, 14, s.arm + 4, 7, p.under, p.line, 2.5) +
-    rect(-9, s.arm * 0.4, 18, s.arm * 0.5, 6, back ? p.shade : p.plate, p.line, 2.5) + (back ? '' : seam(p, 1.5, s.arm * 0.48, s.arm * 0.3)) +
+    rect(-8, s.arm * 0.08, 16, s.arm * 0.24, 5, back ? p.shade : p.plate, p.line, 2.2) +          // placa del brazo (bíceps)
+    rect(-9, s.arm * 0.42, 18, s.arm * 0.48, 6, back ? p.shade : p.plate, p.line, 2.5) + (back ? '' : seam(p, 1.5, s.arm * 0.5, s.arm * 0.3)) +
     circ(0, s.arm + 4, 9.5, p.under, p.line) + circ(-3, s.arm + 1, 2.5, '#ffffff', null, 0, 'opacity="0.25"') +
     pauldron2(p, back));
 
@@ -340,10 +362,13 @@ function sideArmor2(id, p, s, poseName, o) {
   up += rect(-tw * 0.06, tTop + H * 0.57, tw * 0.5, H * 0.12, 4, p.plate, p.line, 2);
   up += rect(-tw * 0.02, tTop + H * 0.72, tw * 0.44, H * 0.1, 4, p.plate, p.line, 2);
   up += rect(-tw * 0.3, hipY - 9, tw * 0.74, 11, 5, p.plate, p.line, 2.5);
+  // placa hexagonal de la cadera
+  up += `<path d="M ${f(tw * 0.02)} ${f(hipY - 16)} L ${f(tw * 0.14)} ${f(hipY - 22)} L ${f(tw * 0.3)} ${f(hipY - 16)} L ${f(tw * 0.3)} ${f(hipY - 4)} L ${f(tw * 0.14)} ${f(hipY + 2)} L ${f(tw * 0.02)} ${f(hipY - 4)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
   if (p.reflect) up += streak(-tw * 0.3, tTop + 6, tw * 0.5, H * 0.38);
   else up += ell(tw * 0.05, tTop + 10, tw * 0.22, 3.5, '#ffffff', null, 0, 'opacity="0.7"');
-  // cuello negro y casco
+  // cuello negro con collarín blanco y casco
   up += ell(2, tTop + 2, tw * 0.32, 6, p.under, p.line, 2.5);
+  up += `<path d="M ${f(-tw * 0.3)} ${f(tTop + 4)} Q ${f(-tw * 0.3)} ${f(tTop - 6)} ${f(-tw * 0.1)} ${f(tTop - 7)} L ${f(tw * 0.34)} ${f(tTop - 7)} Q ${f(tw * 0.46)} ${f(tTop - 4)} ${f(tw * 0.44)} ${f(tTop + 4)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
   up += g(`translate(4 ${f(hy)}) rotate(${f(P.tilt)})`, helmetArmorSide(p, id, R));
   up += arm(P.armF, false);
   out += g(`rotate(${f(P.lean)} 0 ${f(hipY)})`, up);
@@ -368,7 +393,9 @@ function frontArmor2(id, p, s, o) {
     out += rect(lx - 8, hipY + s.thigh - 3, 16, 11, 5, p.plate, p.line, 2.5);
     out += bootArmorFront(p, lx, bootH + s.shaft);
   }
-  out += rect(-tw / 2 + cx, tTop, tw, H, 18, p.under, p.line, 3);
+  // torso en V (hombros anchos, cintura estrecha), mono negro
+  out += `<path d="M ${f(cx - tw * 0.56)} ${f(tTop + 6)} Q ${f(cx - tw * 0.56)} ${f(tTop - 2)} ${f(cx - tw * 0.44)} ${f(tTop - 2)} L ${f(cx + tw * 0.44)} ${f(tTop - 2)} Q ${f(cx + tw * 0.56)} ${f(tTop - 2)} ${f(cx + tw * 0.56)} ${f(tTop + 6)} ` +
+    `L ${f(cx + tw * 0.36)} ${f(tTop + H)} L ${f(cx - tw * 0.36)} ${f(tTop + H)} Z" fill="${p.under}" stroke="${p.line}" stroke-width="3" stroke-linejoin="round"/>`;
   if (back) {
     // mochila compacta en la espalda
     const bw = tw * 0.7, bh = H * 0.62, by = tTop + 8;
@@ -385,13 +412,18 @@ function frontArmor2(id, p, s, o) {
     out += rect(pc - 7, tTop + 10, 14, 3, 1.5, p.accent);
     // placas abdominales hexagonales
     const hex = (x, y, w, h) => `<path d="M ${f(x - w / 2)} ${f(y)} L ${f(x - w / 3)} ${f(y - h / 2)} L ${f(x + w / 3)} ${f(y - h / 2)} L ${f(x + w / 2)} ${f(y)} L ${f(x + w / 3)} ${f(y + h / 2)} L ${f(x - w / 3)} ${f(y + h / 2)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
-    out += hex(pc - tw * 0.2, tTop + H * 0.6, tw * 0.26, H * 0.15) + hex(pc + tw * 0.2, tTop + H * 0.6, tw * 0.26, H * 0.15);
-    out += hex(pc, tTop + H * 0.78, tw * 0.34, H * 0.15);
+    // columna central de placas hexagonales, dos placas a los lados de la cadera y placa de la ingle
+    out += hex(pc, tTop + H * 0.6, tw * 0.3, H * 0.14) + hex(pc, tTop + H * 0.77, tw * 0.3, H * 0.14);
+    out += hex(pc - tw * 0.3, tTop + H * 0.8, tw * 0.2, H * 0.16) + hex(pc + tw * 0.3, tTop + H * 0.8, tw * 0.2, H * 0.16);
+    out += `<path d="M ${f(pc - tw * 0.14)} ${f(tTop + H * 0.9)} L ${f(pc + tw * 0.14)} ${f(tTop + H * 0.9)} L ${f(pc + tw * 0.08)} ${f(tTop + H + 6)} L ${f(pc - tw * 0.08)} ${f(tTop + H + 6)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`;
+    // collarín blanco
+    out += `<path d="M ${f(pc - tw * 0.3)} ${f(tTop + 4)} Q ${f(pc - tw * 0.3)} ${f(tTop - 6)} ${f(pc - tw * 0.16)} ${f(tTop - 6)} L ${f(pc + tw * 0.16)} ${f(tTop - 6)} Q ${f(pc + tw * 0.3)} ${f(tTop - 6)} ${f(pc + tw * 0.3)} ${f(tTop + 4)} L ${f(pc + tw * 0.12)} ${f(tTop + 2)} L ${f(pc - tw * 0.12)} ${f(tTop + 2)} Z" fill="${p.plate}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
     if (p.reflect) out += streak(pc - tw * 0.36, tTop + 6, tw * 0.4, H * 0.36);
   }
-  const arm = (sx, ang) => g(`translate(${f(sx * (tw / 2 - 2) + cx)} ${f(tTop + 14)}) rotate(${f(-sx * ang)})`,
+  const arm = (sx, ang) => g(`translate(${f(sx * (tw * 0.56 - 4) + cx)} ${f(tTop + 10)}) rotate(${f(-sx * ang)})`,
     rect(-7, -4, 14, s.arm + 4, 7, p.under, p.line, 2.5) +
-    rect(-9, s.arm * 0.4, 18, s.arm * 0.5, 6, p.plate, p.line, 2.5) + seam(p, -1, s.arm * 0.48, s.arm * 0.3) +
+    rect(-8, s.arm * 0.08, 16, s.arm * 0.24, 5, p.plate, p.line, 2.2) +
+    rect(-9, s.arm * 0.42, 18, s.arm * 0.48, 6, p.plate, p.line, 2.5) + seam(p, -1, s.arm * 0.5, s.arm * 0.3) +
     circ(0, s.arm + 4, 9.5, p.under, p.line) + g(`scale(${sx} 1)`, pauldron2(p, false)));
   if (turn > 0) out = arm(1, armR) + out;
   out += arm(-1, armL);

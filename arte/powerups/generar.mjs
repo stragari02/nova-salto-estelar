@@ -219,17 +219,19 @@ function hojaPropuestaV2() {
   body += place(side('combate', B, 'reposo', { noShadow: true }), 140, g0, sc);
   body += rect(250, 150, 2, 420, 1, '#3a2f7a');
   body += text(280, 168, 'Propuesta v2', 16, '#7ff6ff', 'font-weight="700"');
+  // proporciones propias del traje v2, escaladas a la misma altura en el juego (64 px)
+  const A = PROPORCIONES.armadura, scA = (ALTURA_JUEGO.potenciada * ZOOM) / -side('combate2', A, 'reposo', { noShadow: true }).top;
   const views = [
-    [front('combate2', B, { noShadow: true }), 'Frente'],
-    [front('combate2', B, { turn: 0.6, noShadow: true }), '3/4'],
-    [front('combate2', B, { back: true, noShadow: true }), 'Espalda'],
-    [side('combate2', B, 'reposo', { noShadow: true }), 'Perfil'],
-    [side('combate2', B, 'correr1', { noShadow: true }), 'Correr'],
-    [side('combate2', B, 'salto', { noShadow: true }), 'Salto'],
+    [front('combate2', A, { noShadow: true }), 'Frente'],
+    [front('combate2', A, { turn: 0.6, noShadow: true }), '3/4'],
+    [front('combate2', A, { back: true, noShadow: true }), 'Espalda'],
+    [side('combate2', A, 'reposo', { noShadow: true }), 'Perfil'],
+    [side('combate2', A, 'correr1', { noShadow: true }), 'Correr'],
+    [side('combate2', A, 'salto', { noShadow: true }), 'Salto'],
   ];
   views.forEach(([fig, n], i) => {
     const x = 360 + i * 178;
-    body += place(fig, x, g0, sc);
+    body += place(fig, x, g0, scA);
     body += label(x, 130 + 470 - 16, n, 16, '#ffffff');
   });
   // fila 2: traje negro v2 + ECO ×2
@@ -242,10 +244,10 @@ function hojaPropuestaV2() {
   body += text(290, 658, 'ECO ×2 (propuesta)', 16, '#7ff6ff', 'font-weight="700"');
   body += place(ecoX2({ frame: 0 }), 380, g1 - 60, se2) + label(380, g1 + 30, 'Flota', 15, '#ffffff');
   body += place(ecoX2({ estado: 'dispara' }), 580, g1 - 60, se2) + label(580, g1 + 30, 'Dispara (×2)', 15, '#ffffff');
-  body += place(side('combateNegro2', B, 'reposo', { noShadow: true }), 900, g1, sc);
+  body += place(side('combateNegro2', A, 'reposo', { noShadow: true }), 900, g1, scA);
   body += place(ecoX2({ frame: 1 }), 805, g1 - 215, se2);
   body += label(880, g1 + 30, 'Traje negro v2 + ECO ×2', 15, '#ffffff');
-  body += place(side('combateNegro2', B, 'correr2', { noShadow: true }), 1240, g1, sc);
+  body += place(side('combateNegro2', A, 'correr2', { noShadow: true }), 1240, g1, scA);
   body += place(ecoX2({ estado: 'dispara' }), 1145, g1 - 215, se2);
   for (const [dx, dy] of [[100, -258], [150, -270], [100, -235], [150, -220]]) body += circ(1145 + dx, g1 + dy, 9, 'url(#pu-glow)');
   body += label(1230, g1 + 30, 'Dos disparos a la vez', 15, '#ffffff');
@@ -254,7 +256,8 @@ function hojaPropuestaV2() {
   body += notes(70, 1150, [
     'Traje: placas blancas sobre un mono negro que se ve en cuello, codos, cintura y rodillas; hombreras grandes, peto segmentado',
     'y placas abdominales hexagonales; antebrazos, muslos y espinillas con costuras de luz cian; botas blancas con suela negra gruesa.',
-    'Casco blanco con visor negro grande y luz cian bajo el visor. Mochila más compacta. Con ECO: el mismo traje en negro metálico.',
+    'Casco blanco con visor negro translúcido y luz cian por dentro; collarín; proporciones más adultas (casco menor, piernas largas, torso en V).',
+    'Mochila más compacta. Con ECO: el mismo traje en negro metálico.',
     'ECO ×2: caparazón por capas con bordes cian, ojos-rendija en ángulo, brazos más grandes con anillos de luz; dispara con los dos.',
   ], 14);
   return doc(1480, 1290, 'Propuesta v2 — Traje de combate y ECO ×2', 'Más parecidos a las referencias · pendiente de aprobación', body);
