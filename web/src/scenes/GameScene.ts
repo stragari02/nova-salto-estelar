@@ -419,6 +419,8 @@ export class GameScene extends Phaser.Scene {
       if (e instanceof Garfio && !e.exposed) continue;
       const dx = e.cx - p.cx, dy = e.body.y + e.body.h / 2 - pcy;
       if (Math.hypot(dx, dy) < SHIELD_R + Math.min(e.body.w, e.body.h) / 2) {
+        // Jefes: el campo solo protege a Nova (no les quita vida); el jefe rebota hacia atrás
+        if (e instanceof Boss) { e.knock(Math.sign(dx || 1)); continue; }
         e.kill(p.cx);
         this.addScore(200, e.cx, e.body.y);
         this.fx.spark.setParticleTint(0x2fa8ff); this.fx.spark.explode(12, e.cx, e.body.y + e.body.h / 2);

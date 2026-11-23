@@ -205,6 +205,19 @@ export function generateMapArt(scene: Phaser.Scene, themes: string[]) {
     c.fillStyle = '#ff2b6a'; c.fillRect(29, 18, 6, 6);
     c.fillStyle = '#120c34'; c.beginPath(); c.arc(32, 52, 6, Math.PI, 0); c.fill();
   });
+  // Marca de peligro (retos con jefe): placa roja con una calavera robot dibujada
+  tex('map-danger', 20, 20, c => {
+    c.fillStyle = '#7a0a2a'; c.beginPath(); c.arc(10, 10, 9.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = rg(c, 8, 7, 10, [[0, '#ff7a9a'], [1, '#d8204e']]); c.beginPath(); c.arc(10, 10, 8.2, 0, Math.PI * 2); c.fill();
+    // cráneo
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(10, 9, 5, Math.PI, 0); c.lineTo(15, 11); c.lineTo(13, 13); c.lineTo(7, 13); c.lineTo(5, 11); c.closePath(); c.fill();
+    c.fillRect(7.2, 13, 5.6, 2.4);
+    // ojos y dientes
+    c.fillStyle = '#7a0a2a';
+    c.beginPath(); c.arc(8, 10, 1.4, 0, Math.PI * 2); c.arc(12, 10, 1.4, 0, Math.PI * 2); c.fill();
+    c.fillRect(9, 13.4, 0.9, 2); c.fillRect(10.6, 13.4, 0.9, 2);
+  });
   // Bandera plantada (reto completado)
   tex('map-flag', 22, 30, c => {
     c.fillStyle = '#e8ecff'; c.fillRect(3, 2, 2.5, 26);

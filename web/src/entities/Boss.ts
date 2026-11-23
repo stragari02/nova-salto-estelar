@@ -75,9 +75,15 @@ export class Boss extends Enemy {
       if (this.invuln <= 0) this.sprite.setAlpha(1);
     }
 
-    // perseguir a Nova (gira en paredes)
-    if (b.onGround && !p.dead) this.dir = p.cx < this.cx ? -1 : 1;
-    b.vx = this.dir * this.speed;
+    // empujado por el campo de fuerza: retrocede un momento sin perseguir
+    if (this.knockT > 0) {
+      this.knockT -= dt;
+      b.vx *= Math.exp(-dt * 4);
+    } else {
+      // perseguir a Nova (gira en paredes)
+      if (b.onGround && !p.dead) this.dir = p.cx < this.cx ? -1 : 1;
+      b.vx = this.dir * this.speed;
+    }
     b.vy = Math.min(b.vy + GRAVITY * dt, PHYS.maxFall);
     this.scene.world.move(b, dt);
     if (b.hitLeft) this.dir = 1; else if (b.hitRight) this.dir = -1;
@@ -112,6 +118,15 @@ export class Boss extends Enemy {
 
     this.sprite.setTexture(`boss-${this.kind}-${b.onGround && Math.floor(this.animT * 6) % 2 ? 1 : 0}`);
     this.sprite.setFlipX(this.dir < 0);
+  }
+
+  private knockT = 0;
+  /** El campo de fuerza lo empuja hacia atrás (no le quita vida). */
+  knock(dir: number) {
+    if (this.defeated || this.knockT > 0) return;
+    this.knockT = 0.45;
+    this.body.vx = dir * 340;
+    this.body.vy = Math.min(this.body.vy, -260);
   }
 
   private damage() {
