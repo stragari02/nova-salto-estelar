@@ -3,6 +3,8 @@ node_modules/
 web/dist/
 web/.vite/
 *.tsbuildinfo
+# física empaquetada que genera el bot de pruebas al ejecutarse
+tools/.bot-fisica.mjs
 
 # Versión nativa (MonoGame), cuando exista
 native/**/bin/

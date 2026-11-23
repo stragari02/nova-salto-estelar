@@ -3,6 +3,8 @@
 //
 //   node tools/gen-levels.mjs            (genera los que faltan)
 //   node tools/gen-levels.mjs --force    (vuelve a generar todos los automáticos)
+//   Después de generar: node tools/bot-niveles.mjs (comprueba que se pueden terminar) y
+//   node tools/ajustar-contrarreloj.mjs (pone el contrarreloj a partir del recorrido del bot).
 //
 // Cómo se construye un nivel:
 //  · Se encadenan "tramos" (suelo llano, bloques, escalones, huecos, silos con Garfio, plataformas,

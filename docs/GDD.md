@@ -149,6 +149,12 @@ Guardián (2 golpes). **Naves**: cubiertas sobre el vacío con Bólidos y el Cap
 **Castillo**: el Rey Gremlin (5 golpes, disparo triple, llama refuerzos). En los niveles con jefe el portal
 aparece al derrotarlo. El generador valida huecos (≤ 5), escalones (≤ 3) y que haya P, F y 3 fragmentos.
 
+**Bot de pruebas** (`tools/bot-niveles.mjs`): con la misma física del juego (TileWorld + `fisica.json`) busca un
+camino hasta el Portal (o la arena del jefe) con Nova pequeña y grande, probando correr, caminar y saltos cada 0,1 s.
+No simula enemigos: comprueba que el terreno se puede completar. Escribe `tools/bot-informe.json`. **Contrarreloj**
+(`tools/ajustar-contrarreloj.mjs`): `parTime = tiempo del bot × 2,3 + 12 s (+20 s con jefe)`, redondeado a 5 s.
+Orden tras regenerar niveles: `gen-levels` → `bot-niveles` → `ajustar-contrarreloj`.
+
 **Progresión de dificultad**: la dificultad sube de forma continua con la posición del reto en el juego (1 → 90),
 `d = progreso^0,85` (+0,07 fortalezas, +0,04 naves). Enemigos por nivel = longitud × (0,035 + 0,045·d) × tipo
 (fortaleza ×1,4, castillo ×1,5, nave ×1,1): de ~7 al principio a ~19 al final (fortalezas 9 → 26, castillo 29).

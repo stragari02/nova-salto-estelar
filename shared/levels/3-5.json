@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 4,
   "time": 300,
-  "parTime": 100,
+  "parTime": 60,
   "music": "oceano",
   "rows": [
     "                                                                                                                                                                                                          ",
