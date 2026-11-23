@@ -25,6 +25,9 @@ export interface SaveData {
   endingSeen?: boolean;
   /** Retos abiertos por un atajo entre mundos (Portal de salto de una sala bonus). */
   warps?: string[];
+  /** Mapa animado: retos cuyo desbloqueo ya se animó y mundos cuyo «¡completado!» ya se celebró. */
+  seenUnlocked?: string[];
+  seenWorlds?: number[];
 }
 
 const KEY = 'nova-salto-estelar-save';

@@ -79,10 +79,14 @@ export async function rasterizeNova(scene: Phaser.Scene): Promise<void> {
     const fig = side('estandar', s, 'reposo', { noBob: true, noShadow: true });
     const scale = targetH / -fig.top;
     const W = Math.ceil(targetH * 0.8) + 8, H = targetH + 10;
-    if (!scene.textures.exists('nova-map')) {
-      jobs.push(loadSvg(frameSVG(fig, W, H, scale)).then(img => {
-        if (scene.textures.exists('nova-map')) return;
-        const t = scene.textures.createCanvas('nova-map', W, H)!;
+    // reposo + 4 pasos para caminar por los senderos (backlog P3-17)
+    const mapFrames: [string, { svg: string }][] = [['nova-map', fig],
+      ...[0, 1, 2, 3].map(i => [`nova-map-walk${i}`, side('estandar', s, NOVA_POSES[`walk${i}`], { noBob: true, noShadow: true })] as [string, { svg: string }])];
+    for (const [key, f] of mapFrames) {
+      if (scene.textures.exists(key)) continue;
+      jobs.push(loadSvg(frameSVG(f, W, H, scale)).then(img => {
+        if (scene.textures.exists(key)) return;
+        const t = scene.textures.createCanvas(key, W, H)!;
         t.context.drawImage(img, 0, 0, W, H);
         t.refresh();
       }));

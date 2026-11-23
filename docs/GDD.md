@@ -467,6 +467,16 @@ La mejora se pierde junto con ECO si Nova recibe un golpe o pierde una vida. Dis
 
 Tipos de nodo: **Nivel**, **Fortaleza** (mini-jefe), **Nave** (jefe del mundo), **Estación** (bonus), **Castillo** (final).
 
+**Mapa animado** (backlog P3-17, `scenes/WorldMapScene.ts`):
+- Nova **camina** por los senderos de un reto a otro (4 pasos, ~300 px/s); si no hay sendero directo, en línea recta.
+- Al volver al mapa se celebra lo nuevo (guardado en `seenUnlocked` / `seenWorlds`; la primera vez no se anima lo
+  ya abierto): **«¡Mundo N completado!»** con fuegos artificiales y, después, cada **reto desbloqueado**: su sendero se
+  enciende punto a punto, el candado salta y el reto se ilumina. Si el reto es de otro mundo, el mapa va hasta él.
+  Mientras dura no se acepta entrada.
+- Los mundos con más de 10 columnas de retos (el **Núcleo**, 12) ocupan **dos pantallas**: fondo propio del doble de
+  ancho y la cámara sigue al reto elegido.
+- La ficha muestra el jefe que toca según el mundo y si el reto se abrió con un atajo.
+
 ### 4.0 Mecánica propia de cada mundo
 Valores en `shared/fisica.json` → `mecanicas`. El movimiento (con las mecánicas) está en `web/src/physics/Mechanics.ts`
 (`stepMotor`), compartido por el juego y el bot de pruebas. Se añaden a los niveles normales con

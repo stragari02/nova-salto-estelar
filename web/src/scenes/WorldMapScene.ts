@@ -6,12 +6,21 @@ import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { shake } from '../data/settings';
 import { WORLDS, NodeData, getLevel, findNode } from '../data/levels';
-import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards, wallet } from '../data/save';
+import { load, persist, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards, wallet } from '../data/save';
 import { getRun } from '../data/run';
 import { txt, panel } from '../ui/ui';
-import { MAP_W, MAP_H } from '../art/MapArt';
+import { MAP_W, MAP_H, drawMapBg } from '../art/MapArt';
+import { bossFor, BOSS_NAMES } from '../entities/Boss';
 
-interface MapNode { data: NodeData; world: number; index: number; depth: number; x: number; y: number; img: Phaser.GameObjects.Image }
+type Pt = { x: number; y: number };
+interface MapNode {
+  data: NodeData; world: number; index: number; depth: number; x: number; y: number; img: Phaser.GameObjects.Image;
+  label: Phaser.GameObjects.Text; lock: Phaser.GameObjects.Image | null; color: number;
+  /** Desbloqueado desde la última visita al mapa: se anima al entrar */
+  fresh: boolean;
+  /** Senderos que llegan a este reto (para dibujarlos poco a poco al desbloquearlo) */
+  inTrails: Pt[][];
+}
 
 const TYPE_LABEL: Record<string, string> = { nivel: 'Nivel', fortaleza: 'Fortaleza', nave: 'Nave Gremlin', castillo: 'Castillo final' };
 const NODE_TEX: Record<string, string> = { nivel: 'mapn-level', fortaleza: 'mapn-fort', nave: 'mapn-ship', castillo: 'mapn-castle' };
@@ -22,14 +31,20 @@ const TILE_COLORS: Record<string, number> = {
   L: 0xff6a2a, X: 0xff2b6a, Y: 0xff2b6a, Z: 0xff2b6a, b: 0xff7ab0,
   '~': 0x4aa0ff, A: 0xe08a50, V: 0xffb040, c: 0xfff0c8, C: 0xb08050, '<': 0xff8a3a, '>': 0xff8a3a,
 };
-/** Jefe que espera al final de cada tipo de reto. */
-const BOSS_OF: Record<string, string> = { fortaleza: 'Guardián Gremlin', nave: 'Capitán Gremlin', castillo: 'Rey Gremlin' };
+/** Jefe que espera al final de un reto (según el mundo, como en el juego). */
+function bossName(nd: NodeData, world: number): string {
+  if (nd.type === 'nivel') return '';
+  const ch = nd.type === 'fortaleza' ? 'X' : nd.type === 'nave' ? 'Y' : 'Z';
+  return BOSS_NAMES[bossFor(ch, world, getLevel(nd.level)?.name ?? nd.name)];
+}
 
 // Distribución de la pantalla
 const TOP_H = 32;                       // barra superior
 const MAP_X = (VIEW_W - MAP_W) / 2, MAP_Y = 44;   // sección de retos del mundo
 const CARD_Y = MAP_Y + MAP_H + 8;       // ficha del reto seleccionado
 const NODE_TOP = MAP_Y + 74, NODE_BOT = MAP_Y + MAP_H - 30;
+/** Nova camina por los senderos a esta velocidad (px/s). */
+const WALK_SPEED = 300;
 
 export class WorldMapScene extends Phaser.Scene {
   private controls!: Controls;
@@ -49,12 +64,24 @@ export class WorldMapScene extends Phaser.Scene {
     thumb: Phaser.GameObjects.Graphics; soon: Phaser.GameObjects.Text;
   };
   private leaving = false;
+  /** Ancho de cada mundo en pantallas (el Núcleo, con 12 columnas de retos, ocupa dos) y su posición x. */
+  private screens: number[] = [];
+  private worldX: number[] = [];
+  /** Senderos entre retos (puntos de a → b) para que Nova camine por ellos. */
+  private paths = new Map<string, Pt[]>();
+  private walk: Phaser.Tweens.Tween | null = null;
+  /** Mientras se anima un desbloqueo o un mundo completado no se acepta entrada. */
+  private busy = false;
+  private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   constructor() { super('WorldMap'); }
 
   create() {
     this.leaving = false;
+    this.busy = false;
+    this.walk = null;
     this.nodes = [];
+    this.paths = new Map();
     this.controls = new Controls(this);
     setTouchMode('map');
     Music.play('map');
@@ -64,18 +91,31 @@ export class WorldMapScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('resume', onResume));
     const save = load();
 
+    // Qué hay que celebrar desde la última visita (la primera vez con mapa animado no se anima lo ya abierto)
+    const unlockedNow = WORLDS.flatMap(w => w.nodes).filter(n => nodeUnlocked(n.requires, n.id)).map(n => n.id);
+    const doneNow = WORLDS.filter(w => w.nodes.every(n => levelRecord(n.id).cleared)).map(w => w.id);
+    if (!save.seenUnlocked) { save.seenUnlocked = unlockedNow; save.seenWorlds = doneNow; persist(); }
+    const seen = new Set(save.seenUnlocked);
+    const fresh = new Set(unlockedNow.filter(id => !seen.has(id)));
+    const newWorlds = doneNow.filter(id => !(save.seenWorlds ?? []).includes(id));
+
     this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(VIEW_W, VIEW_H);
     // Estrellas fijas a la pantalla; el parallax se hace desplazando la textura (no se acaban al cambiar de mundo)
     this.stars = this.add.tileSprite(0, 0, VIEW_W, VIEW_H, 'bg-stars').setOrigin(0).setScrollFactor(0).setDepth(-99);
     this.camTween = null;
     this.camWorld = -1;
+    this.sparks = this.add.particles(0, 0, 'spark', { speed: { min: 60, max: 240 }, lifespan: 700, scale: { start: 1.3, end: 0 }, alpha: { start: 1, end: 0 }, blendMode: 'ADD', emitting: false }).setDepth(30);
 
-    WORLDS.forEach((_, wi) => this.buildWorld(wi));
+    // Columnas de cada mundo → ancho en pantallas
+    let acc = 0;
+    this.screens = WORLDS.map(w => (Math.max(...this.depths(w.nodes).values()) + 1 > 10 ? 2 : 1));
+    this.worldX = this.screens.map(s => { const x = acc; acc += s * VIEW_W; return x; });
+    WORLDS.forEach((_, wi) => this.buildWorld(wi, fresh));
 
     const lastIdx = this.nodes.findIndex(n => n.data.id === save.lastNode);
     this.sel = lastIdx >= 0 ? lastIdx : 0;
     this.camWorld = this.nodes[this.sel].world;
-    this.camX = this.worldScroll(this.camWorld);
+    this.camX = this.scrollFor(this.nodes[this.sel]);
 
     // Textura propia a tamaño real y sin escalar (nítida); flota suavemente en lugar de estirarse
     const key = this.textures.exists('nova-map') ? 'nova-map' : 'nova-s-idle';
@@ -84,11 +124,21 @@ export class WorldMapScene extends Phaser.Scene {
 
     this.buildTopBar();
     this.buildCard();
-    this.select(this.sel, false);
+    this.select(this.sel, false, false);
     this.cameras.main.fadeIn(300, 7, 6, 26);
+
+    // Celebraciones: primero los mundos completados, luego cada reto recién desbloqueado
+    if (newWorlds.length || fresh.size) {
+      this.busy = true;
+      this.time.delayedCall(450, () => this.celebrate(newWorlds, this.nodes.filter(n => n.fresh)));
+    }
   }
 
-  private worldScroll(wi: number) { return wi * VIEW_W; }
+  /** x de la cámara para ver un reto (en los mundos anchos, centrado en él sin salirse del mundo). */
+  private scrollFor(n: MapNode) {
+    const x0 = this.worldX[n.world], extra = (this.screens[n.world] - 1) * VIEW_W;
+    return Phaser.Math.Clamp(Math.round(n.x - VIEW_W / 2), x0, x0 + extra);
+  }
 
   // ---------------------------------------------------------------- mundo
   /** Columna de cada reto: un paso más que el más lejano de sus requisitos (dentro del mismo mundo). */
@@ -101,27 +151,30 @@ export class WorldMapScene extends Phaser.Scene {
     return d;
   }
 
-  private buildWorld(wi: number) {
+  private buildWorld(wi: number, fresh: Set<string>) {
     const w = WORLDS[wi];
-    const ox = wi * VIEW_W;
+    const ox = this.worldX[wi];
+    const panelW = MAP_W + (this.screens[wi] - 1) * VIEW_W;
     const col = Phaser.Display.Color.HexStringToColor(w.color).color;
 
-    // Fondo temático del mundo (Pradera Lunar = suelo lunar con cráteres, etc.)
-    this.add.image(ox + MAP_X, MAP_Y, `map-bg-${w.theme}`).setOrigin(0).setDepth(-50);
+    // Fondo temático del mundo (Pradera Lunar = suelo lunar con cráteres, etc.); los mundos anchos lo repiten en espejo
+    let bgKey = `map-bg-${w.theme}`;
+    if (this.screens[wi] > 1) { bgKey += `-w${panelW}`; drawMapBg(this, w.theme, wi, panelW, bgKey); }
+    this.add.image(ox + MAP_X, MAP_Y, bgKey).setOrigin(0).setDepth(-50);
     const frame = this.add.graphics().setDepth(-49);
-    frame.lineStyle(2, col, 0.6); frame.strokeRoundedRect(ox + MAP_X, MAP_Y, MAP_W, MAP_H, 26);
+    frame.lineStyle(2, col, 0.6); frame.strokeRoundedRect(ox + MAP_X, MAP_Y, panelW, MAP_H, 26);
     txt(this, ox + MAP_X + 22, MAP_Y + 8, `MUNDO ${w.id}`, 13, w.color);
     txt(this, ox + MAP_X + 22, MAP_Y + 23, w.name, 22);
     const done = w.nodes.filter(n => levelRecord(n.id).cleared).length;
-    txt(this, ox + MAP_X + MAP_W - 22, MAP_Y + 10, `${w.nodes.length} retos`, 13, '#d8d0ff').setOrigin(1, 0);
-    txt(this, ox + MAP_X + MAP_W - 22, MAP_Y + 27, `${done} completados`, 13, done ? '#4cff7a' : '#b8b0e0').setOrigin(1, 0);
+    txt(this, ox + MAP_X + panelW - 22, MAP_Y + 10, `${w.nodes.length} retos`, 13, '#d8d0ff').setOrigin(1, 0);
+    txt(this, ox + MAP_X + panelW - 22, MAP_Y + 27, `${done} completados`, 13, done ? '#4cff7a' : '#b8b0e0').setOrigin(1, 0);
 
     // Posiciones: columnas según los requisitos; los retos de una misma columna se reparten en vertical
     const depth = this.depths(w.nodes);
     const D = Math.max(...depth.values()) + 1;
-    const x0 = ox + MAP_X + 70, x1 = ox + MAP_X + MAP_W - 70;
+    const x0 = ox + MAP_X + 70, x1 = ox + MAP_X + panelW - 70;
     const cy = (NODE_TOP + NODE_BOT) / 2;
-    const pos = new Map<string, { x: number; y: number }>();
+    const pos = new Map<string, Pt>();
     for (let d = 0; d < D; d++) {
       const colNodes = w.nodes.filter(n => depth.get(n.id) === d);
       const k = colNodes.length;
@@ -132,58 +185,147 @@ export class WorldMapScene extends Phaser.Scene {
       }));
     }
 
-    // Caminos: senderos de puntos de cada requisito a su reto (más brillantes si ya se puede pasar)
+    // Caminos: senderos de puntos de cada requisito a su reto (más brillantes si ya se puede pasar).
+    // Los que llevan a un reto recién desbloqueado se dibujan apagados y se encienden en la animación.
     const trails = this.add.graphics().setDepth(-10);
+    const inTrails = new Map<string, Pt[][]>();
     for (const n of w.nodes) {
       const b = pos.get(n.id)!;
       for (const r of n.requires) {
         const a = pos.get(r);
         if (!a) continue;
-        const open = levelRecord(r).cleared;
-        this.trail(trails, a, b, depth.get(n.id)! - depth.get(r)!, open ? col : 0xd8d0ff, open ? 0.95 : 0.4, cy);
+        const pts = this.curve(a, b, depth.get(n.id)! - depth.get(r)!, cy);
+        this.paths.set(`${r}>${n.id}`, pts);
+        const open = levelRecord(r).cleared && !fresh.has(n.id);
+        this.dots(trails, pts, open ? col : 0xd8d0ff, open ? 0.95 : 0.4);
+        if (fresh.has(n.id) && levelRecord(r).cleared) inTrails.set(n.id, [...(inTrails.get(n.id) ?? []), pts]);
       }
     }
     // Entrada desde el mundo anterior
     const first = w.nodes[0];
     if (wi > 0) {
       const b = pos.get(first.id)!;
-      this.trail(trails, { x: ox + MAP_X + 8, y: b.y }, b, 1, levelRecord(first.requires[0]).cleared ? col : 0xd8d0ff, 0.6, cy);
+      const pts = this.curve({ x: ox + MAP_X + 8, y: b.y }, b, 1, cy);
+      const open = levelRecord(first.requires[0]).cleared;
+      this.dots(trails, pts, open && !fresh.has(first.id) ? col : 0xd8d0ff, 0.6);
+      if (open && fresh.has(first.id)) inTrails.set(first.id, [...(inTrails.get(first.id) ?? []), pts]);
     }
 
     w.nodes.forEach((nd, i) => {
       const { x, y } = pos.get(nd.id)!;
-      const unlocked = nodeUnlocked(nd.requires, nd.id);
+      const isFresh = fresh.has(nd.id);
+      const unlocked = nodeUnlocked(nd.requires, nd.id) && !isFresh;   // los recién abiertos se ven cerrados hasta su animación
       const rec = levelRecord(nd.id);
       const idx = this.nodes.length;
       // Reto disponible: anillo que late alrededor
-      if (unlocked && !rec.cleared) {
-        const ring = this.add.ellipse(x, y + 4, 66, 38).setStrokeStyle(3, col, 0.9).setDepth(-1);
-        this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.2, duration: 900, repeat: -1, ease: 'Sine.out' });
-      }
+      if (unlocked && !rec.cleared) this.ring(x, y, col);
       const img = this.add.image(x, y, NODE_TEX[nd.type]).setInteractive({ useHandCursor: true });
-      if (!unlocked) { img.setTint(0x8a84aa).setAlpha(0.6); this.add.image(x + 14, y + 8, 'lock').setScale(0.8).setDepth(1); }
+      let lock: Phaser.GameObjects.Image | null = null;
+      if (!unlocked) { img.setTint(0x8a84aa).setAlpha(0.6); lock = this.add.image(x + 14, y + 8, 'lock').setScale(0.8).setDepth(1); }
       if (rec.cleared) this.add.image(x + 12, y - 4, 'map-flag').setOrigin(0.15, 1).setDepth(2);
-      img.on('pointerdown', () => { if (this.sel === idx) this.play(); else this.select(idx); });
-      const label = nd.type === 'nivel' ? nd.id : nd.type === 'fortaleza' ? 'Fortaleza' : nd.type === 'castillo' ? '♛ Castillo' : '✈ Nave';
-      txt(this, x, y + 20, label, 11, unlocked ? '#ffffff' : '#a8a0c8').setOrigin(0.5, 0).setDepth(3);
+      img.on('pointerdown', () => { if (this.busy) return; if (this.sel === idx) this.play(); else this.select(idx); });
+      const labelS = nd.type === 'nivel' ? nd.id : nd.type === 'fortaleza' ? 'Fortaleza' : nd.type === 'castillo' ? '♛ Castillo' : '✈ Nave';
+      const label = txt(this, x, y + 20, labelS, 11, unlocked ? '#ffffff' : '#a8a0c8').setOrigin(0.5, 0).setDepth(3);
       // Retos con jefe (fortalezas, naves, castillo): marca de peligro
       if (nd.type !== 'nivel') this.add.image(x + 20, y - 24, 'map-danger').setDepth(3);
       // Retos logrados: estrellas (obligatorios) y moneda (contrarreloj opcional)
       const lv = getLevel(nd.level);
       [rec.cleared, rec.fragments.every(Boolean)].forEach((d, k) => { if (d) this.add.image(x - 22 + k * 11, y - 18, 'fragment').setScale(0.28).setDepth(3); });
       if (timeChallengeDone(nd.id, lv?.parTime)) this.add.image(x - 22 + 22, y - 18, 'coin').setScale(0.34).setDepth(3);
-      this.nodes.push({ data: nd, world: wi, index: i, depth: depth.get(nd.id)!, x, y, img });
+      this.nodes.push({ data: nd, world: wi, index: i, depth: depth.get(nd.id)!, x, y, img, label, lock, color: col, fresh: isFresh, inTrails: inTrails.get(nd.id) ?? [] });
     });
   }
 
-  /** Sendero de puntos con una ligera curva (las que saltan columnas se arquean hacia fuera). */
-  private trail(g: Phaser.GameObjects.Graphics, a: { x: number; y: number }, b: { x: number; y: number }, span: number, color: number, alpha: number, cy: number) {
+  private ring(x: number, y: number, col: number) {
+    const ring = this.add.ellipse(x, y + 4, 66, 38).setStrokeStyle(3, col, 0.9).setDepth(-1);
+    this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.2, duration: 900, repeat: -1, ease: 'Sine.out' });
+  }
+
+  /** Sendero con una ligera curva (los que saltan columnas se arquean hacia fuera), como lista de puntos. */
+  private curve(a: Pt, b: Pt, span: number, cy: number): Pt[] {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const bow = span > 1 ? (my <= cy ? -1 : 1) * 46 * (span - 1) : (b.y - a.y) * 0.15;
     const c = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2(mx, my + bow), new Phaser.Math.Vector2(b.x, b.y));
-    const pts = c.getSpacedPoints(Math.max(4, Math.round(c.getLength() / 10)));
+    return c.getSpacedPoints(Math.max(4, Math.round(c.getLength() / 10))).map(p => ({ x: p.x, y: p.y }));
+  }
+  private dots(g: Phaser.GameObjects.Graphics, pts: Pt[], color: number, alpha: number) {
     for (const p of pts) { g.fillStyle(0x07061a, 0.5 * alpha); g.fillCircle(p.x + 1, p.y + 1.5, 3.4); }
     for (const p of pts) { g.fillStyle(color, alpha); g.fillCircle(p.x, p.y, 2.6); }
+  }
+
+  // ---------------------------------------------------------------- celebraciones (mapa animado)
+  private celebrate(worlds: number[], fresh: MapNode[]) {
+    const save = load();
+    const next = () => {
+      const wId = worlds.shift();
+      if (wId !== undefined) { this.worldDone(wId, next); return; }
+      const n = fresh.shift();
+      if (!n) { this.busy = false; return; }
+      // un reto de otro mundo (el primero del mundo siguiente): Nova va hasta allí antes de abrirlo
+      if (n.world !== this.nodes[this.sel].world) { this.select(this.nodes.indexOf(n), false); this.time.delayedCall(900, () => this.unlockAnim(n, next)); }
+      else this.unlockAnim(n, next);
+    };
+    save.seenUnlocked = [...new Set([...(save.seenUnlocked ?? []), ...fresh.map(n => n.data.id)])];
+    save.seenWorlds = [...new Set([...(save.seenWorlds ?? []), ...worlds])];
+    persist();
+    next();
+  }
+
+  /** «¡Mundo completado!»: cartel y fuegos artificiales sobre el mapa. */
+  private worldDone(id: number, then: () => void) {
+    const w = WORLDS[id - 1];
+    const cx = VIEW_W / 2, cy = MAP_Y + MAP_H / 2;
+    const p = panel(this, cx - 250, cy - 52, 500, 104, 0.92, Phaser.Display.Color.HexStringToColor(w.color).color).setScrollFactor(0).setDepth(150).setAlpha(0);
+    const t1 = txt(this, cx, cy - 18, `¡MUNDO ${w.id} COMPLETADO!`, 30, w.color).setOrigin(0.5).setScrollFactor(0).setDepth(151).setAlpha(0);
+    const t2 = txt(this, cx, cy + 22, `${w.name}: todos los retos superados`, 15).setOrigin(0.5).setScrollFactor(0).setDepth(151).setAlpha(0);
+    this.tweens.add({ targets: [p, t1, t2], alpha: 1, duration: 250 });
+    this.tweens.add({ targets: t1, scale: { from: 0.6, to: 1 }, duration: 450, ease: 'Back.out' });
+    Sfx.clear();
+    for (let k = 0; k < 7; k++) this.time.delayedCall(150 + k * 260, () => {
+      const x = this.camX + 120 + Math.random() * (VIEW_W - 240), y = MAP_Y + 40 + Math.random() * (MAP_H - 80);
+      this.sparks.setParticleTint([0xffe08a, 0x7ff6ff, 0xff7ab0, 0x4cff7a][k % 4]);
+      this.sparks.explode(28, x, y);
+      Sfx.portalLight(k);
+    });
+    this.time.delayedCall(2400, () => this.tweens.add({ targets: [p, t1, t2], alpha: 0, duration: 300, onComplete: () => { p.destroy(); t1.destroy(); t2.destroy(); then(); } }));
+  }
+
+  /** Reto recién desbloqueado: el sendero se enciende hasta él, el candado salta y el reto se ilumina. */
+  private unlockAnim(n: MapNode, then: () => void) {
+    const g = this.add.graphics().setDepth(-9);
+    const all = n.inTrails;
+    const total = Math.max(1, ...all.map(p => p.length));
+    const dur = 420;
+    let drawn = 0;
+    const tw = this.tweens.addCounter({
+      from: 0, to: total, duration: all.length ? dur : 1,
+      onUpdate: t => {
+        const k = Math.floor(t.getValue() ?? 0);
+        for (; drawn <= k && drawn < total; drawn++) for (const pts of all) {
+          const p = pts[Math.min(drawn, pts.length - 1)];
+          g.fillStyle(0x07061a, 0.48); g.fillCircle(p.x + 1, p.y + 1.5, 3.4);
+          g.fillStyle(n.color, 0.95); g.fillCircle(p.x, p.y, 2.6);
+        }
+      },
+      onComplete: () => {
+        // candado fuera
+        if (n.lock) {
+          const lk = n.lock;
+          this.tweens.add({ targets: lk, y: lk.y - 26, angle: 40, alpha: 0, scale: 1.3, duration: 380, ease: 'Quad.out', onComplete: () => lk.destroy() });
+          n.lock = null;
+        }
+        n.img.clearTint().setAlpha(1);
+        this.tweens.add({ targets: n.img, scale: { from: 1.35, to: 1 }, duration: 420, ease: 'Back.out' });
+        n.label.setColor('#ffffff');
+        this.sparks.setParticleTint(0xffe08a); this.sparks.explode(18, n.x, n.y);
+        this.ring(n.x, n.y, n.color);
+        Sfx.powerup();
+        n.fresh = false;
+        if (this.nodes[this.sel] === n) this.select(this.sel, false, false);   // refresca la ficha
+        this.time.delayedCall(500, then);
+      },
+    });
+    void tw;
   }
 
   // ---------------------------------------------------------------- barra superior
@@ -253,32 +395,36 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
-  private select(i: number, sound = true) {
+  /** Elige un reto. Dentro del mismo mundo, Nova camina hasta él por el sendero (walk = false: aparece allí). */
+  private select(i: number, sound = true, walk = true) {
+    const prev = this.nodes[this.sel];
     this.sel = Phaser.Math.Clamp(i, 0, this.nodes.length - 1);
     const n = this.nodes[this.sel];
     if (sound) Sfx.move();
-    this.marker.setPosition(Math.round(n.x), Math.round(n.y - 6));
-    this.markerY = this.marker.y;
-    if (n.world !== this.camWorld) this.slideTo(n.world);
+    const to = { x: Math.round(n.x), y: Math.round(n.y - 6) };
+    if (walk && prev && prev !== n && prev.world === n.world) this.walkTo(prev, n, to);
+    else { this.walk?.stop(); this.walk = null; this.marker.setTexture('nova-map').setPosition(to.x, to.y); this.markerY = to.y; }
+    if (n.world !== this.camWorld || this.screens[n.world] > 1) this.slideTo(n);
     const w = WORLDS[n.world];
     const lv = getLevel(n.data.level);
     const rec = levelRecord(n.data.id);
-    const unlocked = nodeUnlocked(n.data.requires, n.data.id);
+    const unlocked = nodeUnlocked(n.data.requires, n.data.id) && !n.fresh;
     const c = this.card;
     c.worldTitle.setText(`MUNDO ${w.id} · ${w.name.toUpperCase()}`);
     c.name.setText(`${n.data.id}  ${n.data.name}`);
     // Tipo · dificultad (1-10, en 5 puntos) · jefe
     const dif = lv?.difficulty ?? 1;
     const dots = '●'.repeat(Math.ceil(dif / 2)) + '○'.repeat(5 - Math.ceil(dif / 2));
-    const boss = BOSS_OF[n.data.type] ? `  ·  Jefe: ${BOSS_OF[n.data.type]}` : '';
-    c.type.setText(`${TYPE_LABEL[n.data.type]}  ·  Dificultad ${dots}${boss}${unlocked ? '' : '  ·  Bloqueado'}`);
+    const boss = bossName(n.data, w.id);
+    c.type.setText(`${TYPE_LABEL[n.data.type]}  ·  ${dots}${boss ? `  ·  Jefe: ${boss}` : ''}`);
     c.type.setColor(n.data.type === 'nivel' ? '#ffc21f' : '#ff7ab0');
     // Requisitos: ✔ cumplido · ○ pendiente
     if (!n.data.requires.length) {
       c.req.setText('Punto de partida: sin requisitos').setColor('#4cff7a');
     } else {
       const parts = n.data.requires.map(id => `${levelRecord(id).cleared ? '✔' : '○'} ${id} ${findNode(id)?.name ?? ''}`);
-      c.req.setText(`Requiere: ${parts.join('  ·  ')}`).setColor(unlocked ? '#4cff7a' : '#ffb36a');
+      const warp = load().warps?.includes(n.data.id) ? '  ·  ✦ abierto por un atajo' : '';
+      c.req.setText(`Requiere: ${parts.join('  ·  ')}${warp}`).setColor(unlocked ? '#4cff7a' : '#ffb36a');
     }
     // Retos del nivel
     const fr = rec.fragments.filter(Boolean).length;
@@ -299,15 +445,48 @@ export class WorldMapScene extends Phaser.Scene {
     this.drawThumb(n.data, unlocked);
   }
 
-  /** Desliza la cámara al mundo indicado con aceleración y frenado suaves (duración según la distancia). */
-  private slideTo(world: number) {
-    this.camWorld = world;
+  /** Nova camina del reto a al b: por su sendero si lo hay (en cualquier sentido); si no, en línea recta. */
+  private walkTo(a: MapNode, b: MapNode, to: Pt) {
+    const from = { x: this.marker.x, y: this.walk ? this.marker.y : this.markerY };
+    let pts: Pt[] | undefined;
+    if (!this.walk) {
+      pts = this.paths.get(`${a.data.id}>${b.data.id}`) ?? this.paths.get(`${b.data.id}>${a.data.id}`)?.slice().reverse();
+      if (pts) pts = pts.map(p => ({ x: p.x, y: p.y - 6 }));
+    }
+    this.walk?.stop();
+    if (!pts) pts = [from, to];
+    pts = [from, ...pts.slice(1, -1), to];
+    // longitudes acumuladas
+    const acc = [0];
+    for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
+    const L = acc[acc.length - 1];
+    if (L < 2) { this.marker.setPosition(to.x, to.y); this.markerY = to.y; this.walk = null; return; }
+    this.walk = this.tweens.addCounter({
+      from: 0, to: L, duration: Math.min(900, (L / WALK_SPEED) * 1000), ease: 'Sine.inOut',
+      onUpdate: t => {
+        const d = t.getValue() ?? 0;
+        let k = 1; while (k < acc.length - 1 && acc[k] < d) k++;
+        const f = (d - acc[k - 1]) / Math.max(0.001, acc[k] - acc[k - 1]);
+        const x = pts![k - 1].x + (pts![k].x - pts![k - 1].x) * f, y = pts![k - 1].y + (pts![k].y - pts![k - 1].y) * f;
+        if (Math.abs(x - this.marker.x) > 0.3) this.marker.setFlipX(x < this.marker.x);
+        this.marker.setPosition(Math.round(x), Math.round(y));
+        const fr = `nova-map-walk${Math.floor(d / 12) % 4}`;
+        if (this.textures.exists(fr)) this.marker.setTexture(fr);
+      },
+      onComplete: () => { this.walk = null; this.marker.setTexture('nova-map').setFlipX(false).setPosition(to.x, to.y); this.markerY = to.y; },
+    });
+  }
+
+  /** Desliza la cámara hasta el reto (otro mundo, o dentro de un mundo ancho) con aceleración y frenado suaves. */
+  private slideTo(n: MapNode) {
+    const to = this.scrollFor(n);
+    this.camWorld = n.world;
+    if (Math.abs(to - this.camX) < 1) return;
     this.camTween?.stop();
-    const to = this.worldScroll(world);
     const dist = Math.abs(to - this.camX) / VIEW_W;
     this.camTween = this.tweens.add({
       targets: this, camX: to,
-      duration: 650 + Math.min(dist, 4) * 150,
+      duration: 450 + Math.min(dist, 4) * 180,
       ease: 'Sine.InOut',
       onComplete: () => { this.camTween = null; },
     });
@@ -348,13 +527,15 @@ export class WorldMapScene extends Phaser.Scene {
   private play() {
     if (this.leaving) return;
     const n = this.nodes[this.sel];
-    if (!nodeUnlocked(n.data.requires, n.data.id) || !getLevel(n.data.level)) {
+    if (!nodeUnlocked(n.data.requires, n.data.id) || n.fresh || !getLevel(n.data.level)) {
       Sfx.bump();
       shake(this.cameras.main, 120, 0.004);
       return;
     }
     this.leaving = true;
     Sfx.select();
+    this.walk?.stop(); this.walk = null;
+    this.marker.setTexture('nova-map').setFlipX(false).setPosition(Math.round(n.x), Math.round(n.y - 6));
     const s = load(); s.lastNode = n.data.id;
     // salida rápida (≈0,2 s); el nivel entra con su propio fundido suave
     this.tweens.add({ targets: this.marker, y: this.marker.y - 24, alpha: 0, duration: 200, ease: 'Quad.in' });
@@ -364,7 +545,7 @@ export class WorldMapScene extends Phaser.Scene {
 
   update(_t: number) {
     this.controls.update();
-    if (!this.leaving) {
+    if (!this.leaving && !this.busy) {
       const c = this.controls;
       if (c.rightPressed) this.move(1, 0);
       if (c.leftPressed) this.move(-1, 0);
@@ -391,8 +572,8 @@ export class WorldMapScene extends Phaser.Scene {
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Title'));
       }
     }
-    // Nova flota arriba y abajo en píxeles enteros (así no se emborrona)
-    if (!this.leaving) this.marker.y = this.markerY - Math.round(this.markerBob.getValue()! * 4);
+    // Nova flota arriba y abajo en píxeles enteros (así no se emborrona); al caminar no
+    if (!this.leaving && !this.walk) this.marker.y = this.markerY - Math.round(this.markerBob.getValue()! * 4);
     // Scroll lateral (camX lo anima slideTo) y parallax de las estrellas
     this.cameras.main.scrollX = this.camX;
     this.stars.tilePositionX = this.camX * 0.12 + _t * 0.002;
