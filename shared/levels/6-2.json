@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 7,
   "time": 400,
-  "parTime": 65,
+  "parTime": 70,
   "music": "hielo",
   "rows": [
     "                                                                                                                                                                                                                                         ",
@@ -19,12 +19,41 @@
     "                                                 *                      ===                                                                                                                                 GGGGG                        ",
     "                                                ===               ooo         ooo         ?B?                  *             M   b  p       GG  G                                               B?B?B       GGGGG                        ",
     "                                                        oo        ===         ===                 oooooooo                          [      GGG  GG                                                          GGGGGGG                      ",
-    "                            ooooooo                                                                                                 {     GGGG  GGG                                                         GGGGGGG                      ",
-    "      M                      q   t       t                                                t    e    j                    R        q {    GGGGG  GGGG      b   BMU             p                   w   q  J  GGGGGGGGG                    ",
+    "                            ooooooo        [                                          [                                             {     GGGG  GGG                                                         GGGGGGG                      ",
+    "      M                      q   t       t {                                          {   t    e    j                    R        q {    GGGGG  GGGG      b H BMU             p                   w   q  J  GGGGGGGGG                    ",
     "                           GGGGGGGG   eGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGG                         [         GGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
     "                           GGGGGGGG  GGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGG                        {      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  ",
     "   P                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG               J w     {   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      43,
+      10
+    ],
+    "exit": [
+      86,
+      10
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S           U           S",
+      "S                       S",
+      "S     o o o o o o o     S",
+      "S                       S",
+      "S     o o o o o o o     S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                    [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

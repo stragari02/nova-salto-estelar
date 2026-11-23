@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 8,
   "time": 400,
-  "parTime": 65,
+  "parTime": 70,
   "music": "jungla",
   "rows": [
     "                                                                                                                                                                                                                                             ",
@@ -18,13 +18,42 @@
     "                                                                                             g                                                              oooo                                                                             ",
     "                                                    ooo                                    GGGGGGG                                                            w                                                                              ",
     "                                                    ===                                    GGGGGGG                                                         GGGGGG                                        ooo                                 ",
-    "                              p      ??        ooo        ooo                 oooooo       GGGGGGGGG                                                       GGGGGG                                        ===                                 ",
-    "                              [                ===        ===                      r       GGGGGGGGG         oo                               oooooo       GGGGGGGG       BMU                       ooo                p                     ",
-    "      M                       {                                              GGGGGGG       GGGGGGGGGGG                    *             M    r    ly       GGGGGGGG                        p        ===                [                     ",
-    "            oo                {     w    w                             J   GGGGGGGGG    J  GGGGGGGGGGG      o  o                             GGGGGGG       GGGGGGGGGG                      [                           {                     ",
+    "                              p      ??        ooo        ooo                 o[oooo       GGGGGGGGG                                                       GGGGGG                                        ===                                 ",
+    "                              [                ===        ===                  {   r       GGGGGGGGG         oo                               oooooo       GGGGGGGG       BMU                 H     ooo                p                     ",
+    "      M                       {        [                                     GGGGGGG       GGGGGGGGGGG                    *             M    r    ly       GGGGGGGG                        p        ===                [                     ",
+    "            oo                {     w  { w                             J   GGGGGGGGG    J  GGGGGGGGGGG      o  o                             GGGGGGG       GGGGGGGGGG                      [                           {                     ",
     "                     GGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                     GGGGGGG    J  GGGGGGGGGG e      y    J    e   {    n r              l     { g                   ",
     "   P              GGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    e       R l    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGCCCCGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG    GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      39,
+      11
+    ],
+    "exit": [
+      79,
+      9
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                       S",
+      "S     ? ? ? K ? ? ?     S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

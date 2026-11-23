@@ -152,7 +152,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     w.nodes.forEach((nd, i) => {
       const { x, y } = pos.get(nd.id)!;
-      const unlocked = nodeUnlocked(nd.requires);
+      const unlocked = nodeUnlocked(nd.requires, nd.id);
       const rec = levelRecord(nd.id);
       const idx = this.nodes.length;
       // Reto disponible: anillo que late alrededor
@@ -263,7 +263,7 @@ export class WorldMapScene extends Phaser.Scene {
     const w = WORLDS[n.world];
     const lv = getLevel(n.data.level);
     const rec = levelRecord(n.data.id);
-    const unlocked = nodeUnlocked(n.data.requires);
+    const unlocked = nodeUnlocked(n.data.requires, n.data.id);
     const c = this.card;
     c.worldTitle.setText(`MUNDO ${w.id} · ${w.name.toUpperCase()}`);
     c.name.setText(`${n.data.id}  ${n.data.name}`);
@@ -348,7 +348,7 @@ export class WorldMapScene extends Phaser.Scene {
   private play() {
     if (this.leaving) return;
     const n = this.nodes[this.sel];
-    if (!nodeUnlocked(n.data.requires) || !getLevel(n.data.level)) {
+    if (!nodeUnlocked(n.data.requires, n.data.id) || !getLevel(n.data.level)) {
       Sfx.bump();
       shake(this.cameras.main, 120, 0.004);
       return;

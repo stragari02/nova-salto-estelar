@@ -23,6 +23,8 @@ export interface SaveData {
   spent?: number;
   /** Ya se vio el final del juego (tras vencer al Rey Gremlin). */
   endingSeen?: boolean;
+  /** Retos abiertos por un atajo entre mundos (Portal de salto de una sala bonus). */
+  warps?: string[];
 }
 
 const KEY = 'nova-salto-estelar-save';
@@ -75,9 +77,10 @@ export function timeChallengeDone(id: string, parTime: number | undefined): bool
   return !!parTime && r.bestTime !== null && r.bestTime <= parTime;
 }
 
-/** Un reto está desbloqueado cuando todos sus requisitos están completados. */
-export function nodeUnlocked(requires: string[]): boolean {
-  return requires.every(id => levelRecord(id).cleared);
+/** Un reto está desbloqueado cuando todos sus requisitos están completados (o lo abrió un atajo). */
+export function nodeUnlocked(requires: string[], id?: string): boolean {
+  if (id && load().warps?.includes(id)) return true;
+  return requires.every(r => levelRecord(r).cleared);
 }
 
 /** Los últimos n logros de un reto (más reciente primero). */

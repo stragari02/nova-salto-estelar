@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 4,
   "time": 300,
-  "parTime": 55,
+  "parTime": 60,
   "music": "oceano",
   "rows": [
     "                                                                                                                                                                                                           ",
@@ -18,13 +18,42 @@
     "                                             g                                                                                                k                                                            ",
     "                                        GGGGGG                                                       *                                     GGGGGGG                                                         ",
     "                                        GGGGGG                                          oooooooo                   M              p        GGGGGGG                                                         ",
-    "                                        GGGGGGGG         ooo                                                           ooooooo    [        GGGGGGGGG         ooo                                           ",
-    "                                     J  GGGGGGGG          *                                g                                      {        GGGGGGGGG          *                                            ",
-    "      M                     GGGGGGGGGGGGGGGGGGGGGG       ===    B?B?B           GGGGGGGGGGGGGGGGGGGG   GGGGG   R        g       g {     J  GGGGGGGGGGG       ===               GG  G                       ",
+    "                                        GGGGGGGG         ooo                         [                                 ooooooo    [        GGGGGGGGG         ooo                                           ",
+    "                                     J  GGGGGGGG          *                          {     g                         [            {        GGGGGGGGG          *                                            ",
+    "      M                     GGGGGGGGGGGGGGGGGGGGGG       ===    B?B?B           GGGGGGGGGGGGGGGGGGGG   GGGGG   R     {  g       g {     J  GGGGGGGGGGG       ===               GG  G                       ",
     "           oooooooo      GGGGGGGGGGGGGGGGGGGGGGGGG                        k  GGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                        GGG~~GG                      ",
     "                      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      GGGGGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                     GGGG~~GGG                     ",
     "   P             k  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                g  GGGGGGGGGGGGGGGGGGGGGGGGGGGGG~m~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                g   GGGGG~~GGGG             F      ",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~GGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      85,
+      9
+    ],
+    "exit": [
+      117,
+      10
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S           oooooooo    S",
+      "S         oo            S",
+      "S       oo  B           S",
+      "S     oo  B B           S",
+      "S       B B B        [  S",
+      "S     B B B B        {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

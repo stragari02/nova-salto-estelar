@@ -27,7 +27,10 @@ const CHAR_TILE: Record<string, T> = {
   J: T.Bounce, L: T.Lava,
   // mecánicas de cada mundo
   '~': T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR,
+  H: T.Hidden,   // secreto: bloque oculto con vida extra
 };
+/** Ancho de una sala bonus (tiles): una pantalla. */
+const ROOM_W = 25;
 /** Jefes en el mapa ASCII. */
 const CARDS = ['star', 'planet', 'rocket'];
 /** Último reto: el Castillo del Rey Gremlin. Al superarlo se ve el final del juego. */
@@ -69,6 +72,13 @@ export class GameScene extends Phaser.Scene {
   /** Enemigos creados durante la actualización (disparos, refuerzos): se añaden al empezar el siguiente paso. */
   private pendingEnemies: Enemy[] = [];
   private tilesKey = 'tiles';
+  /** Secretos: ancho del nivel (px), sala bonus a su derecha, silos que la conectan y Portal de salto. */
+  private mainW = 0;
+  private room: { x0: number; entry: [number, number]; exit: [number, number]; roomExit: [number, number] | null; drop: [number, number] } | null = null;
+  private inRoom = false;
+  private pipe: { phase: 'down' | 'up'; t: number; to: 'room' | 'main' } | null = null;
+  private warp: { x: number; foot: number; to: string; parts: Phaser.GameObjects.GameObject[]; swirl: Phaser.GameObjects.Image } | null = null;
+  private siloHint: Phaser.GameObjects.Text | null = null;
   /** ECO, el robot compañero (poder 2) */
   private eco!: Eco;
   /** Campo de fuerza: segundos restantes, burbuja y barra de tiempo */
@@ -96,6 +106,7 @@ export class GameScene extends Phaser.Scene {
     this.beacon = null; this.portal = null; this.pauseUi = null;
     this.boss = null; this.portalLocked = false; this.bossUi = null; this.pendingEnemies = [];
     this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
+    this.room = null; this.inRoom = false; this.pipe = null; this.warp = null; this.siloHint = null;
     this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
     this.stats = load().stats;
   }
@@ -129,11 +140,11 @@ export class GameScene extends Phaser.Scene {
     // Campo de fuerza al empezar: comprado en la Estación de Kai (5 s) o mejora «Campo de entrada» (3 s)
     if (this.run.startShield) { this.run.startShield = false; this.startShield(); }
     else if (hasUpgrade('campo')) this.startShield(3);
-    this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.world.pixelW - VIEW_W);
+    this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.mainW - VIEW_W);
     this.autoScroll = null;
     if (this.level.kind === 'nave') {
-      const maxX = this.world.pixelW - VIEW_W;
-      const stop = this.boss ? Phaser.Math.Clamp(this.boss.cx - TILE * 14, 0, maxX) : maxX;
+      const maxX = this.mainW - VIEW_W;
+      const stop =this.boss ? Phaser.Math.Clamp(this.boss.cx - TILE * 14, 0, maxX) : maxX;
       if (stop > this.camX) this.autoScroll = { speed: autoScrollSpeed(this.level.difficulty ?? 5), stop, camX0: this.camX, t: 0 };
     }
 
@@ -161,7 +172,19 @@ export class GameScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- construcción del nivel
   private buildLevel() {
-    const rows = this.level.rows;
+    let rows = this.level.rows;
+    const W0 = Math.max(...rows.map(r => r.length));
+    this.mainW = W0 * TILE;
+    // Sala bonus secreta: se coloca a la derecha del nivel, tras una columna sólida (la cámara no la enseña)
+    const bn = this.level.bonus;
+    if (bn && bn.rows.length === rows.length) {
+      const x0 = W0 + 1;
+      rows = rows.map((r, y) => r.padEnd(W0, ' ') + 'S' + bn.rows[y].padEnd(ROOM_W, 'S').slice(0, ROOM_W));
+      let roomExit: [number, number] | null = null;
+      bn.rows.forEach((r, y) => { const i = r.indexOf('['); if (i >= 0 && !roomExit) roomExit = [x0 + i, y]; });
+      const firstAir = bn.rows.findIndex((r, y) => y > 0 && r[3] === ' ');
+      this.room = { x0: x0 * TILE, entry: bn.entry, exit: bn.exit, roomExit, drop: [x0 + 3, Math.max(0, firstAir)] };
+    }
     const H = rows.length, W = Math.max(...rows.map(r => r.length));
     this.world = new TileWorld(W, H);
     const map = this.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: W, height: H });
@@ -234,6 +257,7 @@ export class GameScene extends Phaser.Scene {
           case 'P': this.start = { x: px, y: foot }; break;
           case 'R': this.beacon = { img: this.add.image(px, foot, 'beacon-off').setOrigin(0.5, 1).setDepth(8), x: px, y: foot }; break;
           case 'F': this.portal = new Portal(this, px, foot); break;
+          case '&': if (this.level.bonus?.warp) this.makeWarp(px, foot, this.level.bonus.warp); break;
           case 'X': case 'Y': case 'Z':
             this.boss = new Boss(this, px, foot, bossFor(ch, parseInt(this.level.id, 10) || 1, this.level.name), parseInt(this.level.id, 10) || 1);
             this.enemies.push(this.boss);
@@ -283,7 +307,7 @@ export class GameScene extends Phaser.Scene {
       if (t === T.Water) tile.setAlpha(0.62);
       return;
     }
-    if (t === T.Empty) this.layer.removeTileAt(x, y);
+    if (t === T.Empty || t === T.Hidden) this.layer.removeTileAt(x, y);
     else this.layer.putTileAt(this.tileFrame(x, y), x, y);
   }
 
@@ -621,6 +645,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Un bloque fue golpeado desde abajo (por la cabeza de Nova o por una coraza). */
   bumpTile(tx: number, ty: number, strong: boolean) {
+    // Bloque oculto: aparece como caja de vida extra (secreto)
+    if (this.world.get(tx, ty) === T.Hidden) { this.world.set(tx, ty, T.BoxLife); this.secretFound(tx * TILE + TILE / 2, ty * TILE); }
     const t = this.world.get(tx, ty);
     if (!isBumpable(t)) { Sfx.bump(); return; }
     this.hitAbove(tx, ty);
@@ -708,6 +734,7 @@ export class GameScene extends Phaser.Scene {
     this.stats.playTime += dt;
 
     if (this.state === 'paused') { this.updatePause(); return; }
+    if (this.pipe) { this.updatePipe(dt); this.updateCamera(dt); this.updateHud(); return; }
     if (this.state === 'play' && this.controls.pausePressed && !this.player.dead) { this.openPause(); return; }
 
     // Animación global de las monedas (giran todas a la vez, como en los clásicos)
@@ -748,6 +775,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state === 'play' && !p.dead && p.transformT <= 0) for (const cn of this.cannons) cn.update(dt);
     this.updateGeysers();
     this.updateTraps();
+    this.updateSecrets(dt);
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
@@ -928,7 +956,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Baliza intermedia
-    if (this.beacon && !this.attempt.checkpoint && p.cx > this.beacon.x) {
+    if (this.beacon && !this.attempt.checkpoint && !this.inRoom && p.cx > this.beacon.x) {
       this.attempt.checkpoint = true;
       this.beacon.img.setTexture('beacon-on');
       this.fx.spark.setParticleTint(0x4cff7a); this.fx.spark.explode(16, this.beacon.x, this.beacon.y - 62);
@@ -939,7 +967,7 @@ export class GameScene extends Phaser.Scene {
     if (this.portal && this.state === 'play' && !this.portalLocked) {
       this.cardT += dt;
       if (this.cardT > 0.12) { this.cardT = 0; this.cardIdx = (this.cardIdx + 1) % 3; this.portal.card.setTexture(`card-${CARDS[this.cardIdx]}`); }
-      if (p.cx > this.portal.x - 18) this.startClear();
+      if (p.cx > this.portal.x - 18 && !this.inRoom) this.startClear();
     }
   }
 
@@ -956,12 +984,124 @@ export class GameScene extends Phaser.Scene {
       if (!p.dead) this.camX += (target - this.camX) * (1 - Math.exp(-dt * CAMERA.seguimiento));
       if (as) this.camX = Math.max(this.camX, as.stop);   // ya en la arena: no se vuelve atrás
     }
-    this.camX = Phaser.Math.Clamp(this.camX, 0, this.world.pixelW - VIEW_W);
+    // en la sala bonus la cámara se queda fija en ella; fuera, nunca la enseña
+    this.camX = this.inRoom && this.room ? this.room.x0 : Phaser.Math.Clamp(this.camX, 0, this.mainW - VIEW_W);
     const cam = this.cameras.main;
     cam.scrollX = this.camX;
     cam.scrollY = Math.max(0, this.world.pixelH - VIEW_H);
     this.bg(this.camX, this.time.now);
     this.streaks(dt);
+  }
+
+  // ---------------------------------------------------------------- secretos (backlog P2-16)
+  /** Destello y sonido al descubrir un secreto. */
+  private secretFound(x: number, y: number) {
+    this.fx.spark.setParticleTint(0xffe08a); this.fx.spark.explode(16, x, y);
+    Sfx.fragment();
+    const t = txt(this, x, y - 18, '¡SECRETO!', 14, '#ffe08a').setOrigin(0.5).setDepth(60);
+    this.tweens.add({ targets: t, y: y - 60, alpha: 0, duration: 1100, ease: 'Cubic.out', onComplete: () => t.destroy() });
+  }
+
+  /** Portal de salto (atajo entre mundos) en una sala bonus: el Portal Estelar en dorado, con el mundo de destino. */
+  private makeWarp(x: number, foot: number, to: string) {
+    const cy = foot - 46;
+    const glow = this.add.image(x, cy, 'spark').setDepth(6).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffc21f).setScale(7).setAlpha(0.5);
+    const dark = this.add.image(x, cy, 'portal-dark').setDepth(7);
+    const swirl = this.add.image(x, cy, 'portal-swirl').setDepth(7).setTint(0xffd84c);
+    const front = this.add.image(x, foot, 'portal-front-0').setOrigin(0.5, 1).setDepth(8).setTint(0xffe08a);
+    const world = parseInt(to, 10);
+    const label = txt(this, x, foot - 116, `ATAJO · MUNDO ${world}`, 14, '#ffe08a').setOrigin(0.5).setDepth(9);
+    this.tweens.add({ targets: label, y: label.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: glow, alpha: 0.85, duration: 700, yoyo: true, repeat: -1 });
+    this.warp = { x, foot, to, parts: [glow, dark, swirl, front, label], swirl };
+  }
+
+  private updateSecrets(dt: number) {
+    const p = this.player, r = this.room;
+    if (this.warp) this.warp.swirl.rotation += dt * 2.5;
+    let onSilo = false;
+    if (r && this.state === 'play' && !p.dead && !p.grabbed && p.transformT <= 0) {
+      const target = this.inRoom ? r.roomExit : r.entry;
+      const u = target && p.body.onGround ? this.world.tileUnder(p.body, [T.SiloTop]) : null;
+      if (target && u && u.tx === target[0] && u.ty === target[1] && Math.abs(p.cx - (u.tx * TILE + TILE / 2)) < 12) {
+        onSilo = true;
+        if (this.controls.down) this.startPipe(this.inRoom ? 'main' : 'room');
+      }
+    }
+    // pista: una flecha sobre Nova cuando está encima de un silo secreto
+    if (onSilo && !this.siloHint) {
+      this.siloHint = txt(this, 0, 0, '▼', 18, '#ffe08a').setOrigin(0.5).setDepth(60);
+      this.tweens.add({ targets: this.siloHint, alpha: 0.35, duration: 400, yoyo: true, repeat: -1 });
+    }
+    if (!onSilo && this.siloHint) { this.siloHint.destroy(); this.siloHint = null; }
+    this.siloHint?.setPosition(p.cx, p.body.y - 16);
+    // Portal de salto
+    const w = this.warp;
+    if (w && this.state === 'play' && !p.dead && Math.abs(p.cx - w.x) < 18 && p.bottom > w.foot - 80) this.doWarp(w.to);
+  }
+
+  private startPipe(to: 'room' | 'main') {
+    const p = this.player;
+    this.pipe = { phase: 'down', t: 0, to };
+    p.body.vx = 0; p.body.vy = 0;
+    p.body.x = Math.floor(p.cx / TILE) * TILE + TILE / 2 - p.body.w / 2;
+    p.sprite.setDepth(9);
+    this.siloHint?.destroy(); this.siloHint = null;
+    Sfx.shrink();
+  }
+
+  /** Entrar o salir de un silo: Nova se hunde en él, la pantalla funde y aparece en el otro lado. */
+  private updatePipe(dt: number) {
+    const pp = this.pipe!, p = this.player, r = this.room!;
+    pp.t += dt;
+    const D = 0.6, h = p.body.h;
+    const bottom = p.body.y + p.body.h;
+    if (pp.phase === 'down') {
+      p.sprite.setPosition(p.cx, bottom + Math.min(1, pp.t / D) * h);
+      if (pp.t >= D) {
+        if (pp.to === 'room') {
+          this.inRoom = true;
+          p.body.x = r.drop[0] * TILE + TILE / 2 - p.body.w / 2; p.body.y = (r.drop[1] + 1) * TILE - p.body.h;
+          p.sprite.setDepth(20).setPosition(p.cx, p.body.y + p.body.h);
+          this.pipe = null;
+        } else {
+          this.inRoom = false;
+          const [ex, ey] = r.exit;
+          p.body.x = ex * TILE + TILE / 2 - p.body.w / 2; p.body.y = ey * TILE - p.body.h;
+          this.camX = Phaser.Math.Clamp(p.cx - VIEW_W * CAMERA.posicionX, 0, this.mainW - VIEW_W);
+          pp.phase = 'up'; pp.t = 0;
+          Sfx.shrink();
+        }
+        this.cameras.main.flash(200, 7, 6, 26);
+      }
+    } else {
+      p.sprite.setPosition(p.cx, bottom + (1 - Math.min(1, pp.t / D)) * h);
+      if (pp.t >= D) { p.sprite.setDepth(20); this.pipe = null; }
+    }
+  }
+
+  /** Atajo entre mundos: el reto de destino queda abierto y el mapa salta a él. */
+  private doWarp(to: string) {
+    const p = this.player;
+    this.state = 'over';
+    this.playerGone = true;
+    p.body.vx = 0;
+    this.tweens.add({ targets: p.sprite, alpha: 0, scale: 0.3, duration: 300 });
+    this.fx.spark.setParticleTint(0xffe08a); this.fx.spark.explode(24, p.cx, p.body.y + p.body.h / 2);
+    Music.stop(0.3);
+    Sfx.portalOpen();
+    this.cameras.main.flash(400, 255, 230, 160);
+    const s = load();
+    s.warps = [...new Set([...(s.warps ?? []), to])];
+    s.lastNode = to;
+    persist();
+    this.run.power = p.power;
+    clearAttempt(this);
+    const world = parseInt(to, 10);
+    panel(this, VIEW_W / 2 - 230, 180, 460, 110, 0.92, 0xffc21f).setScrollFactor(0).setDepth(200);
+    txt(this, VIEW_W / 2, 220, `¡ATAJO AL MUNDO ${world}!`, 30, '#ffe08a').setOrigin(0.5).setScrollFactor(0).setDepth(201);
+    txt(this, VIEW_W / 2, 258, 'El reto ya está abierto en el Mapa Estelar', 15, '#ffffff').setOrigin(0.5).setScrollFactor(0).setDepth(201);
+    this.time.delayedCall(2200, () => this.toMap());
   }
 
   // ---------------------------------------------------------------- muerte

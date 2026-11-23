@@ -23,13 +23,14 @@ export enum T {
   Cloud = 18,     // nube (Saturno): atravesable desde abajo; se desvanece al pisarla y vuelve después
   Crumble = 19,   // bloque que se derrumba (Jungla): sólido; cae poco después de pisarlo y vuelve después
   ConvL = 20, ConvR = 21,   // cintas transportadoras (Núcleo): sólidas; arrastran a la izquierda / derecha
+  Hidden = 22,    // bloque oculto (secreto): invisible y no sólido; al golpearlo desde abajo aparece una caja de vida
 }
 
-/** Número de tiles distintos (tamaño del tileset). */
+/** Número de tiles distintos (tamaño del tileset; el bloque oculto no se dibuja). */
 export const TILE_KINDS = 22;
 
 export function isSolid(t: number): boolean {
-  return t !== T.Empty && t !== T.Platform && t !== T.Lava && t !== T.Water && t !== T.Quicksand && t !== T.Cloud;
+  return t !== T.Empty && t !== T.Platform && t !== T.Lava && t !== T.Water && t !== T.Quicksand && t !== T.Cloud && t !== T.Hidden;
 }
 /** Atravesable desde abajo; se apoya encima (plataformas y nubes). */
 export function isOneWay(t: number): boolean { return t === T.Platform || t === T.Cloud; }
@@ -45,6 +46,8 @@ export interface Body {
   hitLeft: boolean; hitRight: boolean; hitCeil: boolean;
   /** true = las plataformas atravesables no lo sostienen (p.ej. muertos). */
   noCollide?: boolean;
+  /** Descubre bloques ocultos al golpearlos con la cabeza (solo Nova). */
+  revealsHidden?: boolean;
 }
 
 export function makeBody(x: number, y: number, w: number, h: number): Body {
@@ -136,6 +139,11 @@ export class TileWorld {
       let solidL = -1, count = 0;
       for (let tx = left; tx <= right; tx++) {
         if (isSolid(this.get(tx, ty))) { if (solidL < 0) solidL = tx; count++; }
+      }
+      // Bloque oculto: solo se golpea subiendo desde debajo, con el centro de la cabeza
+      if (count === 0 && b.revealsHidden && b.y - dy >= (ty + 1) * TILE - 0.5) {
+        const cx = Math.floor((b.x + b.w / 2) / TILE);
+        if (this.get(cx, ty) === T.Hidden) { b.y = (ty + 1) * TILE; b.vy = 0; b.hitCeil = true; return { tx: cx, ty }; }
       }
       if (count === 0) return null;
       // Corrección de esquinas: si solo rozamos el borde de un tile, nos deslizamos.

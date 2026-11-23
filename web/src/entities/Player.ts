@@ -50,6 +50,7 @@ export class Player {
     const h = power ? PLAYER.bigH : PLAYER.smallH;
     const w = power ? PLAYER.bigW : PLAYER.smallW;
     this.body = makeBody(x - w / 2, footY - h, w, h);
+    this.body.revealsHidden = true;
     this.sprite = scene.add.sprite(x, footY, this.texKey('idle')).setOrigin(0.5, 1).setDepth(20);
   }
 

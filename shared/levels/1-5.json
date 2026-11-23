@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 2,
   "time": 300,
-  "parTime": 50,
+  "parTime": 55,
   "music": "pradera",
   "rows": [
     "                                                                                                                                                                                              ",
@@ -18,13 +18,42 @@
     "                                                                                                                                                                                              ",
     "                                                                      GGGGGG                                                                                                                  ",
     "                                                                      GGGGGG                                                             ooo                                                  ",
-    "                                                   ooooo              GGGGGGGG                                                            *       ooooo     B?BMB                             ",
-    "                       ooooo                           g           J  GGGGGGGG                                                           ===      u                                           ",
+    "                                                   o[ooo              GGGGGGGG                                                            *       ooooo     B?BMB                             ",
+    "                       ooooo                        {  g           J  GGGGGGGG                                                        H  ===      u                                           ",
     "      M                  u                        GGGGGG    GGGGGGGGGGGGGGGGGGGG        *             M                         oo               GGGGGG                                       ",
     "                      GGGGGG                      GGGGGG  GGGGGGGGGGGGGGGGGGGGGG                                      oooooo                     GGGGGG            e  e                       ",
-    "                      GGGGGG                J   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                             GGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
-    "   P            g   GGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                R                       u       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "                      GGGGGG                J   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            [                                                GGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P            g   GGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            {   R                       u       GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      52,
+      9
+    ],
+    "exit": [
+      94,
+      13
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S           U           S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                       S",
+      "S     ? ? ? K ? ? ?     S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

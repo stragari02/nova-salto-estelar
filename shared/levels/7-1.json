@@ -22,9 +22,38 @@
     "                          o                                          GG  G                    oo                                                         oooooooo     ?M?                               e     w {                           ",
     "      M      ooooo       o o                   p            oo      GGG  GG          p                     p        *       b     M             ??            w w                               GGGGGGGGGGGGGGGGGGGG                        ",
     "                 y      o   o      ooooooo     [                   GGGG  GGG         [       o  o          [                                            GGGGGGGGG                        g   GGGGGGGGGGGGGGGGGGGGGGGGG                      ",
-    "            GGGGGG                             {                  GGGGG  GGGG        {                     {                                            GGGGGGGGG          y  J l      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
-    "   P      GGGGGGGG                   l       l {      J       GGGGGGGGG  GGGGG       {                   y {                  R l        w          r GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
+    "            GGGGGG                             {                  GGGGG  GGGG        {                [    {                        [                   GGGGGGGGG          y  J l      GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
+    "   P      GGGGGGGG                   l       l {      J       GGGGGGGGG  GGGGG       {                {  y {                  R l   {    w          r GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGGGGGGGGGGGGCCCCCGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGGGCCCCGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGG  GGGGGGGGGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      102,
+      13
+    ],
+    "exit": [
+      132,
+      13
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S           oooooooo    S",
+      "S         oo            S",
+      "S       oo  B           S",
+      "S     oo  B B           S",
+      "S       B B B        [  S",
+      "S     B B B B        {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

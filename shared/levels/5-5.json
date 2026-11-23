@@ -18,13 +18,42 @@
     "                                                      *              ===                  ccc                                     w                                                                                            ",
     "                                                     ccc       ooo                  ooo               b *                     GGGGGG                                              ooooo                                        ",
     "                                                               ccc                  ccc                               M       GGGGGG                                                                     b                     ",
-    "                    ooo                                                                                                       GGGGGGGG                       ooo                                                               ",
-    "                    ===                                                                                                       GGGGGGGG                        *                                     ooooooo                    ",
+    "                    ooo                                                                            [                          GGGGGGGG                       ooo                                                               ",
+    "                    ===                                                                            {                          GGGGGGGG                        *                                     ooooooo                    ",
     "      M       ooo        ooo              GGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGG   R      e J  GGGGGGGGGG          v   M      cccb                 B?B?B             gz                         ",
     "              ccc        ccc           GGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGt                                                  ooooo   GGGGGGGG                    ",
-    "                                     GGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                                                         GGGGGGGG                    ",
-    "   P                               GGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     g                                  t  g          eGGGGGGGGGGGG           F      ",
+    "                                     GGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG       [                                                 GGGGGGGG                    ",
+    "   P                               GGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG     g {                                t  g          eGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG            GGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      99,
+      9
+    ],
+    "exit": [
+      145,
+      13
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S           U           S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                       S",
+      "S     ? ? ? K ? ? ?     S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

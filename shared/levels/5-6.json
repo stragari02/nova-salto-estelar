@@ -13,18 +13,48 @@
     "                                                                                                                                                                                                                                        ",
     "                                                                                                                                                                                                                                        ",
     "                                                                                                                                                                                                                                        ",
-    "                                                                                                                                         ooo                                                                                            ",
+    "                                                                                                                                         ooo                                                          H                                 ",
     "                                               *                                          ooo                                                                                                                                           ",
     "                                                                                          ccc                                                                    ooo               ooo                oooooo                            ",
     "                oooo                                                         p       ooo          v b     *                                                      ccc                *                   t  t                            ",
     "                 e                                                           [       ccc                                M     ooooooo    ?b?      BMB      ooo         ooo         ccc               GGGGGGG                            ",
-    "               GGGGGG                                                        {                                                tg                           ccc         ===                         GGGGGGGGG                            ",
-    "               GGGGGG                                 oooooooo             w {                                               GGGGGGGG                                                      GGGGGGGGGGGGGGGGGGG                          ",
-    "      M        GGGGGGGG              oo                     z       GGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGG   R    w GGGGGGGGGG        e                                           GGGGGGGGGGGGGGGGGGGGGGG                        ",
+    "               GGGGGG                                                        {                        [                       tg                           ccc         ===                         GGGGGGGGG                            ",
+    "               GGGGGG                                 oooooooo             w {                        {                      GGGGGGGG   [                                                  GGGGGGGGGGGGGGGGGGG                          ",
+    "      M        GGGGGGGG              oo                     z       GGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGG   R    w GGGGGGGGGG   {    e                                           GGGGGGGGGGGGGGGGGGGGGGG                        ",
     "               GGGGGGGG     ooooo                    GGGGGGGGG    GGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                      ",
     "               GGGGGGGGGG                      J   GGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                    ",
     "   P        J  GGGGGGGGGG    z         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG            GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      102,
+      9
+    ],
+    "exit": [
+      136,
+      10
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S     o o o             S",
+      "S                       S",
+      "S     o o o             S",
+      "S                       S",
+      "S    ooooooo            S",
+      "S                    [  S",
+      "S               &    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ],
+    "warp": "7-1"
+  }
 }

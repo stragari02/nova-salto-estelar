@@ -22,9 +22,38 @@
     "                    ===                   GGGGGG          *              ===               b    *             M               [                   e    J          k  g {                                                   ",
     "      M       ooo                         GGGGGGGG       ===       ooo               o o                                   e  {         GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                GGGGG                        ",
     "              ===              ooooo      GGGGGGGG                 ===                                              GGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~~~~GGGGGGG                      ",
-    "                                          GGGGGGGGGG                                              e       R      GGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~~~~GGGGGGGGG                    ",
-    "   P                             u     J  GGGGGGGGGG    k                               GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~m~~~~~~~~~~~GGGGGGGGGGG           F      ",
+    "                           [              GGGGGGGGGG  [                                           e       R      GGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~~~~GGGGGGGGG                    ",
+    "   P                       {     u     J  GGGGGGGGGG  { k                               GGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~m~~~~~~~~~~~GGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGG   GGGGGGG~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~m~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      27,
+      13
+    ],
+    "exit": [
+      54,
+      13
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                       S",
+      "S     ? ? ? K ? ? ?     S",
+      "S                       S",
+      "S                       S",
+      "S    ooooooooooooooo [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 9,
   "time": 400,
-  "parTime": 70,
+  "parTime": 75,
   "music": "nucleo",
   "rows": [
     "                                                                                                                                                                                                                                                         ",
@@ -20,11 +20,40 @@
     "                                                                                                                                                                l                                                                                        ",
     "                                   ooo                    ooo                                                                                                 GGGGG                                                                                      ",
     "                                   ===                     *                                         ??           v     *             M     GG  G             GGGGG                                                   ooooooo   B?BMB                    ",
-    "      M                      ooo                          ===      BMB                  SS   SS                                            GGG  GG            GGGGGGG       BMU                                            gw                            ",
-    "             SS              ===                                                        SS   SS                                           GGGG  GGG           GGGGGGG                       p        SS              GGGGGGGG                            ",
-    "             SS     SS                                                                  SS   SS w      j         e                R      GGGGG  GGGGy         GGGGGGGGG                     [        SS       SS     GGGGGGGG    g   q                   ",
-    "   P         SS     SS    j                   n             e       g  g       GGGGGGGGGGGGGGGGGGGGGGGGGG^^<<GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGG  GGGGG  g   J  GGGGGGGGG            eJ     r { w      SS      wSS   GGGGGGGGGGGGGGGGGGGG           F      ",
+    "      M                      ooo                          ===      BMB                  SS   SS                                            GGG  GG            GGGGGGG     H BMU                                            gw                            ",
+    "             SS              ===                                                        SS   SS    [                                      GGGG  GGG           GGGGGGG                       p        SS              GGGGGGGG                            ",
+    "             SS     SS                                                   [              SS   SS w  {   j         e                R      GGGGG  GGGGy         GGGGGGGGG                     [        SS       SS     GGGGGGGG    g   q                   ",
+    "   P         SS     SS    j                   n             e       g  g {     GGGGGGGGGGGGGGGGGGGGGGGGGG^^<<GGGGGGGGGG   GGGGGGGGGGGGGGGGGGGG  GGGGG  g   J  GGGGGGGGG            eJ     r { w      SS      wSS   GGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLLLLLLLLLLG<<<<<<GGLLGGGGGGGGGG>>>>>GGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGLLGGGGGGGGGGGLLLLLLLLLLLLGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
-  ]
+  ],
+  "bonus": {
+    "entry": [
+      73,
+      13
+    ],
+    "exit": [
+      99,
+      12
+    ],
+    "rows": [
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSS",
+      "S                       S",
+      "S                       S",
+      "S           U           S",
+      "S                       S",
+      "S     o o o o o o o     S",
+      "S                       S",
+      "S     o o o o o o o     S",
+      "S                       S",
+      "S    ooooooooooooooo    S",
+      "S                    [  S",
+      "S                    {  S",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGG"
+    ]
+  }
 }

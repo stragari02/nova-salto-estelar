@@ -8,6 +8,12 @@ export interface LevelData {
   kind?: string;
   /** Dificultad 1-10 (se muestra en el Mapa Estelar) */
   difficulty?: number;
+  /**
+   * Sala bonus secreta (tools/secretos.mjs): se entra agachándose sobre el silo `entry` (tile de la boca) y se
+   * sale por su silo de salida, apareciendo sobre el silo `exit` del nivel. `rows` = la sala (mismo alto que el
+   * nivel; 25 tiles de ancho = una pantalla). `warp` = reto al que lleva el Portal de salto `&` (atajo entre mundos).
+   */
+  bonus?: { entry: [number, number]; exit: [number, number]; rows: string[]; warp?: string };
 }
 /** requires: retos que deben estar completados para desbloquear este (todos). */
 export interface NodeData { id: string; type: 'nivel' | 'fortaleza' | 'nave' | 'castillo'; name: string; level: string | null; requires: string[] }

@@ -169,6 +169,7 @@ Leyenda del mapa ASCII:
 | `{` | Cuerpo de silo (1 tile) | ` ` | Vacío |
 | `L` | Lava (mortal) | `X` | Jefe de fortaleza (según el mundo) |
 | `Y` | Jefe de nave (según el mundo) | `Z` | Rey Gremlin (jefe final) |
+| `H` | Bloque oculto (vida extra) | `&` | Portal de salto (solo en salas bonus) |
 
 **Niveles generados** (`tools/gen-levels.mjs`): todos los retos salvo 1-1 y 1-2. Se encadenan tramos con semilla = id
 del reto; cada tema cambia la mezcla (Marte: pirámides; Europa: témpanos; Titán: mesetas; Saturno: islas de nubes;
@@ -380,6 +381,20 @@ comparten el juego y el bot: el bot las esquiva). Se colocan con `node tools/tra
 | **Pinchos retráctiles** | `^` | Suelo con pinchos. Ciclo 2,6 s: dentro 1,4 · asoman 0,5 · fuera 0,7. Los contiguos van a la vez. |
 
 Todas avisan antes de hacer daño; el campo de fuerza protege de todas. Las trampas iguales van desfasadas.
+
+#### Secretos (backlog P2-16) — `node tools/secretos.mjs`
+Solo en niveles normales (no en 1-1 ni 1-2). Usan arte que ya existía (sin plantilla nueva).
+- **Bloque oculto** (`H`, ~45 % de los niveles): invisible y no sólido; golpeado desde abajo con la cabeza se
+  convierte en caja de vida extra («¡SECRETO!»). El bot lo ignora (para él es aire).
+- **Sala bonus** (~50 % de los niveles; campo `bonus` del JSON): agachándose sobre el silo de entrada (aparece una
+  flecha ▼ sobre Nova) se entra en una sala de una pantalla con astrocitos, cajas y a veces una vida extra. Su silo
+  de salida devuelve a Nova más adelante, saliendo de otro silo. La sala va a la derecha del nivel, tras una columna
+  sólida; la cámara nunca la enseña desde fuera. Si no hay silos libres, la herramienta añade silos de 2 tiles.
+- **Atajos entre mundos**: las salas de **1-3**, **3-6** y **5-6** tienen un **Portal de salto** (el Portal
+  Estelar en dorado, `&`) que abre **3-1**, **5-1** y **7-1** (guardado en `warps`) y lleva el mapa a ese reto.
+
+Orden de las herramientas tras regenerar niveles: gen-levels → mecanicas-mundo → enemigos-nuevos → trampas →
+secretos → bot-niveles → ajustar-contrarreloj.
 
 #### Enemigos previstos (sin diseño todavía)
 | Enemigo | Equivalente clásico | Comportamiento | Cómo vencerlo |
