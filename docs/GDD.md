@@ -336,7 +336,9 @@ instante. Al cruzarlo: destello y resumen del nivel. Código: `web/src/entities/
 
 Los tres salen de la caja **?** y se quedan **quietos** flotando sobre una peana (la vida extra sí camina).
 La caja da: Nova pequeña → siempre el Traje de combate; con el traje (o con ECO) → al azar ECO o Campo de fuerza (50 %).
-Si Nova ya tiene a ECO y sale otro ECO, solo da puntos. Diseño en `arte/powerups/`.
+Si Nova ya tiene a ECO y toma otro ECO, el segundo **no** la acompaña: mejora al primero (**ECO ×2**), que dispara
+dos plasmas a la vez (uno hacia arriba y otro hacia abajo; hasta 4 en pantalla). Un tercer ECO solo da puntos.
+La mejora se pierde junto con ECO si Nova recibe un golpe o pierde una vida. Diseño en `arte/powerups/`.
 
 | Power-up futuro | Efecto |
 |---|---|

@@ -341,10 +341,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   spawnPlasma(p: Player) {
-    if (this.plasmas.filter(s => !s.removed).length >= PLAYER.maxPlasma) return;
+    // ECO mejorado (×2): dos plasmas a la vez, uno por arriba y otro por abajo, y el doble en pantalla
+    const double = !!this.run.ecoDouble;
+    const max = PLAYER.maxPlasma * (double ? 2 : 1);
+    if (this.plasmas.filter(s => !s.removed).length > max - (double ? 2 : 1)) return;
     // con ECO el disparo sale de su brazo; si aún no está a la vista, del pecho de Nova
     const m = this.eco.visible ? this.eco.muzzle(p.facing) : { x: p.cx + p.facing * 14, y: p.body.y + p.body.h * 0.4 };
-    this.plasmas.push(new Plasma(this, m.x, m.y, p.facing));
+    if (double) {
+      this.plasmas.push(new Plasma(this, m.x, m.y - 5, p.facing, -300));
+      this.plasmas.push(new Plasma(this, m.x, m.y + 4, p.facing, 120));
+    } else {
+      this.plasmas.push(new Plasma(this, m.x, m.y, p.facing));
+    }
     this.eco.shoot();
     Sfx.plasma();
   }
@@ -544,7 +552,8 @@ export class GameScene extends Phaser.Scene {
     // Portal Estelar: luces, giro del anillo y superficie de agua
     if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
 
-    // ECO (robot compañero) y burbuja del campo de fuerza
+    // ECO (robot compañero) y burbuja del campo de fuerza; si Nova pierde a ECO, pierde también la mejora
+    if (p.power !== 2) this.run.ecoDouble = false;
     this.eco.update(dt, p);
     this.updateShield();
 
@@ -648,6 +657,18 @@ export class GameScene extends Phaser.Scene {
       this.stats.powerups++;
       if (u.kind === 'oneup') { this.addLife(u.body.x, u.body.y); continue; }
       if (u.kind === 'shield') { this.startShield(); this.addScore(SCORES.powerup, u.body.x, u.body.y); continue; }
+      // Segundo ECO: no acompaña a Nova; mejora al que ya la acompaña, que pasa a disparar doble
+      if (u.kind === 'flower' && p.power === 2) {
+        if (!this.run.ecoDouble) {
+          this.run.ecoDouble = true;
+          Sfx.powerup();
+          this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, u.body.x + u.body.w / 2, u.body.y);
+          const t = txt(this, p.cx, p.body.y - 20, 'ECO ×2', 18, '#7ff6ff').setOrigin(0.5).setDepth(50);
+          this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, duration: 1000, onComplete: () => t.destroy() });
+        } else Sfx.coin();
+        this.addScore(SCORES.powerup, u.body.x, u.body.y);
+        continue;
+      }
       const target: Power = u.kind === 'crystal' ? (p.power === 0 ? 1 : p.power) : 2;
       if (target !== p.power) {
         const assemble = u.kind === 'crystal' && p.power === 0;
@@ -715,6 +736,7 @@ export class GameScene extends Phaser.Scene {
     this.state = 'over';
     this.run.lives--;
     this.run.power = 0;
+    this.run.ecoDouble = false;
     this.stats.deaths++;
     persist();
     if (this.run.lives <= 0) {

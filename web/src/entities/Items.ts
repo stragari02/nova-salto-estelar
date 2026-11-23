@@ -129,9 +129,10 @@ export class Plasma {
   removed = false;
   private life = 2.5;
 
-  constructor(private scene: GameScene, x: number, y: number, private dir: number) {
+  /** vy0: velocidad vertical inicial (con ECO ×2 un disparo sale hacia arriba y otro hacia abajo). */
+  constructor(private scene: GameScene, x: number, y: number, private dir: number, vy0 = 120) {
     this.body = makeBody(x - 6, y - 6, 12, 12);
-    this.body.vy = 120;
+    this.body.vy = vy0;
     this.sprite = scene.add.image(x, y, 'plasma').setDepth(25).setBlendMode(Phaser.BlendModes.ADD);
   }
 
