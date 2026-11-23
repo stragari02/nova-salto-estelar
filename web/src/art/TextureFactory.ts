@@ -274,7 +274,7 @@ function drawCard(c: Ctx, kind: 'star' | 'planet' | 'rocket') {
 
 // ------------------------------------------------------------------ Tiles
 // Tileset de 15 tiles: índice = valor del enum T (TileWorld.ts); el 14 es el suelo de relleno.
-export const TILESET_COUNT = 16;
+export const TILESET_COUNT = 22;   // = TILE_KINDS en TileWorld.ts
 export const TILE_GROUND_FILL = 14;
 
 /**
@@ -476,7 +476,78 @@ function drawTileset(c: Ctx, pal: GroundPal = GROUND_PAL.pradera) {
   drawLava(c, at(12));          // 12 Lava (mortal)
   drawGroundFill(c, at(14), pal); // 14 suelo de relleno (debajo de otro suelo)
   drawBounce(c, at(15));        // 15 Cristal de rebote
+  drawQuicksand(c, at(13));     // 13 Arena movediza (se dibuja DELANTE de Nova)
+  drawWater(c, at(16));         // 16 Agua (se dibuja delante de Nova, semitransparente)
+  drawGeyser(c, at(17));        // 17 Géiser
+  drawCloud(c, at(18));         // 18 Nube que se desvanece
+  drawCrumble(c, at(19), pal);  // 19 Bloque que se derrumba
+  drawConveyor(c, at(20), -1);  // 20 Cinta ←
+  drawConveyor(c, at(21), 1);   // 21 Cinta →
   // 0 queda transparente.
+}
+
+// ------------------------------------------------------------------ tiles de las mecánicas de cada mundo
+/** Arena movediza de Marte: arena rojiza con remolinos; la fila superior lleva el borde ondulado. */
+function drawQuicksand(c: Ctx, x: number) {
+  const S = TILE, R = rng(77);
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#f0a060'], [0.4, '#d0703c'], [1, '#9a4424']]); c.fillRect(x, 0, S, S);
+  c.strokeStyle = 'rgba(255,220,170,0.55)'; c.lineWidth = 1.4;
+  for (const [cx, cy, r] of [[9, 12, 5], [23, 22, 6]]) { c.beginPath(); c.arc(x + cx, cy, r, 0.3, Math.PI * 1.6); c.stroke(); }
+  for (let i = 0; i < 10; i++) circle(c, x + R() * S, R() * S, 0.8 + R(), R() < 0.5 ? 'rgba(255,230,190,0.5)' : 'rgba(90,30,10,0.4)');
+  c.fillStyle = 'rgba(255,230,190,0.7)'; c.fillRect(x, 0, S, 2);
+}
+/** Agua de Europa: azul hielo translúcido con ondas y reflejos. */
+function drawWater(c: Ctx, x: number) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, 'rgba(120,210,255,0.85)'], [1, 'rgba(30,90,200,0.85)']]); c.fillRect(x, 0, S, S);
+  c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.2;
+  for (const y of [10, 22]) { c.beginPath(); c.moveTo(x + 2, y); c.quadraticCurveTo(x + 9, y - 3, x + 16, y); c.quadraticCurveTo(x + 23, y + 3, x + 30, y); c.stroke(); }
+  for (const [dx, dy] of [[7, 16], [24, 6], [18, 27]]) circle(c, x + dx, dy, 1.2, 'rgba(255,255,255,0.45)');
+}
+/** Géiser de Titán: boca de roca con anillo naranja y respiraderos. */
+function drawGeyser(c: Ctx, x: number) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#c08a50'], [1, '#5a3a1a']]); c.fillRect(x, 0, S, S);
+  c.fillStyle = 'rgba(30,15,5,0.5)'; for (const [dx, dy, r] of [[6, 20, 3], [25, 24, 2.5], [14, 27, 2]]) circle(c, x + dx, dy, r, 'rgba(30,15,5,0.5)');
+  c.beginPath(); c.ellipse(x + S / 2, 6, 11, 4.5, 0, 0, Math.PI * 2); c.fillStyle = '#2a1408'; c.fill();
+  c.strokeStyle = '#ffb040'; c.lineWidth = 2; c.stroke();
+  c.beginPath(); c.ellipse(x + S / 2, 6, 6, 2.2, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(255,170,60,0.6)'; c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(x, 0, S, 1.5);
+}
+/** Nube de Saturno: esponjosa, dorada; se apoya encima pero se atraviesa desde abajo. */
+function drawCloud(c: Ctx, x: number) {
+  c.save(); c.shadowColor = 'rgba(255,220,150,0.7)'; c.shadowBlur = 6;
+  c.fillStyle = lg(c, 0, 0, 0, 16, [[0, '#ffffff'], [1, '#ffe2a8']]);
+  c.beginPath();
+  for (const [dx, dy, r] of [[6, 9, 6], [14, 6, 7], [22, 8, 6.5], [28, 10, 4.5], [16, 12, 6]]) { c.moveTo(x + dx + r, dy); c.arc(x + dx, dy, r, 0, Math.PI * 2); }
+  c.fill(); c.restore();
+  c.fillStyle = 'rgba(230,170,90,0.35)'; c.fillRect(x + 3, 13, TILE - 6, 3);
+}
+/** Bloque de la Jungla que se derrumba: tablones agrietados atados con lianas. */
+function drawCrumble(c: Ctx, x: number, p: GroundPal) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#b08050'], [1, '#6a4428']]); c.fillRect(x + 1, 1, S - 2, S - 2);
+  c.strokeStyle = '#3a2410'; c.lineWidth = 1.5; c.strokeRect(x + 1, 1, S - 2, S - 2);
+  c.beginPath(); c.moveTo(x + 1, 11); c.lineTo(x + S - 1, 11); c.moveTo(x + 1, 21); c.lineTo(x + S - 1, 21); c.stroke();
+  // grietas
+  c.strokeStyle = 'rgba(20,10,0,0.7)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x + 9, 2); c.lineTo(x + 12, 8); c.lineTo(x + 8, 14); c.moveTo(x + 22, 13); c.lineTo(x + 19, 19); c.lineTo(x + 24, 26); c.stroke();
+  // lianas
+  c.strokeStyle = p.crust[1]; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(x + 5, 0); c.quadraticCurveTo(x + 3, 16, x + 6, S); c.moveTo(x + S - 5, 0); c.quadraticCurveTo(x + S - 2, 16, x + S - 6, S); c.stroke();
+}
+/** Cinta transportadora del Núcleo: banda oscura con chevrones luminosos en la dirección del arrastre. */
+function drawConveyor(c: Ctx, x: number, dir: number) {
+  const S = TILE;
+  c.fillStyle = lg(c, 0, 0, 0, S, [[0, '#4a3a50'], [1, '#1a1020']]); c.fillRect(x, 0, S, S);
+  rr(c, x + 1, 2, S - 2, 12, 5); c.fillStyle = '#2a2030'; c.fill(); c.strokeStyle = '#0a0610'; c.lineWidth = 1.5; c.stroke();
+  c.strokeStyle = '#ff8a3a'; c.lineWidth = 2.2;
+  for (const k of [0, 1]) {
+    const cx = x + 10 + k * 12;
+    c.beginPath(); c.moveTo(cx - dir * 3, 4.5); c.lineTo(cx + dir * 3, 8); c.lineTo(cx - dir * 3, 11.5); c.stroke();
+  }
+  for (const dx of [6, 16, 26]) circle(c, x + dx, 22, 3.5, '#5a4a60');
+  for (const dx of [6, 16, 26]) circle(c, x + dx, 22, 1.2, '#1a1020');
 }
 
 // ------------------------------------------------------------------ Fondos

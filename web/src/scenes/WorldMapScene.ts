@@ -20,6 +20,7 @@ const TILE_COLORS: Record<string, number> = {
   J: 0xff7ad8, '[': 0x6a4ccf, ']': 0x6a4ccf, '{': 0x4a3a8a, '}': 0x4a3a8a, o: 0xffe680, '*': 0xff7af0,
   e: 0xd872ff, g: 0x8ef25a, w: 0xffffff, p: 0xff6ab0, F: 0x7ff6ff, R: 0x4cff7a, P: 0xff8a3d,
   L: 0xff6a2a, X: 0xff2b6a, Y: 0xff2b6a, Z: 0xff2b6a, b: 0xff7ab0,
+  '~': 0x4aa0ff, A: 0xe08a50, V: 0xffb040, c: 0xfff0c8, C: 0xb08050, '<': 0xff8a3a, '>': 0xff8a3a,
 };
 /** Jefe que espera al final de cada tipo de reto. */
 const BOSS_OF: Record<string, string> = { fortaleza: 'Guardián Gremlin', nave: 'Capitán Gremlin', castillo: 'Rey Gremlin' };

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { PHYS, PLAYER, ANIM, REBOTE } from '../config';
-import { Body, makeBody, T } from '../physics/TileWorld';
+import { PHYS, PLAYER, ANIM } from '../config';
+import { Body, makeBody } from '../physics/TileWorld';
+import { stepMotor } from '../physics/Mechanics';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
@@ -26,9 +27,13 @@ export class Player {
   transformT = 0;
   private transformFrom: Power = 0;
   private assembling = false;
-  private coyote = 0;
-  private jumpBuf = 0;
-  private jumpHeld = false;
+  // estado del movimiento (ver physics/Mechanics.ts → stepMotor)
+  coyote = 0;
+  jumpBuf = 0;
+  jumpHeld = false;
+  /** Dentro del agua / de la arena movediza (para la animación y los efectos). */
+  inWater = false;
+  inSand = false;
   private animT = 0;
   private idleT = 0;
   private takeoffT = 0;
@@ -165,78 +170,31 @@ export class Player {
     }
     if (this.ducking && b.onGround) dir = 0;
 
-    // --- Movimiento horizontal con inercia
-    const max = running ? (this.pMeter >= 1 ? PHYS.pSpeedMax : PHYS.runMax) : PHYS.walkMax;
-    this.skidding = false;
-    if (dir !== 0) {
-      if (Math.sign(b.vx) === -dir && Math.abs(b.vx) > 30 && b.onGround) {
-        b.vx += dir * PHYS.skidDecel * dt;
-        this.skidding = true;
-        if (Math.random() < 0.4) this.scene.dust(this.cx, this.bottom);
-      } else {
-        const accel = b.onGround ? (running ? PHYS.accelRun : PHYS.accelGround) : PHYS.accelAir;
-        if (Math.sign(b.vx) !== dir || Math.abs(b.vx) < max) {
-          b.vx += dir * accel * dt;
-          if (Math.sign(b.vx) === dir && Math.abs(b.vx) > max) b.vx = dir * max;
-        } else {
-          // por encima del máximo (p.ej. se soltó correr): frena suavemente
-          b.vx = dir * Math.max(max, Math.abs(b.vx) - PHYS.decelGround * dt);
-        }
-      }
-      if (b.onGround || Math.sign(b.vx) === dir || Math.abs(b.vx) < 20) this.facing = dir;
-    } else {
-      const decel = b.onGround ? PHYS.decelGround : PHYS.decelAir;
-      const v = Math.abs(b.vx) - decel * dt;
-      b.vx = v <= 0 ? 0 : Math.sign(b.vx) * v;
-    }
+    // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo)
+    if (this.power === 2 && c.runPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
 
-    // --- Medidor de impulso
-    if (b.onGround) {
-      if (running && dir !== 0 && Math.abs(b.vx) >= PHYS.runMax * 0.95) this.pMeter = Math.min(1, this.pMeter + dt / PHYS.pMeterFill);
-      else this.pMeter = Math.max(0, this.pMeter - dt / PHYS.pMeterDrain);
-    } else if (this.pMeter < 1) {
-      this.pMeter = Math.max(0, this.pMeter - dt / (PHYS.pMeterDrain * 3));
-    }
-
-    // --- Salto: buffer + coyote time + altura variable
-    this.jumpBuf = jumpPressed ? PHYS.jumpBuffer : this.jumpBuf - dt;
-    this.coyote = b.onGround ? PHYS.coyoteTime : this.coyote - dt;
-    if (this.jumpBuf > 0 && this.coyote > 0) {
-      const speedRatio = Math.min(1, Math.abs(b.vx) / PHYS.runMax);
-      b.vy = -(PHYS.jumpVel + PHYS.jumpVelRunBonus * speedRatio + (this.pMeter >= 1 ? PHYS.jumpVelPBonus : 0));
-      this.jumpHeld = true;
-      this.jumpBuf = 0; this.coyote = 0;
+    // --- Movimiento, salto, gravedad, colisión y mecánicas del mundo (compartido con el bot de pruebas)
+    const ev = stepMotor(this.scene.world, this, { dir, run: running, jumpPressed, jumpDown }, dt, this.scene.mechEnv);
+    this.inWater = ev.inWater; this.inSand = ev.inSand;
+    this.skidding = ev.skid;
+    if (ev.skid && Math.random() < 0.4) this.scene.dust(this.cx, this.bottom);
+    if (dir !== 0 && (b.onGround || Math.sign(b.vx) === dir || Math.abs(b.vx) < 20)) this.facing = dir;
+    if (ev.jumped) {
       [this.sx, this.sy] = ANIM.squashSalto;
       this.takeoffT = ANIM.despegue;
       Sfx.jump();
       this.scene.stats.jumps++;
     }
-    if (!jumpDown) this.jumpHeld = false;
-
-    // --- Gravedad
-    let g = b.vy < 0 && this.jumpHeld ? PHYS.gravityRise : PHYS.gravityFall;
-    if (this.jumpHeld && Math.abs(b.vy) < PHYS.apexThreshold) g *= PHYS.apexGravityMul;
-    b.vy = Math.min(b.vy + g * dt, PHYS.maxFall);
-
-    // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo)
-    if (this.power === 2 && c.runPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
-
-    // --- Mover y colisionar
-    const hit = this.scene.world.move(b, dt, PHYS.cornerCorrection);
-    if (hit) this.scene.bumpTile(hit.tx, hit.ty, this.big);
-
-    // Cristal de rebote: al apoyarse encima sale lanzada (más alto si mantiene el salto)
-    if (b.onGround && this.scene.world.tileUnderFeet(b, T.Bounce)) {
-      const held = jumpDown;
-      b.vy = -(held ? REBOTE.cristalMantenido : REBOTE.cristal);
-      b.onGround = false;
-      this.jumpHeld = held;
-      this.coyote = 0; this.jumpBuf = 0;
+    if (ev.stroke) this.scene.swimStroke(this.cx, this.body.y);
+    if (ev.ceil) this.scene.bumpTile(ev.ceil.tx, ev.ceil.ty, this.big);
+    if (ev.bounced || ev.geyser) {
       [this.sx, this.sy] = ANIM.squashSalto;
       this.takeoffT = ANIM.despegue;
       this.stompCombo = 0;
-      this.scene.crystalBounce(this.cx, this.bottom);
+      if (ev.bounced) this.scene.crystalBounce(this.cx, this.bottom);
+      else this.scene.geyserLaunch(this.cx, this.bottom);
     }
+    if (ev.died) { this.die(); return; }
 
     if (b.onGround) {
       this.stompCombo = 0;

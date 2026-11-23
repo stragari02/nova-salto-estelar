@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE, VIEW_W, VIEW_H, SCORES, PLAYER, START_LIVES, LOOP, CAMERA } from '../config';
 import { TileWorld, T, isBumpable, overlap } from '../physics/TileWorld';
+import { TimedTiles, MotorEnv, geyserPhase } from '../physics/Mechanics';
 import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
@@ -21,6 +22,8 @@ const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
   S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody,
   J: T.Bounce, L: T.Lava,
+  // mecánicas de cada mundo
+  '~': T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR,
 };
 /** Jefes en el mapa ASCII. */
 const BOSS_CHAR = { X: 'guardian', Y: 'capitan', Z: 'rey' } as const;
@@ -158,6 +161,17 @@ export class GameScene extends Phaser.Scene {
     this.tilesKey = this.textures.exists(`tiles-${this.level.theme}`) ? `tiles-${this.level.theme}` : 'tiles';
     const ts = map.addTilesetImage('tiles', this.tilesKey, TILE, TILE, 0, 0)!;
     this.layer = map.createBlankLayer('main', ts)!.setDepth(10);
+    // Agua y arena movediza se dibujan DELANTE de Nova (se ve sumergida / hundiéndose)
+    this.frontLayer = map.createBlankLayer('front', ts)!.setDepth(24);
+    // Mecánicas del mundo
+    this.geysers = [];
+    this.timedSprites = new Map();
+    this.timed = new TimedTiles(this.world, (tx, ty, st) => this.onTimedTile(tx, ty, st));
+    this.mechEnv = {
+      slippery: this.level.theme === 'hielo',
+      time: 0,
+      stepOn: (tx, ty) => this.timed.stepOn(tx, ty),
+    };
 
     let fragIdx = 0;
     for (let y = 0; y < H; y++) {
@@ -193,6 +207,17 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.boss && this.portal) { this.portal.setHidden(true); this.portalLocked = true; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) this.renderTile(x, y);
+    // Géiseres: chorro de vapor encima de cada uno (se ve al avisar y en la erupción)
+    if (!this.textures.exists('geyser-jet')) {
+      const g = this.make.graphics({}, false);
+      for (let i = 0; i < 24; i++) { g.fillStyle(i % 3 ? 0xffffff : 0xffe2b0, 0.55 - i * 0.018); g.fillEllipse(16, 150 - i * 6, 30 - i * 0.5, 26); }
+      g.fillStyle(0xffb040, 0.6); g.fillEllipse(16, 152, 20, 14);
+      g.generateTexture('geyser-jet', 32, 160); g.destroy();
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.world.get(x, y) === T.Geyser) {
+      const jet = this.add.image(x * TILE + TILE / 2, y * TILE + 6, 'geyser-jet').setOrigin(0.5, 1).setDepth(9).setVisible(false).setScale(1, 0.1);
+      this.geysers.push({ tx: x, x: x * TILE + TILE / 2, jet });
+    }
     // Silos: el tile solo da la colisión (1 tile); el dibujo es una imagen algo más ancha, centrada en su columna
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const t = this.world.get(x, y);
@@ -210,8 +235,68 @@ export class GameScene extends Phaser.Scene {
 
   private renderTile(x: number, y: number) {
     const t = this.world.get(x, y);
+    if (t === T.Water || t === T.Quicksand) {
+      this.layer.removeTileAt(x, y);
+      const tile = this.frontLayer.putTileAt(t, x, y);
+      if (t === T.Water) tile.setAlpha(0.62);
+      return;
+    }
     if (t === T.Empty) this.layer.removeTileAt(x, y);
     else this.layer.putTileAt(this.tileFrame(x, y), x, y);
+  }
+
+  // ---------------------------------------------------------------- mecánicas del mundo
+  /** Nubes y bloques que se derrumban: tiemblan, desaparecen y vuelven (ver TimedTiles). */
+  private onTimedTile(tx: number, ty: number, st: 'shake' | 'gone' | 'back') {
+    const k = ty * this.world.cols + tx;
+    const px = tx * TILE + TILE / 2, py = ty * TILE + TILE / 2;
+    if (st === 'shake') {
+      const kind = this.world.get(tx, ty);
+      this.layer.removeTileAt(tx, ty);
+      const img = this.add.image(px, py, this.tilesKey, String(kind)).setDepth(10);
+      this.tweens.add({ targets: img, x: px + 1.5, duration: 45, yoyo: true, repeat: -1 });
+      this.timedSprites.set(k, img);
+      if (kind === T.Crumble) Sfx.bump();
+    } else if (st === 'gone') {
+      const img = this.timedSprites.get(k);
+      if (img) {
+        this.tweens.killTweensOf(img);
+        this.tweens.add({ targets: img, y: py + 60, alpha: 0, duration: 380, ease: 'Quad.in', onComplete: () => img.destroy() });
+        this.timedSprites.delete(k);
+      }
+      this.puff(px, py, 0xfff0d0);
+    } else {
+      this.renderTile(tx, ty);
+      const tile = this.layer.getTileAt(tx, ty);
+      if (tile) { tile.setAlpha(0); this.tweens.addCounter({ from: 0, to: 1, duration: 300, onUpdate: tw => tile.setAlpha(tw.getValue() ?? 1) }); }
+    }
+  }
+
+  /** Brazada en el agua: burbujas. */
+  swimStroke(x: number, y: number) {
+    this.fx.dust.setParticleTint(0xbfe8ff);
+    this.fx.dust.explode(4, x, y + 6);
+    this.fx.dust.setParticleTint(0xd8c8ff);
+  }
+
+  /** Un géiser lanza a Nova. */
+  geyserLaunch(x: number, y: number) {
+    Sfx.bounce();
+    this.fx.spark.setParticleTint(0xffc070); this.fx.spark.explode(14, x, y);
+  }
+
+  /** Columnas de vapor de los géiseres: aviso (vapor bajo) y erupción (chorro alto). */
+  private updateGeysers() {
+    for (const gz of this.geysers) {
+      if (!this.isOnScreen(gz.x, 64)) { gz.jet.setVisible(false); continue; }
+      const ph = geyserPhase(this.mechEnv.time, gz.tx);
+      if (ph === 0) { gz.jet.setVisible(false); continue; }
+      gz.jet.setVisible(true);
+      const target = ph === 2 ? 1 : 0.18;
+      gz.jet.scaleY += (target - gz.jet.scaleY) * 0.35;
+      gz.jet.setAlpha(ph === 2 ? 0.85 : 0.55);
+      gz.jet.scaleX = 1 + Math.sin(this.time.now * 0.03 + gz.tx) * 0.12;
+    }
   }
 
   // ---------------------------------------------------------------- HUD
@@ -555,6 +640,7 @@ export class GameScene extends Phaser.Scene {
         this.controls.runPressed = false;
       }
       const prevBottom = p.bottom;
+      this.mechEnv.time += h;
       if (!this.playerGone) p.update(h, this.controls);
       const frozen = p.transformT > 0 || p.dead;
       if (!frozen) {
@@ -567,6 +653,10 @@ export class GameScene extends Phaser.Scene {
       }
       if (this.state !== 'play' && this.state !== 'clear') break;
     }
+
+    // Nubes / bloques que se derrumban (no vuelven mientras alguien ocupe su sitio) y géiseres
+    this.timed.update(dt, (tx, ty) => overlap(p.body, { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE }));
+    this.updateGeysers();
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
@@ -799,6 +889,12 @@ export class GameScene extends Phaser.Scene {
   private entryCover: Phaser.GameObjects.Rectangle | null = null;
   /** Mejora «Imán de astrocitos» (15 fragmentos). */
   private magnet = false;
+  /** Capa delantera (agua, arena movediza) y estado de las mecánicas del mundo. */
+  private frontLayer!: Phaser.Tilemaps.TilemapLayer;
+  mechEnv!: MotorEnv;
+  private timed!: TimedTiles;
+  private timedSprites = new Map<number, Phaser.GameObjects.Image>();
+  private geysers: { tx: number; x: number; jet: Phaser.GameObjects.Image }[] = [];
   private pauseSel = 0;
   private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
   private pauseCursor: Phaser.GameObjects.Graphics | null = null;

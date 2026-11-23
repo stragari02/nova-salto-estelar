@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 9,
   "time": 400,
-  "parTime": 65,
+  "parTime": 60,
   "music": "nucleo",
   "rows": [
     "                                                                                                                                                                                                                                                            ",
@@ -21,8 +21,8 @@
     "              o                                                                                      ooo                                         o  o         [               o o        ===              p                                                 ",
     "                              b                                                                      ===                                                      {              o   o              ooooo     [                   g                             ",
     "      M      o o                      b    b               BMB                                  ooo                *             M       g                    {                                           {                 GGGGGGGG                        ",
-    "                                                                                b               ===                                      GGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG             g    e     g  e {              GGGGGGGGGGGGG                      ",
-    "                         g                                                                                                            GGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG                    ",
+    "                                                                                b               ===                                      G<<<<<GG    GGGGGGGGGGGGGGGGGGGGGGGG             g    e     g  e {              GGGGGGGGGGGGG                      ",
+    "                         g                                                                                                            GGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGG>>>>GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGG                    ",
     "   P            GGGGGGGGGGGGGGG                 e   J           g                                            g               R      GGGGGGGGGGGGG    GGGGGGGGGGGGGGGGGGGGGGGG     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGGGGG           F      ",
     "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLL e       w   LLGGGGGGGGLLLLLLLLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGLLGGGGGGGGLLLLLLLLLLLLGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLLGGGGGGGGGGGGGGGGGGGGGGGGLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGLLLGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"

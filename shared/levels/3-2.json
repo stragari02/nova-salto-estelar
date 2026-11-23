@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 3,
   "time": 400,
-  "parTime": 60,
+  "parTime": 65,
   "music": "oceano",
   "rows": [
     "                                                                                                                                                                                                                                ",
@@ -18,13 +18,13 @@
     "                                                                                                                                   ooo                 ooo                                                                      ",
     "                                                                                              *                                    ===                  *                                                                       ",
     "                                                         ooo                                                M                 ooo        ooo           ===            GGGGGGGGGG             GGGGG                              ",
-    "                    ooo            o                     ===                                                                  ===        ===                       GGGGGGGGGGGGG             GGGGGGG                            ",
-    "                    ===                             ooo                                   g                                                                    gGGGGGGGGGGGGGGGG             GGGGGGGGG                          ",
-    "      M       ooo                 o o               ===               oooooo     eGGGGGGGGGGG   GGGGG  gR   e                                     g        g GGGGGGGGGGGGGGGGGGG             GGGGGGGGGGG                        ",
-    "              ===                                                              GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGG                      ",
-    "                                            J                           g  e GGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGG                    ",
-    "   P                                 GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGG           F      ",
-    "GGGGGGGGGGGGG             GGGGGGGG   GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
-    "GGGGGGGGGGGGG             GGGGGGGG   GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG             GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    "                    ooo            o                     ===                                                                  ===        ===                       GGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGG                            ",
+    "                    ===                             ooo                                   g                                                                    gGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGG                          ",
+    "      M       ooo                 o o               ===               oooooo     eGGGGGGGGGGG   GGGGG  gR   e                                     g        g GGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGGGG                        ",
+    "              ===                                                              GGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGGGGGG                      ",
+    "                                            J                           g  e GGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGGGGGGGG                    ",
+    "   P                                 GGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGGGGGGGGGG           F      ",
+    "GGGGGGGGGGGGG             GGGGGGGG   GGGGGGGGGGGGGG~~~~~~~~~~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGG  GGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
   ]
 }

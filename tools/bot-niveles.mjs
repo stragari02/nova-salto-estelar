@@ -3,9 +3,10 @@
 //   node tools/bot-niveles.mjs            (todos los niveles)
 //   node tools/bot-niveles.mjs 3-5 8-C    (solo esos)
 //
-// Usa la MISMA física que el juego: la colisión de web/src/physics/TileWorld.ts (empaquetada con
-// esbuild) y los valores de shared/fisica.json, con el movimiento de Nova copiado de Player.update
-// (aceleración, carrera, salto variable, coyote time, buffer de salto, cristal de rebote, lava).
+// Usa la MISMA física que el juego: TileWorld.ts y el motor de Nova de web/src/physics/Mechanics.ts
+// (stepMotor, el mismo que usa Player.update), empaquetados con esbuild, con los valores de shared/fisica.json.
+// Incluye las mecánicas de cada mundo (agua, arena, géiseres, nubes, derrumbes, cintas, hielo); en las nubes
+// y bloques que se derrumban el bot no puede quedarse quieto más de lo que aguantan.
 //
 // Busca un camino hasta el Portal probando acciones cada 0,1 s (correr, caminar, saltos cortos y
 // largos, retroceder…) con una búsqueda "primero el más avanzado". Los enemigos y los jefes NO se
@@ -25,14 +26,15 @@ const esbuild = require('esbuild');
 
 // --- la física del juego, tal cual
 const bundle = await esbuild.build({
-  stdin: { contents: `export * from './src/physics/TileWorld.ts'; export * from './src/config.ts';`, resolveDir: join(root, 'web'), loader: 'ts' },
+  stdin: { contents: `export * from './src/physics/TileWorld.ts'; export * from './src/config.ts'; export * from './src/physics/Mechanics.ts';`, resolveDir: join(root, 'web'), loader: 'ts' },
   bundle: true, format: 'esm', platform: 'node', write: false,
 });
 const tmp = join(root, 'tools', '.bot-fisica.mjs');
 writeFileSync(tmp, bundle.outputFiles[0].text);
-const { TileWorld, T, PHYS, LOOP, REBOTE, PLAYER, TILE } = await import(pathToFileURL(tmp).href);
+const { TileWorld, T, LOOP, PLAYER, TILE, stepMotor } = await import(pathToFileURL(tmp).href);
 
-const CHAR = { G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti, S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody, J: T.Bounce, L: T.Lava };
+const CHAR = { G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti, S: T.Solid, '=': T.Platform, '[': T.SiloTop, '{': T.SiloBody, J: T.Bounce, L: T.Lava,
+  '~': T.Water, A: T.Quicksand, V: T.Geyser, c: T.Cloud, C: T.Crumble, '<': T.ConvL, '>': T.ConvR };
 
 // --- acciones: [dirección, correr, pulsar salto, mantener salto]
 const ACTIONS = [
@@ -54,7 +56,7 @@ function loadLevel(file) {
     if (ch === 'F') goal = x * TILE + TILE / 2;
     if ('XYZ'.includes(ch)) arena = x * TILE - TILE * 9;   // entrar en la arena (donde despierta el jefe)
   }
-  return { L, world, start, goal: arena ?? goal - 18, W };
+  return { L, world, start, goal: arena ?? goal - 18, W, slippery: L.theme === 'hielo', geyser: rows.some(r => r.includes('V')), swim: rows.some(r => /[~A]/.test(r)) };
 }
 
 function touchesLava(world, x, y, w, h) {
@@ -63,54 +65,22 @@ function touchesLava(world, x, y, w, h) {
   return false;
 }
 
-/** Un frame de Nova (copiado de Player.update, sin agacharse ni disparar). Devuelve false si muere. */
-function stepFrame(world, s, dir, run, pressed, down) {
+/** Un frame de Nova con el motor del juego (physics/Mechanics.ts → stepMotor). Devuelve false si muere. */
+function stepFrame(level, s, dir, run, pressed, down) {
+  const world = level.world;
   const n = Math.max(1, Math.ceil(DT / LOOP.pasoFisicaMax - 1e-6)), h = DT / n;
   for (let i = 0; i < n; i++) {
-    const b = s.b, jumpPressed = pressed && i === 0;
-    const max = run ? (s.pMeter >= 1 ? PHYS.pSpeedMax : PHYS.runMax) : PHYS.walkMax;
-    if (dir !== 0) {
-      if (Math.sign(b.vx) === -dir && Math.abs(b.vx) > 30 && b.onGround) b.vx += dir * PHYS.skidDecel * h;
-      else {
-        const accel = b.onGround ? (run ? PHYS.accelRun : PHYS.accelGround) : PHYS.accelAir;
-        if (Math.sign(b.vx) !== dir || Math.abs(b.vx) < max) {
-          b.vx += dir * accel * h;
-          if (Math.sign(b.vx) === dir && Math.abs(b.vx) > max) b.vx = dir * max;
-        } else b.vx = dir * Math.max(max, Math.abs(b.vx) - PHYS.decelGround * h);
-      }
-    } else {
-      const decel = b.onGround ? PHYS.decelGround : PHYS.decelAir;
-      const v = Math.abs(b.vx) - decel * h;
-      b.vx = v <= 0 ? 0 : Math.sign(b.vx) * v;
-    }
-    if (b.onGround) {
-      if (run && dir !== 0 && Math.abs(b.vx) >= PHYS.runMax * 0.95) s.pMeter = Math.min(1, s.pMeter + h / PHYS.pMeterFill);
-      else s.pMeter = Math.max(0, s.pMeter - h / PHYS.pMeterDrain);
-    } else if (s.pMeter < 1) s.pMeter = Math.max(0, s.pMeter - h / (PHYS.pMeterDrain * 3));
-    s.jumpBuf = jumpPressed ? PHYS.jumpBuffer : s.jumpBuf - h;
-    s.coyote = b.onGround ? PHYS.coyoteTime : s.coyote - h;
-    if (s.jumpBuf > 0 && s.coyote > 0) {
-      const sr = Math.min(1, Math.abs(b.vx) / PHYS.runMax);
-      b.vy = -(PHYS.jumpVel + PHYS.jumpVelRunBonus * sr + (s.pMeter >= 1 ? PHYS.jumpVelPBonus : 0));
-      s.jumpHeld = true; s.jumpBuf = 0; s.coyote = 0;
-    }
-    if (!down) s.jumpHeld = false;
-    let g = b.vy < 0 && s.jumpHeld ? PHYS.gravityRise : PHYS.gravityFall;
-    if (s.jumpHeld && Math.abs(b.vy) < PHYS.apexThreshold) g *= PHYS.apexGravityMul;
-    b.vy = Math.min(b.vy + g * h, PHYS.maxFall);
-    world.move(b, h, PHYS.cornerCorrection);
-    if (b.onGround && world.tileUnderFeet(b, T.Bounce)) {
-      b.vy = -(down ? REBOTE.cristalMantenido : REBOTE.cristal); b.onGround = false;
-      s.jumpHeld = down; s.coyote = 0; s.jumpBuf = 0;
-    }
+    const ev = stepMotor(world, s, { dir, run, jumpPressed: pressed && i === 0, jumpDown: down }, h, { slippery: level.slippery, time: s.t + (s.f ?? 0) * DT + i * h });
+    if (ev.died) return false;
+    const b = s.body;
     if (b.y > world.pixelH + 40) return false;
     if (touchesLava(world, b.x + 4, b.y + 6, b.w - 8, b.h - 6)) return false;
   }
   return true;
 }
-
-const clone = s => ({ b: { ...s.b }, pMeter: s.pMeter, jumpBuf: s.jumpBuf, coyote: s.coyote, jumpHeld: s.jumpHeld, t: s.t });
-const keyOf = s => `${Math.round(s.b.x / 6)},${Math.round(s.b.y / 6)},${Math.round(s.b.vx / 50)},${Math.round(s.b.vy / 100)},${s.b.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
+const clone = s => ({ body: { ...s.body }, pMeter: s.pMeter, jumpBuf: s.jumpBuf, coyote: s.coyote, jumpHeld: s.jumpHeld, t: s.t, standKey: s.standKey, standT: s.standT });
+// con géiseres el momento del ciclo importa (en tramos de 0,2 s); si no, el tiempo no cuenta
+const keyOf = (s, level) => `${level.geyser ? Math.floor((s.t % 3.2) / 0.2) : ''},${Math.round(s.body.x / 6)},${Math.round(s.body.y / 6)},${Math.round(s.body.vx / 50)},${Math.round(s.body.vy / 100)},${s.body.onGround ? 1 : 0},${s.jumpHeld ? 1 : 0},${s.pMeter >= 1 ? 1 : 0}`;
 
 /** Cola de prioridad simple (montículo binario) por avance. */
 class Heap {
@@ -125,33 +95,33 @@ class Heap {
 }
 
 function solve(level, big = false, budget = 250000) {
-  const { world, start, goal } = level;
+  const { start, goal } = level;
   const w = big ? PLAYER.bigW : PLAYER.smallW, h = big ? PLAYER.bigH : PLAYER.smallH;
-  const s0 = { b: { x: start.x - w / 2, y: start.foot - h, w, h, vx: 0, vy: 0, onGround: false, hitLeft: false, hitRight: false, hitCeil: false }, pMeter: 0, jumpBuf: 0, coyote: 0, jumpHeld: false, t: 0 };
+  const s0 = { body: { x: start.x - w / 2, y: start.foot - h, w, h, vx: 0, vy: 0, onGround: false, hitLeft: false, hitRight: false, hitCeil: false }, pMeter: 0, jumpBuf: 0, coyote: 0, jumpHeld: false, t: 0 };
   // prioridad: lo más a la derecha primero; a igualdad, lo más rápido
-  const heap = new Heap(s => s.b.x - s.t * 30);
+  const heap = new Heap(s => s.body.x - s.t * 30);
   const seen = new Set();
   heap.push(s0);
   let best = s0, expanded = 0;
   while (heap.size && expanded < budget) {
     const s = heap.pop();
     expanded++;
-    if (s.b.x > best.b.x) best = s;
-    if (s.b.x + s.b.w / 2 >= goal) return { ok: true, time: +s.t.toFixed(1), expanded };
+    if (s.body.x > best.body.x) best = s;
+    if (s.body.x + s.body.w / 2 >= goal) return { ok: true, time: +s.t.toFixed(1), expanded };
     for (const [dir, run, press, down] of ACTIONS) {
-      if (press && !(s.b.onGround || s.coyote > 0)) continue;   // pulsar en el aire no hace nada útil
+      if (press && !(s.body.onGround || s.coyote > 0) && !level.swim) continue;   // pulsar en el aire no sirve (salvo nadando)
       const n = clone(s);
       let alive = true;
-      for (let f = 0; f < FRAMES && alive; f++) alive = stepFrame(world, n, dir, !!run, !!press && f === 0, !!down);
+      for (let f = 0; f < FRAMES && alive; f++, n.f = f) alive = stepFrame(level, n, dir, !!run, !!press && f === 0, !!down);
       if (!alive) continue;
       n.t = s.t + FRAMES * DT;
-      const k = keyOf(n);
+      const k = keyOf(n, level);
       if (seen.has(k)) continue;
       seen.add(k);
       heap.push(n);
     }
   }
-  return { ok: false, reachedTile: Math.floor((best.b.x + best.b.w / 2) / TILE), goalTile: Math.floor(goal / TILE), expanded };
+  return { ok: false, reachedTile: Math.floor((best.body.x + best.body.w / 2) / TILE), goalTile: Math.floor(goal / TILE), expanded };
 }
 
 // --- todos los niveles

@@ -401,6 +401,22 @@ La mejora se pierde junto con ECO si Nova recibe un golpe o pierde una vida. Dis
 
 Tipos de nodo: **Nivel**, **Fortaleza** (mini-jefe), **Nave** (jefe del mundo), **Estación** (bonus), **Castillo** (final).
 
+### 4.0 Mecánica propia de cada mundo
+Valores en `shared/fisica.json` → `mecanicas`. El movimiento (con las mecánicas) está en `web/src/physics/Mechanics.ts`
+(`stepMotor`), compartido por el juego y el bot de pruebas. Se añaden a los niveles normales con
+`node tools/mecanicas-mundo.mjs` (después de generar los niveles y antes del bot).
+
+| Mundo | Mecánica | Letra | Cómo funciona |
+|---|---|---|---|
+| Pradera Lunar | — (tutorial) | | |
+| Dunas de Marte | Arena movediza | `A` | Pozas de 2 tiles de hondo: anda lenta y se hunde; saltar (salto corto) para salir. Si la cubre entera, pierde la vida. Se dibuja delante de Nova. |
+| Océano de Europa | Agua | `~` | La mayoría de los huecos están llenos de agua con fondo: se nada (cada salto es una brazada; con la cabeza fuera, salto para salir). |
+| Planeta Titán | Géiseres | `V` | Suelo que cada 3,2 s avisa con vapor y lanza muy alto a quien esté encima. Astrocitos arriba como premio. |
+| Anillos de Saturno | Nubes | `c` | Plataformas que se atraviesan desde abajo; al pisarlas aguantan 0,6 s, caen y vuelven a los 3 s. |
+| Glaciar de Plutón | Hielo | | Todo el suelo resbala: acelera al 35 %, frena al 12 %, derrapa al 30 %. |
+| Jungla de Tubos | Bloques que se derrumban | `C` | Puentes sobre huecos: aguantan 0,45 s, caen y vuelven a los 4 s. |
+| Núcleo Gremlin | Cintas transportadoras | `<` `>` | Arrastran a 80 px/s hacia el lado de las flechas. |
+
 ### 4.1 Niveles construidos
 Cada nivel presenta **una idea nueva** y la combina con lo ya aprendido.
 

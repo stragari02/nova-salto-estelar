@@ -14,14 +14,25 @@ export enum T {
   Solid = 8,
   Platform = 9,   // atravesable desde abajo
   SiloTop = 10, SiloBody = 11,   // silo de 1 tile de ancho (boca y cuerpo)
-  Lava = 12,      // no sólida: tocarla es mortal (fortalezas, Núcleo Gremlin); 13 libre
+  Lava = 12,      // no sólida: tocarla es mortal (fortalezas, Núcleo Gremlin)
+  Quicksand = 13, // arena movediza (Marte): no sólida, se hunde despacio; cubrirse entero es mortal
   // 14 está reservado en el tileset para el suelo de relleno (solo visual)
   Bounce = 15,    // Cristal de rebote: sólido; al caer encima lanza muy alto
+  Water = 16,     // agua (Europa): no sólida; se nada (ver Mechanics.ts)
+  Geyser = 17,    // géiser (Titán): sólido; cada pocos segundos lanza hacia arriba a quien esté encima
+  Cloud = 18,     // nube (Saturno): atravesable desde abajo; se desvanece al pisarla y vuelve después
+  Crumble = 19,   // bloque que se derrumba (Jungla): sólido; cae poco después de pisarlo y vuelve después
+  ConvL = 20, ConvR = 21,   // cintas transportadoras (Núcleo): sólidas; arrastran a la izquierda / derecha
 }
 
+/** Número de tiles distintos (tamaño del tileset). */
+export const TILE_KINDS = 22;
+
 export function isSolid(t: number): boolean {
-  return t !== T.Empty && t !== T.Platform && t !== T.Lava;
+  return t !== T.Empty && t !== T.Platform && t !== T.Lava && t !== T.Water && t !== T.Quicksand && t !== T.Cloud;
 }
+/** Atravesable desde abajo; se apoya encima (plataformas y nubes). */
+export function isOneWay(t: number): boolean { return t === T.Platform || t === T.Cloud; }
 export function isBumpable(t: number): boolean {
   return t === T.Brick || t === T.BoxCoin || t === T.BoxPower || t === T.BoxLife || t === T.BoxMulti;
 }
@@ -116,7 +127,7 @@ export class TileWorld {
       for (let tx = left; tx <= right; tx++) {
         const t = this.get(tx, ty);
         const top = ty * TILE;
-        if (isSolid(t) || (t === T.Platform && !b.noCollide && prevBottom <= top + 0.5)) {
+        if (isSolid(t) || (isOneWay(t) && !b.noCollide && prevBottom <= top + 0.5)) {
           b.y = top - b.h; b.vy = 0; b.onGround = true; return null;
         }
       }
@@ -156,9 +167,20 @@ export class TileWorld {
     for (let tx = left; tx <= right; tx++) {
       const t = this.get(tx, ty);
       if (isSolid(t)) return true;
-      if (t === T.Platform && !b.noCollide && Math.abs(feet - ty * TILE) < 1) return true;
+      if (isOneWay(t) && !b.noCollide && Math.abs(feet - ty * TILE) < 1) return true;
     }
     return false;
+  }
+
+  /** Empuje horizontal con colisión (cintas transportadoras). */
+  push(b: Body, dx: number) { this.moveX(b, dx); }
+
+  /** Tile (de los tipos dados) justo debajo de los pies, o null. */
+  tileUnder(b: Body, kinds: readonly number[]): { tx: number; ty: number; t: number } | null {
+    const ty = Math.floor((b.y + b.h + 1) / TILE);
+    const left = Math.floor(b.x / TILE), right = Math.floor((b.x + b.w - 0.01) / TILE);
+    for (let tx = left; tx <= right; tx++) { const t = this.get(tx, ty); if (kinds.includes(t)) return { tx, ty, t }; }
+    return null;
   }
 
   /** ¿Hay un tile del tipo dado justo debajo de los pies del cuerpo? */
@@ -180,7 +202,7 @@ export class TileWorld {
   hasGroundAhead(b: Body, dir: number): boolean {
     const x = dir > 0 ? b.x + b.w + 1 : b.x - 1;
     const t = this.get(Math.floor(x / TILE), Math.floor((b.y + b.h + 2) / TILE));
-    return isSolid(t) || t === T.Platform;
+    return isSolid(t) || isOneWay(t);
   }
 }
 

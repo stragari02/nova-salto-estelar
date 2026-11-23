@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 2,
   "time": 300,
-  "parTime": 55,
+  "parTime": 60,
   "music": "desierto",
   "rows": [
     "                                                                                                                                                                                              ",
@@ -21,10 +21,10 @@
     "                            GG  G            ooo                      ===                                              GGG  GG                                                                ",
     "                           GGG  GG            *       ooooo      ooo        ooo            *             M            GGGG  GGG                                                               ",
     "      M                   GGGG  GGG          ===         g       ===        ===                                      GGGGG  GGGG                        ?K?       GG  G                       ",
-    "                         GGGGG  GGGG                 GGGGGG                                                   GGGGGGGGGGGG  GGGGG                                GGG  GG                      ",
-    "                 g GGGGGGGGGGG  GGGGG                GGGGGG                                          R g    GGGGGGGGGGGGGG  GGGGGG                              GGGG  GGG                     ",
-    "   P        e   GGGGGGGGGGGGGG  GGGGGG             GGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG      gJ        g    g      GGGGG  GGGG             F      ",
-    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG",
+    "                         GGGGG  GGGG                 GGGGGG                                                   GGAAAGGGGGGG  GGGGG                                GGG  GG                      ",
+    "                 g GGGGGGGGGGG  GGGGG                GGGGGG                                          R g    GGGGAAAGGGGGGG  GGGGGG                              GGGG  GGG                     ",
+    "   P        e   GGGGGGGGGGGGGG  GGGGGG             GGGGGGGGGGGGG                 GGGAAAGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGG      gJ        g    g      GGGGG  GGGG             F      ",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGAAAGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG",
     "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGG   GGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  GGGGGGGGGGGGGGGGGGGGGGGG"
   ]
 }

@@ -6,7 +6,7 @@
   "kind": "nivel",
   "difficulty": 4,
   "time": 300,
-  "parTime": 60,
+  "parTime": 65,
   "music": "oceano",
   "rows": [
     "                                                                                                                                                                                                          ",
@@ -24,7 +24,7 @@
     "               GGGGGGGG       p       ===        ===                  GGGGGGGGG       GGGGGGGGGGG                                            GGGGGG                                                       ",
     "               GGGGGGGGGG     [                                       GGGGGGGGGg   J  GGGGGGGGGGG                R                         GGGGGGGG     J  e        e                                     ",
     "   P        J  GGGGGGGGGG     {                         e       e   GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGG           F      ",
-    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGG",
-    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG   GGGGGGGGGGGGGGGGGG            GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG           GGGGGGGGGGGGGGGGGGGGGGG"
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG                 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~GGGGGGGGGGGGGGGGGG~~~~~~~~~~~~GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG~~~~~~~~~~~GGGGGGGGGGGGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
   ]
 }

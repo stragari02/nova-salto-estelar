@@ -45,6 +45,17 @@
     "cristalMantenido": 980
   },
 
+  "mecanicas": {
+    "_info": "Mecánicas propias de cada mundo (no cambian el estándar de movimiento fuera de ellas). Velocidades en px/s, tiempos en s.",
+    "hielo": { "accelMul": 0.35, "decelMul": 0.12, "skidMul": 0.3 },
+    "agua": { "gravedad": 420, "caidaMax": 120, "velMax": 140, "accelMul": 0.6, "brazada": 250, "saltoSalida": 600 },
+    "arena": { "hundir": 34, "velMax": 60, "salto": 430 },
+    "geiser": { "ciclo": 3.2, "aviso": 0.7, "erupcion": 0.6, "impulso": 920 },
+    "nube": { "aguante": 0.6, "vuelve": 3 },
+    "derrumbe": { "aguante": 0.45, "vuelve": 4 },
+    "cinta": { "velocidad": 80 }
+  },
+
   "cuerpo": {
     "smallW": 20, "smallH": 28,
     "bigW": 22, "bigH": 56,
