@@ -1,22 +1,44 @@
 // Efectos de sonido sintetizados con WebAudio (no requieren archivos).
+// Dos canales: efectos (master) y música (musicBus, ver Music.ts), cada uno con su volumen en Opciones.
+import { settings, onSettings } from '../data/settings';
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let musicBus: GainNode | null = null;
+let out: GainNode | null = null;
 export let muted = false;
 
-function ac(): AudioContext | null {
+const SFX_MAX = 0.25, MUSIC_MAX = 0.16;
+
+function applyVolumes() {
+  const s = settings();
+  if (master) master.gain.value = SFX_MAX * s.sfx / 10;
+  if (musicBus) musicBus.gain.value = MUSIC_MAX * s.music / 10;
+  if (out) out.gain.value = muted ? 0 : 1;
+}
+onSettings(applyVolumes);
+
+export function ac(): AudioContext | null {
   if (!ctx) {
     try {
       ctx = new AudioContext();
+      out = ctx.createGain();
+      out.connect(ctx.destination);
       master = ctx.createGain();
-      master.gain.value = 0.25;
-      master.connect(ctx.destination);
+      master.connect(out);
+      musicBus = ctx.createGain();
+      musicBus.connect(out);
+      applyVolumes();
     } catch { return null; }
   }
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
 
-export function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.25; return muted; }
+/** Salida de la música (la crea Music.ts al sonar la primera nota). */
+export function musicOut(): GainNode | null { ac(); return musicBus; }
+
+export function toggleMute() { muted = !muted; applyVolumes(); return muted; }
 
 function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol = 0.5, delay = 0) {
   const a = ac(); if (!a || !master) return;

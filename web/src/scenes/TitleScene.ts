@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
-import { Sfx, toggleMute } from '../audio/Sfx';
+import { Sfx, toggleMute, muted } from '../audio/Sfx';
+import { Music } from '../audio/Music';
 import { load } from '../data/save';
 import { allNodes, getLevel } from '../data/levels';
 import { challengesDone, timeChallengeDone } from '../data/save';
@@ -54,10 +55,16 @@ export class TitleScene extends Phaser.Scene {
 
     const press = txt(this, VIEW_W / 2, 470, 'Pulsa ENTER para jugar', 28, '#ffffff').setOrigin(0.5);
     this.tweens.add({ targets: press, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
-    this.muteText = txt(this, VIEW_W / 2, 512, 'M: sonido activado', 14, '#b8b0e0').setOrigin(0.5);
+    this.muteText = txt(this, VIEW_W / 2 - 90, 512, muted ? 'M: sonido silenciado' : 'M: sonido activado', 14, '#b8b0e0').setOrigin(0.5);
+    const opts = txt(this, VIEW_W / 2 + 90, 512, 'O: opciones', 14, '#b8b0e0').setOrigin(0.5).setInteractive({ useHandCursor: true });
+    opts.on('pointerdown', () => this.openOptions());
 
     this.input.keyboard!.on('keydown-M', () => this.muteText.setText(toggleMute() ? 'M: sonido silenciado' : 'M: sonido activado'));
-    this.input.on('pointerdown', () => this.go());
+    this.input.keyboard!.on('keydown-O', () => this.openOptions());
+    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { if (!over.includes(opts)) this.go(); });
+    Music.play('title');
+    // si en Opciones se borró la partida, las estadísticas se vuelven a dibujar
+    this.events.on('resume', () => { if (this.registry.get('saveReset')) { this.registry.set('saveReset', false); this.scene.restart(); } });
     this.cameras.main.fadeIn(400, 7, 6, 26);
   }
 
@@ -109,6 +116,13 @@ export class TitleScene extends Phaser.Scene {
       '• Busca los 3 fragmentos ★ por nivel.',
     ];
     lines.forEach((l, i) => txt(this, x + 20, y + 48 + i * 19.5, l, 13.5, i < 5 ? '#ffffff' : '#d8d0ff', { strokeThickness: 0 }));
+  }
+
+  private openOptions() {
+    if (this.leaving || !this.scene.isActive()) return;
+    Sfx.unlock(); Sfx.select();
+    this.scene.launch('Options', { from: this.scene.key, allowReset: true });
+    this.scene.pause();
   }
 
   private go() {

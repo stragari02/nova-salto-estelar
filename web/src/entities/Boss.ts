@@ -1,5 +1,6 @@
 import { TILE, PHYS } from '../config';
 import { Sfx } from '../audio/Sfx';
+import { shake } from '../data/settings';
 import { BOSS_SIZE, BossKind } from '../art/BossArt';
 import { Enemy, Chatarrin } from './Enemies';
 import type { GameScene } from '../scenes/GameScene';
@@ -134,7 +135,7 @@ export class Boss extends Enemy {
     this.hp--;
     this.invuln = 1.4;
     Sfx.bossHit();
-    this.scene.cameras.main.shake(140, 0.006);
+    shake(this.scene.cameras.main, 140, 0.006);
     this.sprite.setTintFill(0xffffff);
     this.scene.time.delayedCall(110, () => { if (!this.removed) this.sprite.clearTint(); });
     this.scene.bossHpChanged(this);

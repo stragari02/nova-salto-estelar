@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { VIEW_W, VIEW_H } from '../config';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
+import { Music } from '../audio/Music';
+import { shake } from '../data/settings';
 import { WORLDS, NodeData, getLevel, findNode } from '../data/levels';
 import { load, levelRecord, timeChallengeDone, nodeUnlocked, recentAchievements, recentCards } from '../data/save';
 import { getRun } from '../data/run';
@@ -45,7 +47,7 @@ export class WorldMapScene extends Phaser.Scene {
     thumb: Phaser.GameObjects.Graphics; soon: Phaser.GameObjects.Text;
   };
   private leaving = false;
-  private keys!: { q: Phaser.Input.Keyboard.Key; e: Phaser.Input.Keyboard.Key; pgup: Phaser.Input.Keyboard.Key; pgdn: Phaser.Input.Keyboard.Key };
+  private keys!: { q: Phaser.Input.Keyboard.Key; e: Phaser.Input.Keyboard.Key; pgup: Phaser.Input.Keyboard.Key; pgdn: Phaser.Input.Keyboard.Key; o: Phaser.Input.Keyboard.Key };
 
   constructor() { super('WorldMap'); }
 
@@ -54,7 +56,8 @@ export class WorldMapScene extends Phaser.Scene {
     this.nodes = [];
     this.controls = new Controls(this);
     const K = Phaser.Input.Keyboard.KeyCodes;
-    this.keys = this.input.keyboard!.addKeys({ q: K.Q, e: K.E, pgup: K.PAGE_UP, pgdn: K.PAGE_DOWN }) as typeof this.keys;
+    this.keys = this.input.keyboard!.addKeys({ q: K.Q, e: K.E, pgup: K.PAGE_UP, pgdn: K.PAGE_DOWN, o: K.O }) as typeof this.keys;
+    Music.play('map');
     const save = load();
 
     this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0).setDepth(-100).setDisplaySize(VIEW_W, VIEW_H);
@@ -190,7 +193,7 @@ export class WorldMapScene extends Phaser.Scene {
     t(255, `Astrocitos ×${r.coins}`);
     t(385, `Puntos ${String(r.score).padStart(7, '0')}`);
     r.cards.forEach((k, i) => this.add.image(548 + i * 22, y, `card-${k}`).setScale(0.32).setScrollFactor(0).setDepth(101));
-    txt(this, VIEW_W - 28, y, '←↑↓→ elegir · Q/E mundo · Enter jugar', 12, '#b8b0e0', { strokeThickness: 0 })
+    txt(this, VIEW_W - 28, y, '←↑↓→ elegir · Q/E mundo · Enter jugar · O opciones', 12, '#b8b0e0', { strokeThickness: 0 })
       .setOrigin(1, 0.5).setScrollFactor(0).setDepth(101);
   }
 
@@ -343,7 +346,7 @@ export class WorldMapScene extends Phaser.Scene {
     const n = this.nodes[this.sel];
     if (!nodeUnlocked(n.data.requires) || !getLevel(n.data.level)) {
       Sfx.bump();
-      this.cameras.main.shake(120, 0.004);
+      shake(this.cameras.main, 120, 0.004);
       return;
     }
     this.leaving = true;
@@ -366,6 +369,12 @@ export class WorldMapScene extends Phaser.Scene {
       if (Phaser.Input.Keyboard.JustDown(this.keys.e) || Phaser.Input.Keyboard.JustDown(this.keys.pgdn)) this.jumpWorld(1);
       if (Phaser.Input.Keyboard.JustDown(this.keys.q) || Phaser.Input.Keyboard.JustDown(this.keys.pgup)) this.jumpWorld(-1);
       if (c.confirmPressed) this.play();
+      if (Phaser.Input.Keyboard.JustDown(this.keys.o)) {
+        Sfx.select();
+        this.scene.launch('Options', { from: this.scene.key });
+        this.scene.pause();
+        return;
+      }
       if (c.backPressed) {
         this.leaving = true;
         this.cameras.main.fadeOut(300, 7, 6, 26);

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TILE } from '../config';
 import { PORTAL } from '../art/PortalSprites';
 import { Sfx } from '../audio/Sfx';
+import { shake } from '../data/settings';
 
 /**
  * Portal Estelar (meta del nivel). Diseño en arte/portal.
@@ -89,7 +90,7 @@ export class Portal {
     this.openT = 0;
     this.dark.setAlpha(0);
     Sfx.portalOpen();
-    this.scene.cameras.main.shake(180, 0.004);
+    shake(this.scene.cameras.main, 180, 0.004);
   }
 
   /** Oculta / muestra el portal entero (en niveles con jefe aparece al derrotarlo). */

@@ -4,6 +4,7 @@ import { BootScene } from './scenes/BootScene';
 import { TitleScene } from './scenes/TitleScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
 import { GameScene } from './scenes/GameScene';
+import { OptionsScene } from './scenes/OptionsScene';
 import { Sfx } from './audio/Sfx';
 
 const game = new Phaser.Game({
@@ -15,7 +16,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true, roundPixels: true, powerPreference: 'high-performance' },
   input: { gamepad: true },
-  scene: [BootScene, TitleScene, WorldMapScene, GameScene],
+  scene: [BootScene, TitleScene, WorldMapScene, GameScene, OptionsScene],
 });
 
 // Los navegadores exigen un gesto del usuario antes de reproducir audio.

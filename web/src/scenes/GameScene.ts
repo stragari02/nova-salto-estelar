@@ -8,6 +8,8 @@ import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Boss } from '../entities/Boss';
 import { Sfx } from '../audio/Sfx';
+import { Music, trackForTheme } from '../audio/Music';
+import { shake } from '../data/settings';
 import { getLevel, LevelData } from '../data/levels';
 import { load, persist, levelRecord } from '../data/save';
 import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
@@ -126,10 +128,14 @@ export class GameScene extends Phaser.Scene {
     // ese salto se comería parte de la animación (se vería a tirones). La pantalla empieza oscura
     // y el fundido arranca dos frames después, cuando el juego ya va fluido.
     const cover = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a).setOrigin(0).setScrollFactor(0).setDepth(1000);
+    this.entryCover = cover;
     this.events.once('update', () => this.events.once('update', () => {
-      this.tweens.add({ targets: cover, alpha: 0, duration: 220, ease: 'Sine.out', onComplete: () => cover.destroy() });
+      this.tweens.add({ targets: cover, alpha: 0, duration: 220, ease: 'Sine.out', onComplete: () => { cover.destroy(); this.entryCover = null; } });
     }));
     this.showBanner();
+    Music.play(trackForTheme(this.level.theme));
+    // al volver del menú de Opciones (abierto desde la pausa) la música sigue baja
+    this.events.on('resume', () => { if (this.state === 'paused') Music.duck(true); });
   }
 
   // ---------------------------------------------------------------- construcción del nivel
@@ -265,7 +271,8 @@ export class GameScene extends Phaser.Scene {
   /** El jefe despertó: aparece su nombre y su barra de vida. */
   onBossWake(b: Boss) {
     Sfx.bossWake();
-    this.cameras.main.shake(250, 0.005);
+    Music.play('boss');
+    shake(this.cameras.main, 250, 0.005);
     const name = txt(this, VIEW_W / 2, 72, b.stats.name.toUpperCase(), 16, '#ff7ab0').setOrigin(0.5).setScrollFactor(0).setDepth(101);
     const bar = this.add.graphics().setScrollFactor(0).setDepth(101);
     this.bossUi = { name, bar };
@@ -287,6 +294,7 @@ export class GameScene extends Phaser.Scene {
     this.addScore(5000, b.cx, b.body.y);
     this.bossUi?.name.destroy(); this.bossUi?.bar.destroy(); this.bossUi = null;
     this.boss = null;
+    Music.stop(1.2);
     if (this.portal && this.portalLocked) {
       this.portalLocked = false;
       this.portal.reveal();
@@ -312,7 +320,7 @@ export class GameScene extends Phaser.Scene {
     this.fx.debris.explode(6, x, y);
     this.fx.debris.setParticleTint(0xffffff);
     this.puff(x, y, 0xffb34a);
-    this.cameras.main.shake(60, 0.002);
+    shake(this.cameras.main, 60, 0.002);
   }
 
   addScore(n: number, x?: number, y?: number) {
@@ -444,7 +452,7 @@ export class GameScene extends Phaser.Scene {
           this.addScore(SCORES.brick);
           this.stats.bricks++;
           Sfx.breakBrick();
-          this.cameras.main.shake(60, 0.002);
+          shake(this.cameras.main, 60, 0.002);
         } else { this.bounceTile(tx, ty, T.Brick); Sfx.bump(); }
         return;
       case T.BoxCoin:
@@ -763,36 +771,88 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- pausa
+  private entryCover: Phaser.GameObjects.Rectangle | null = null;
+  private pauseSel = 0;
+  private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
+  private pauseCursor: Phaser.GameObjects.Graphics | null = null;
+
   private openPause() {
     this.state = 'paused';
+    // si se pausa durante el fundido de entrada, el fundido se completa (si no, quedaría oscuro)
+    if (this.entryCover) { this.tweens.killTweensOf(this.entryCover); this.entryCover.destroy(); this.entryCover = null; }
     Sfx.pause();
+    Music.duck(true);
     this.tweens.pauseAll();
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(300);
-    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 0.6).setOrigin(0);
-    const g = panel(this, VIEW_W / 2 - 220, 150, 440, 240, 0.92);
-    const a = txt(this, VIEW_W / 2, 200, 'PAUSA', 44, '#7ff6ff').setOrigin(0.5);
-    const b = txt(this, VIEW_W / 2, 270, 'Enter / Esc  —  Continuar', 22).setOrigin(0.5);
-    const d = txt(this, VIEW_W / 2, 315, 'Q  —  Salir al mapa', 22, '#ffc21f').setOrigin(0.5);
-    c.add([shade, g, a, b, d]);
+    const W = 460, X = VIEW_W / 2 - W / 2, Y = 96, H = 360;
+    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 0.6).setOrigin(0).setInteractive();
+    const g = panel(this, X, Y, W, H, 0.94);
+    const title = txt(this, VIEW_W / 2, Y + 38, 'PAUSA', 38, '#7ff6ff').setOrigin(0.5);
+    // resumen del intento: reto, fragmentos y tiempo
+    const frags = `${this.attempt.fragments.filter(Boolean).length} / 3`;
+    const name = txt(this, VIEW_W / 2, Y + 78, `${this.level.id} · ${this.level.name}`, 16, '#ffffff', { strokeThickness: 0 }).setOrigin(0.5);
+    const par = this.level.parTime ? ` / ${this.level.parTime} s` : '';
+    const info = txt(this, VIEW_W / 2, Y + 102, `Fragmentos  ${frags}      Tiempo  ${Math.floor(this.attempt.elapsed)} s${par}`, 15, '#ffc21f', { strokeThickness: 0 }).setOrigin(0.5);
+    this.pauseCursor = this.add.graphics();
+    c.add([shade, g, title, name, info, this.pauseCursor]);
+    const items: [string, () => void][] = [
+      ['Continuar', () => this.closePause()],
+      ['Reintentar el reto', () => this.leavePause(true)],
+      ['Opciones', () => { this.scene.launch('Options', { from: this.scene.key }); this.scene.pause(); }],
+      ['Salir al mapa', () => this.leavePause(false)],
+    ];
+    this.pauseItems = items.map(([label, act], i) => {
+      const text = txt(this, VIEW_W / 2, Y + 150 + i * 46, label, 22, i === 3 ? '#ffc21f' : '#ffffff').setOrigin(0.5);
+      text.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.pauseSel = i; act(); });
+      c.add(text);
+      return { label, text, act };
+    });
+    c.add(txt(this, VIEW_W / 2, Y + H - 20, '↑ ↓ elegir   Enter aceptar   Esc continuar', 13, '#b8b0e0', { strokeThickness: 0 }).setOrigin(0.5));
+    this.pauseSel = 0;
+    this.drawPauseCursor();
     this.pauseUi = c;
   }
 
+  private drawPauseCursor() {
+    const g = this.pauseCursor; if (!g) return;
+    g.clear();
+    const t = this.pauseItems[this.pauseSel].text;
+    g.fillStyle(0x7ff6ff, 0.14); g.fillRoundedRect(VIEW_W / 2 - 170, t.y - 19, 340, 38, 10);
+    g.lineStyle(2, 0x7ff6ff, 0.7); g.strokeRoundedRect(VIEW_W / 2 - 170, t.y - 19, 340, 38, 10);
+    this.pauseItems.forEach((it, i) => it.text.setAlpha(i === this.pauseSel ? 1 : 0.7));
+  }
+
   private updatePause() {
-    if (this.controls.pausePressed || this.controls.confirmPressed) { this.closePause(); return; }
-    if (Phaser.Input.Keyboard.JustDown(this.keyQ)) {
-      this.tweens.resumeAll();
-      this.run.power = this.player.power;
-      clearAttempt(this);
-      this.state = 'over';
-      this.toMap();
-    }
+    const c = this.controls;
+    if (c.pausePressed || c.backPressed) { this.closePause(); return; }
+    const n = this.pauseItems.length;
+    if (c.downPressed) { this.pauseSel = (this.pauseSel + 1) % n; Sfx.move(); this.drawPauseCursor(); }
+    if (c.upPressed) { this.pauseSel = (this.pauseSel + n - 1) % n; Sfx.move(); this.drawPauseCursor(); }
+    if (c.confirmPressed) { this.pauseItems[this.pauseSel].act(); return; }
+    if (Phaser.Input.Keyboard.JustDown(this.keyQ)) this.leavePause(false);
+  }
+
+  /** Sale de la pausa reiniciando el reto (desde el principio) o volviendo al mapa. */
+  private leavePause(retry: boolean) {
+    Sfx.select();
+    this.tweens.resumeAll();
+    this.run.power = this.player.power;
+    clearAttempt(this);
+    this.state = 'over';
+    Music.duck(false);
+    Music.stop(0.3);
+    if (!retry) { this.toMap(); return; }
+    this.cameras.main.fadeOut(250, 7, 6, 26);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ levelId: this.level.id }));
   }
 
   private closePause() {
     this.state = 'play';
+    Music.duck(false);
     this.tweens.resumeAll();
     this.pauseUi?.destroy();
     this.pauseUi = null;
+    this.pauseCursor = null;
   }
 
   // ---------------------------------------------------------------- fin de nivel
@@ -807,6 +867,7 @@ export class GameScene extends Phaser.Scene {
     this.player.autoWalk = true;
     this.player.invuln = 0;
     this.resultCard = CARDS[this.cardIdx];
+    Music.stop(0.25);
     Sfx.clear();
     const card = this.portal!.card;
     this.tweens.killTweensOf(card);

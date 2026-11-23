@@ -95,7 +95,18 @@ y solo tras probar la sensación de juego.
    - **Ficha** del reto seleccionado: vista previa del nivel; nombre, tipo y requisitos (✔/○); sus retos con estado;
      y los **3 últimos logros** conseguidos en ese reto (completado, fragmentos, contrarreloj, mejor tiempo, récord).
 3. **Nivel** con HUD: mundo-nivel, puntuación, monedas, vidas, tiempo, fragmentos estelares, medidor de impulso.
-4. **Pausa**, **Nivel completado** (resumen de retos) y **Fin de partida**.
+4. **Pausa** (reto, fragmentos y tiempo del intento; Continuar · Reintentar el reto · Opciones · Salir al mapa),
+   **Nivel completado** (resumen de retos) y **Fin de partida**.
+5. **Opciones** (tecla O en el título y el mapa, o desde la pausa): volumen de música y de efectos (0–10),
+   sacudidas de cámara sí/no, pantalla completa y, solo desde el título, borrar la partida (pide confirmación).
+   Se guardan aparte de la partida.
+
+### 1.3.1 Música
+Chiptune generado en tiempo real (sin archivos). Una pista por pantalla y temática:
+título, mapa, cada mundo (pradera, desierto, océano, gigante, cielo, hielo, jungla, núcleo),
+fortaleza, castillo, nave y **jefe** (suena al despertar; se apaga al derrotarlo).
+Cada pista: tonalidad, escala, 4 acordes, tempo e instrumentos; la melodía se compone una vez con una semilla
+(forma A A' B B' de 8 compases en bucle). Se baja durante la pausa y se corta al morir o al cruzar el portal.
 
 ### 1.4 Retos por nivel
 Obligatorios (cuentan para el progreso):
@@ -171,7 +182,8 @@ Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo 
 - Funciona en cualquier navegador moderno, sin instalación. Despliegue en hosting estático (GitHub Pages, Netlify).
 - **Controles táctiles** en pantalla para móvil/tablet (fase 3).
 - Escalado responsivo (se ajusta a la ventana) y pantalla completa.
-- Efectos de sonido **sintetizados con WebAudio** (sin archivos); música opcional después.
+- Efectos de sonido y música **sintetizados con WebAudio** (sin archivos): `audio/Sfx.ts` y `audio/Music.ts`,
+  con dos canales de volumen (opciones en `data/settings.ts`).
 - Guardado en `localStorage`.
 - Se puede instalar como **PWA** (jugar offline) en una fase posterior.
 - Aprendizaje: escenas, cámaras, tweens y partículas de Phaser; TypeScript; empaquetado con Vite.

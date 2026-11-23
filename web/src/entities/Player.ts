@@ -3,6 +3,8 @@ import { PHYS, PLAYER, ANIM, REBOTE } from '../config';
 import { Body, makeBody, T } from '../physics/TileWorld';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
+import { Music } from '../audio/Music';
+import { shake } from '../data/settings';
 import type { GameScene } from '../scenes/GameScene';
 
 /** 0 = pequeña, 1 = potenciada (cristal), 2 = plasma (flor) */
@@ -112,7 +114,7 @@ export class Player {
       this.setPower((this.power - 1) as Power);
       this.invuln = PLAYER.invulnTime;
       Sfx.shrink();
-      this.scene.cameras.main.shake(120, 0.004);
+      shake(this.scene.cameras.main, 120, 0.004);
     } else {
       this.die();
     }
@@ -125,6 +127,7 @@ export class Player {
     this.body.vx = 0; this.body.vy = 0;
     this.body.noCollide = true;
     this.sprite.setTexture(this.texKey('dead'));
+    Music.stop(0.15);
     Sfx.die();
   }
 
