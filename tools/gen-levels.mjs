@@ -107,8 +107,18 @@ class Builder {
       if (y !== null && y - 3 > 3) this.set(x, y - 3, 'b');
     }
   }
-  /** Fila libre encima del suelo en la columna x (o null si es un hueco). */
-  standAt(x) { for (let y = 3; y < H; y++) { const c = this.get(x, y); if ('GS[{'.includes(c) && c !== ' ') return y - 1; if (c === 'L') return null; } return null; }
+  /**
+   * Fila libre encima del suelo en la columna x (o null si es un hueco o lava).
+   * Se busca DESDE ABAJO: la columna sólida continua desde el fondo; así los techos y bloques
+   * colgantes de las fortalezas no cuentan como suelo.
+   */
+  standAt(x) {
+    if (!'GS'.includes(this.get(x, H - 1))) return null;
+    let y = H - 1;
+    while (y > 3 && 'GS[{'.includes(this.get(x, y - 1))) y--;
+    const free = y - 1;
+    return free > 3 && this.get(x, free) === ' ' ? free : null;
+  }
 
   // ---------------- tramos
   flat() {
@@ -230,7 +240,7 @@ class Builder {
     this.ground(len, Math.min(this.rnd(3, 6), this.h + 1));
     if (this.chance(0.4)) { const px = x0 + this.rnd(2, len - 3), top = this.stand() - 1; this.set(px, top, '['); this.set(px, top + 1, '{'); this.set(px, top - 1, 'p'); }
     this.enemies(x0 + 1, x0 + len - 1, 1);
-    if (this.chance(0.5)) { const y = this.stand() - this.rnd(3, 4); this.set(x0 + this.rnd(1, len - 1), y, 'b'); }
+    if (this.chance(0.2 + this.d * 0.2)) { const y = this.stand() - this.rnd(3, 4); this.set(x0 + this.rnd(1, len - 1), y, 'b'); }
     // hueco hasta la siguiente cubierta (la siguiente nunca está > 2 tiles más alta)
     this.pit(this.rnd(2, this.d > 0.6 ? 4 : 3));
     this.h = Math.min(this.h, 4);
@@ -262,16 +272,62 @@ class Builder {
     this.frags++;
   }
 
+  // ---------------- cantidad de enemigos según la dificultad
+  /**
+   * Ajusta el número de enemigos a un objetivo que crece con la dificultad y la longitud:
+   *   objetivo = longitud × (0,035 + 0,045 × d) × tipo   (fortaleza ×1,4 · castillo ×1,5 · nave ×1,1)
+   * Añade enemigos en suelo libre (lejos del inicio y separados entre sí) o quita los que sobran.
+   * Los Garfio (p) de los silos no cuentan ni se quitan.
+   */
+  balanceEnemies() {
+    const mul = { fortaleza: 1.4, castillo: 1.5, nave: 1.1 }[this.kind] ?? 1;
+    const target = Math.round(this.x * (0.035 + 0.045 * this.d) * mul);
+    const list = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < this.x; x++) if ('egwb'.includes(this.get(x, y))) list.push([x, y]);
+    // sobran: se quitan al azar
+    while (list.length > target) { const [x, y] = list.splice(Math.floor(this.R() * list.length), 1)[0]; this.set(x, y, ' '); }
+    // faltan: se añaden en suelo libre, a ≥ 3 tiles de otro enemigo y fuera de la zona de inicio
+    let tries = 0;
+    while (list.length < target && tries++ < 600) {
+      const x = this.rnd(16, this.x - 2), y = this.standAt(x);
+      if (y === null || list.some(([ex]) => Math.abs(ex - x) < 3)) continue;
+      const air = this.d > 0.3 && this.chance(0.15) && y - 3 > 3;
+      const yy = air ? y - 3 : y;
+      if (this.get(x, yy) !== ' ') continue;
+      this.set(x, yy, air ? 'b' : this.enemyChar());
+      list.push([x, yy]);
+    }
+  }
+
+  // ---------------- power-ups garantizados
+  // Regla: cada nivel tiene una caja de power-up (M) al empezar y otra justo después de la baliza;
+  // los de dificultad ≥ 5 otra más hacia el 75 %; y los niveles con jefe una antes de la arena.
+  // (Además de las que salgan al azar en las filas de bloques.) La caja da el siguiente poder:
+  // Traje de combate → ECO → Campo de fuerza.
+  powerBox() {
+    const x0 = this.x;
+    this.ground(8);
+    const y = this.stand() - 3;
+    const pat = this.chance(0.3) ? 'BMU' : this.pick(['?M?', 'BMB', 'M']);
+    const bx = x0 + 4 - Math.floor(pat.length / 2);
+    [...pat].forEach((c, i) => this.set(bx + i, y, c));
+  }
   start() {
     this.ground(10, 2);
     this.set(3, this.stand(), 'P');
-    if (this.indoor || this.kind === 'nave') this.set(6, this.stand() - 3, 'M');   // un power-up al empezar
+    this.set(6, this.stand() - 3, 'M');   // un power-up al empezar (en todos los niveles)
   }
-  checkpoint() { const x0 = this.x; this.ground(8, Math.max(2, Math.min(this.h, 5))); this.set(x0 + 4, this.stand(), 'R'); }
+  checkpoint() {
+    const x0 = this.x;
+    this.ground(10, Math.max(2, Math.min(this.h, 5)));
+    this.set(x0 + 3, this.stand(), 'R');
+    this.set(x0 + 7, this.stand() - 3, 'M');   // otro power-up al reaparecer en la baliza
+  }
   finish(boss) {
     // descenso a la altura 2 y meta (con arena cerrada si hay jefe)
     while (this.h > 2) this.ground(2, this.h - 1);
     while (this.h < 2) this.ground(2, this.h + 1);
+    if (boss) this.powerBox();   // prepararse para el jefe
     if (boss) {
       const x0 = this.x;
       this.ground(26, 2);
@@ -310,10 +366,11 @@ class Builder {
     const fragKinds = this.kind === 'nave' ? ['fragPlatform', 'fragGap', 'fragPlatform'] : [this.pick(['fragHigh', 'fragPlatform']), 'fragGap', this.pick(['fragPlatform', 'fragHigh'])];
     this.start();
     let checkpointDone = false, fi = 0, last = '';
-    if (this.indoor) this.ceilingFrom = 0;
+    let extraBox = this.d >= 0.45;   // dificultad ≥ 5: una caja más hacia el 75 %
     while (this.x < target) {
       if (fi < 3 && this.x >= fragAt[fi]) { this[fragKinds[fi]](); fi++; continue; }
       if (!checkpointDone && this.x >= target * 0.5) { this.checkpoint(); checkpointDone = true; continue; }
+      if (extraBox && this.x >= target * 0.72) { this.powerBox(); extraBox = false; continue; }
       let seg = this.pick(bag);
       if (seg === last && seg !== 'deck') seg = this.pick(bag);
       last = seg;
@@ -321,6 +378,7 @@ class Builder {
     }
     while (fi < 3) { this[fragKinds[fi]](); fi++; }
     if (!checkpointDone) this.checkpoint();
+    this.balanceEnemies();
     const boss = k === 'fortaleza' ? 'X' : k === 'nave' ? 'Y' : k === 'castillo' ? 'Z' : null;
     this.finish(boss);
     // interiores: techo de metal (filas 0-2) en todo el nivel
@@ -359,18 +417,22 @@ const worldsFile = join(root, 'shared/worlds.json');
 const data = JSON.parse(readFileSync(worldsFile, 'utf8'));
 const KIND_THEME = { fortaleza: 'fortaleza', nave: 'nave', castillo: 'castillo' };
 let made = 0, problems = 0;
+// Orden global de los retos (1 → 90) para que la dificultad suba poco a poco a lo largo de todo el juego
+const ORDER = data.worlds.flatMap(w => w.nodes.map(n => n.id));
 data.worlds.forEach((w, wi) => {
-  w.nodes.forEach((n, ni) => {
+  w.nodes.forEach((n) => {
     if (NAMES[n.id]) n.name = NAMES[n.id];
     if (HAND_MADE.has(n.id)) { n.level = n.id; return; }
     const file = join(root, `shared/levels/${n.id}.json`);
     n.level = n.id;
     if (existsSync(file) && !FORCE) return;
-    // dificultad: mundo + posición en el mundo; fortalezas +0,12 y naves +0,08
+    // dificultad: sube de forma continua con la posición del reto en el juego (0 → 1),
+    // con una curva suave (p^0,85) y un pequeño extra en fortalezas (+0,07) y naves (+0,04)
     const kind = n.type === 'nivel' ? 'nivel' : n.type;
-    let d = (wi / 7) * 0.82 + (ni / Math.max(1, w.nodes.length - 1)) * 0.14;
-    if (kind === 'fortaleza') d += 0.12;
-    if (kind === 'nave') d += 0.08;
+    const prog = ORDER.indexOf(n.id) / (ORDER.length - 1);
+    let d = Math.pow(prog, 0.85);
+    if (kind === 'fortaleza') d += 0.07;
+    if (kind === 'nave') d += 0.04;
     if (kind === 'castillo') d = 1;
     d = Math.min(1, d);
     const theme = KIND_THEME[kind] ?? w.theme;

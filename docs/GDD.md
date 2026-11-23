@@ -149,6 +149,12 @@ Guardián (2 golpes). **Naves**: cubiertas sobre el vacío con Bólidos y el Cap
 **Castillo**: el Rey Gremlin (5 golpes, disparo triple, llama refuerzos). En los niveles con jefe el portal
 aparece al derrotarlo. El generador valida huecos (≤ 5), escalones (≤ 3) y que haya P, F y 3 fragmentos.
 
+**Progresión de dificultad**: la dificultad sube de forma continua con la posición del reto en el juego (1 → 90),
+`d = progreso^0,85` (+0,07 fortalezas, +0,04 naves). Enemigos por nivel = longitud × (0,035 + 0,045·d) × tipo
+(fortaleza ×1,4, castillo ×1,5, nave ×1,1): de ~7 al principio a ~19 al final (fortalezas 9 → 26, castillo 29).
+**Power-ups garantizados**: caja **M** al empezar y tras la baliza en todos los niveles, otra hacia el 75 % si la
+dificultad es ≥ 5, y otra antes de la arena del jefe (más las que salgan al azar en filas de bloques): de 2 a 5 por nivel.
+
 Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo más anchos (42 px) con la boca baja (20 px).
 
 ---
