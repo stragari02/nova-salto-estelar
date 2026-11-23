@@ -554,6 +554,7 @@ export class GameScene extends Phaser.Scene {
 
     // ECO (robot compañero) y burbuja del campo de fuerza; si Nova pierde a ECO, pierde también la mejora
     if (p.power !== 2) this.run.ecoDouble = false;
+    this.eco.double = !!this.run.ecoDouble;
     this.eco.update(dt, p);
     this.updateShield();
 

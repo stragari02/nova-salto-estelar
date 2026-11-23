@@ -113,8 +113,18 @@ export class Eco {
     const bob = Math.round(Math.sin(this.t * 4) * 2);
     this.sprite.setPosition(Math.round(this.x), Math.round(this.y) + bob);
     this.sprite.setFlipX(p.facing < 0);
-    this.sprite.setTexture(this.shootT > 0 ? 'eco-shoot' : Math.floor(this.t * 4) % 2 ? 'eco-1' : 'eco-0');
+    // ECO ×2 tiene su propio aspecto (caparazón por capas, brazos con anillos de luz)
+    const look = this.double && this.scene.textures.exists('eco2-0') ? 'eco2' : 'eco';
+    if (look !== this.look) {
+      if (this.look) this.scene.puff(this.x, this.y - 14, 0x7ff6ff);   // destello al mejorarse
+      this.look = look;
+    }
+    this.sprite.setTexture(this.shootT > 0 ? `${look}-shoot` : Math.floor(this.t * 4) % 2 ? `${look}-1` : `${look}-0`);
   }
+
+  /** ECO mejorado (×2): dispara doble y cambia de aspecto. */
+  double = false;
+  private look = '';
 
   /** Posición de salida del disparo (punta del brazo delantero). */
   muzzle(facing: number) { return { x: this.x + facing * 14, y: this.y - 11 }; }

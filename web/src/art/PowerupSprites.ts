@@ -1,11 +1,12 @@
 // Sprites de los power-ups a partir del diseño aprobado (arte/powerups/powerups-arte.mjs).
 //   pu-crystal-0/1   Traje de combate (objeto)      · pu-flower-0/1  Robot ECO dormido (objeto)
 //   pu-shield-0/1    Campo de fuerza (objeto)       · eco-0/1, eco-shoot   ECO flotando / disparando
+//   eco2-0/1, eco2-shoot   ECO ×2 (mejorado al tomar un segundo ECO)
 //   campo-0..3, campo-fin   burbuja del campo de fuerza (80 px)
 //   pieza-peto/hombro/guante/rodilla/casco   piezas que vuelan al armarse el traje
 import Phaser from 'phaser';
 import {
-  defsPowerups, objetoTraje, objetoEco, objetoCampo, eco, campo,
+  defsPowerups, objetoTraje, objetoEco, objetoCampo, eco, ecoX2, campo,
   piezaPeto, piezaHombro, piezaGuante, piezaRodilla, piezaCasco,
 } from '../../../arte/powerups/powerups-arte.mjs';
 
@@ -24,7 +25,7 @@ const doc = (W: number, H: number, inner: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defsPowerups()}${inner}</svg>`;
 
 /** Tamaños en el juego (px). */
-export const PU_SIZE = { objeto: 36, eco: 28, campo: 80 };
+export const PU_SIZE = { objeto: 36, eco: 28, eco2: 32, campo: 80 };
 
 export async function rasterizePowerups(scene: Phaser.Scene): Promise<void> {
   const jobs: [string, number, number, string][] = [];
@@ -44,6 +45,12 @@ export async function rasterizePowerups(scene: Phaser.Scene): Promise<void> {
   jobs.push(['eco-0', EW, EH, ecoDoc(eco({ frame: 0 }))]);
   jobs.push(['eco-1', EW, EH, ecoDoc(eco({ frame: 1 }))]);
   jobs.push(['eco-shoot', EW, EH, ecoDoc(eco({ estado: 'dispara' }))]);
+  // ECO ×2 (mejorado): algo más grande, mismo anclaje (abajo, centro del cuerpo)
+  const xs = PU_SIZE.eco2 / 75, XW = Math.ceil(108 * xs) + 4, XH = PU_SIZE.eco2 + 6;
+  const eco2Doc = (fig: Fig) => doc(XW, XH, `<g transform="translate(${(44 * xs + 2).toFixed(2)} ${XH - 1}) scale(${xs.toFixed(4)})">${fig.svg}</g>`);
+  jobs.push(['eco2-0', XW, XH, eco2Doc(ecoX2({ frame: 0 }))]);
+  jobs.push(['eco2-1', XW, XH, eco2Doc(ecoX2({ frame: 1 }))]);
+  jobs.push(['eco2-shoot', XW, XH, eco2Doc(ecoX2({ estado: 'dispara' }))]);
   // Campo de fuerza: lienzo cuadrado con el centro de la burbuja en el centro
   const C = PU_SIZE.campo + 6, R = PU_SIZE.campo / 2;
   const campoDoc = (fig: Fig) => doc(C, C, `<g transform="translate(${C / 2} ${C / 2 + R})">${fig.svg}</g>`);
