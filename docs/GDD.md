@@ -335,7 +335,8 @@ instante. Al cruzarlo: destello y resumen del nivel. Código: `web/src/entities/
 | **Campo de fuerza** (código `shield`) | Burbuja de paneles hexagonales azul eléctrico durante 5 s (parpadea el último): Nova no recibe daño y los enemigos que tocan la burbuja quedan destruidos. Barra de tiempo bajo el HUD. |
 
 Los tres salen de la caja **?** y se quedan **quietos** flotando sobre una peana (la vida extra sí camina).
-La caja da: sin traje → Traje de combate; con traje → ECO; con ECO → Campo de fuerza. Diseño en `arte/powerups/`.
+La caja da: Nova pequeña → siempre el Traje de combate; con el traje (o con ECO) → al azar ECO o Campo de fuerza (50 %).
+Si Nova ya tiene a ECO y sale otro ECO, solo da puntos. Diseño en `arte/powerups/`.
 
 | Power-up futuro | Efecto |
 |---|---|

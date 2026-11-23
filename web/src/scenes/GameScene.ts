@@ -453,9 +453,9 @@ export class GameScene extends Phaser.Scene {
       }
       case T.BoxPower:
       case T.BoxLife: {
-        // Caja ?: sin traje → Traje de combate; con traje → ECO; con ECO → Campo de fuerza
+        // Caja ?: Nova pequeña → siempre el Traje de combate; con el traje → al azar ECO o Campo de fuerza (50 %)
         const pw = this.player.power;
-        const kind: PowerKind = t === T.BoxLife ? 'oneup' : pw === 0 ? 'crystal' : pw === 1 ? 'flower' : 'shield';
+        const kind: PowerKind = t === T.BoxLife ? 'oneup' : pw === 0 ? 'crystal' : Math.random() < 0.5 ? 'flower' : 'shield';
         this.bounceTile(tx, ty, T.Used);
         this.time.delayedCall(120, () => {
           const dir = this.player.cx < cx ? 1 : -1;
