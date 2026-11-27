@@ -7,6 +7,7 @@ import { Music } from '../audio/Music';
 import { load, persist, totalFragments } from '../data/save';
 import { allNodes } from '../data/levels';
 import { txt, spaceBackground, skyStreaks } from '../ui/ui';
+import { RS } from '../render';
 
 /**
  * Final del juego (tras vencer al Rey Gremlin por primera vez; también se puede volver a ver desde Opciones).
@@ -91,7 +92,7 @@ export class EndingScene extends Phaser.Scene {
     });
     this.time.delayedCall(1200 + STORY.length * 3200, () => this.startCredits());
     this.buildCredits();
-    this.add.text(VIEW_W - 16, VIEW_H - 14, 'Enter: más rápido · Esc: saltar', { fontFamily: 'sans-serif', fontSize: '12px', color: '#8a84b8' })
+    this.add.text(VIEW_W - 16, VIEW_H - 14, 'Enter: más rápido · Esc: saltar', { fontFamily: 'sans-serif', fontSize: '12px', color: '#8a84b8', resolution: RS })
       .setOrigin(1, 1).setDepth(20);
   }
 

@@ -129,6 +129,21 @@ Opcional (siempre visible, nunca cuenta como fallo):
 ### 1.5 Progreso guardado
 Estadísticas, niveles desbloqueados, retos y mejores tiempos (web: `localStorage`; nativa: archivo JSON en `%APPDATA%`).
 
+- **Tres partidas** (backlog P3-22): al pulsar Enter en el título se elige la partida (cada una muestra retos,
+  fragmentos, tiempo y logros, o «Vacía»). La 1 usa la clave de siempre, así que las partidas antiguas siguen en ella;
+  la elegida se recuerda. «Borrar la partida N» (Opciones, desde el título) borra solo la actual.
+- **Logros globales** (backlog P3-21, `data/achievements.ts`): 16 logros calculados con el guardado (robots,
+  jefes, astrocitos, bloques, fragmentos, contrarrelojes, mundos, secretos, atajos, 3 tarjetas iguales, mundo sin
+  morir, 100 %). Se avisa al conseguirlos (arriba a la derecha) y se ven en Opciones → Logros.
+
+### 1.5.1 Ayudas y sensación de golpe (backlog P3-18 a P3-20)
+- **Power-up activo en el HUD**: casilla junto a los puntos con el Traje, ECO o ECO ×2 (salta al conseguirlo).
+- **Ayudas la primera vez** (se guardan en `hints`): correr (al empezar), cajas ? y Cristal de rebote (al verlos
+  cerca) y el impulso (al llenarse). Un cartel breve abajo, una sola vez por partida.
+- **Daño**: instante congelado (0,12 s), Nova en blanco, sonidos distintos al perder el Traje (salen volando sus
+  piezas) o a ECO (se apaga y cae). **Muerte**: destello, sacudida, chispas, la pantalla se oscurece y Nova sale
+  despedida girando.
+
 ### 1.6 Controles (ambas)
 | Acción | Teclado | Mando |
 |---|---|---|
@@ -224,7 +239,14 @@ Los **silos** (tubos) ocupan 1 tile de ancho para la colisión; se dibujan algo 
 - Efectos de sonido y música **sintetizados con WebAudio** (sin archivos): `audio/Sfx.ts` y `audio/Music.ts`,
   con dos canales de volumen (opciones en `data/settings.ts`).
 - Guardado en `localStorage`.
-- Se puede instalar como **PWA** (jugar offline) en una fase posterior.
+- **Aplicación instalable (PWA)** que funciona sin conexión (backlog P3-24): `public/manifest.webmanifest`
+  (pantalla completa, horizontal), iconos generados con `node tools/iconos.mjs` (Nova sobre el cielo estelar;
+  `icon.svg`, `icon-192.png`, `icon-512.png`) y `public/sw.js`, que al instalarse guarda la página, el juego compilado
+  y los iconos, y luego responde desde la caché (actualizándola por detrás). Solo se registra en la versión
+  compilada (`npm run build`); al publicar una versión nueva se cambia `VERSION` en `sw.js`.
+- **Nitidez en pantallas grandes** (backlog P3-23, `render.ts`): si la pantalla da para ver el juego a ≥ 1,5×, el
+  lienzo se crea al doble (1920 × 1080) y todas las cámaras hacen zoom ×2 con origen arriba a la izquierda; textos
+  (resolución ×2), gráficos vectoriales y partículas salen nítidos. Las coordenadas del juego no cambian.
 - Aprendizaje: escenas, cámaras, tweens y partículas de Phaser; TypeScript; empaquetado con Vite.
 
 ### 2.2 Nativa (MonoGame)

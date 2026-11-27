@@ -4,7 +4,7 @@ import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Sfx, toggleMute, muted } from '../audio/Sfx';
 import { Music } from '../audio/Music';
-import { load } from '../data/save';
+import { load, SLOTS, currentSlot, setSlot, peekSlot } from '../data/save';
 import { allNodes, getLevel } from '../data/levels';
 import { challengesDone, timeChallengeDone } from '../data/save';
 import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
@@ -30,6 +30,7 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     this.leaving = false;
+    this.slotUi = null;
     this.controls = new Controls(this);
     setTouchMode('title');
     this.bg = spaceBackground(this, VIEW_W, VIEW_H, { planet: false });
@@ -62,7 +63,7 @@ export class TitleScene extends Phaser.Scene {
     opts.on('pointerdown', () => this.openOptions());
 
     this.input.keyboard!.on('keydown-M', () => this.muteText.setText(toggleMute() ? 'M: sonido silenciado' : 'M: sonido activado'));
-    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { if (!over.includes(opts)) this.go(); });
+    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { if (!over.includes(opts) && !this.slotUi) this.go(); });
     Music.play('title');
     // si en Opciones se borró la partida, las estadísticas se vuelven a dibujar
     const onResume = () => { if (this.registry.get('saveReset')) { this.registry.set('saveReset', false); this.scene.restart(); } };
@@ -81,7 +82,7 @@ export class TitleScene extends Phaser.Scene {
     const time = mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
     const x = 28, y = 160, w = 280;
     panel(this, x, y, w, 270);
-    txt(this, x + 20, y + 14, 'ESTADÍSTICAS', 20, '#7ff6ff');
+    txt(this, x + 20, y + 14, `ESTADÍSTICAS · PARTIDA ${currentSlot()}`, 18, '#7ff6ff');
     const rows: [string, string][] = [
       ['Niveles completados', `${s.stats.levelsCleared} / ${nodes.length}`],
       ['Retos logrados', `${challenges} / ${nodes.length * 2}`],
@@ -128,12 +129,64 @@ export class TitleScene extends Phaser.Scene {
     this.scene.pause();
   }
 
+  // ---------------------------------------------------------------- partidas guardadas (backlog P3-22)
+  private slotUi: { objs: Phaser.GameObjects.GameObject[]; cursor: Phaser.GameObjects.Graphics; sel: number } | null = null;
+
+  /** Enter: primero se elige la partida (3 ranuras); con la ranura elegida, al mapa. */
   private go() {
     if (this.leaving) return;
-    this.leaving = true;
     Sfx.unlock(); Sfx.select();
+    if (!this.slotUi) { this.openSlots(); return; }
+    const n = this.slotUi.sel + 1;
+    if (n !== currentSlot()) { setSlot(n); this.registry.remove('run'); }
+    this.leaving = true;
     this.cameras.main.fadeOut(300, 7, 6, 26);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('WorldMap'));
+  }
+
+  private openSlots() {
+    const W = 560, H = 300, x = VIEW_W / 2 - W / 2, y = VIEW_H / 2 - H / 2 + 20, D = 300;
+    const objs: Phaser.GameObjects.GameObject[] = [];
+    objs.push(this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 0.7).setOrigin(0).setDepth(D).setInteractive());
+    objs.push(panel(this, x, y, W, H, 0.96).setDepth(D));
+    objs.push(txt(this, VIEW_W / 2, y + 30, 'ELIGE PARTIDA', 26, '#7ff6ff').setOrigin(0.5).setDepth(D + 1));
+    const cursor = this.add.graphics().setDepth(D + 1);
+    objs.push(cursor);
+    const total = allNodes().length;
+    for (let i = 0; i < SLOTS; i++) {
+      const sy = y + 62 + i * 66;
+      const s = peekSlot(i + 1);
+      const frags = s ? Object.values(s.levels).reduce((n, r) => n + r.fragments.filter(Boolean).length, 0) : 0;
+      const mins = s ? Math.floor(s.stats.playTime / 60) : 0;
+      const time = mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+      objs.push(txt(this, x + 34, sy + 10, `PARTIDA ${i + 1}`, 19, '#ffc21f').setDepth(D + 2));
+      const detail = s && (s.stats.levelsCleared || s.stats.playTime > 5)
+        ? `${s.stats.levelsCleared} / ${total} niveles  ·  ${frags} ★  ·  ${time}${(s.achievements ?? []).length ? `  ·  🏆 ${(s.achievements ?? []).length}` : ''}`
+        : 'Vacía: empezar desde el principio';
+      objs.push(txt(this, x + 34, sy + 34, detail, 14, s ? '#ffffff' : '#a8a0c8', { strokeThickness: 0 }).setDepth(D + 2));
+      const zone = this.add.zone(x + 16, sy, W - 32, 60).setOrigin(0).setDepth(D + 3).setInteractive({ useHandCursor: true });
+      zone.on('pointerdown', () => { if (this.slotUi?.sel === i) this.go(); else this.pickSlot(i); });
+      objs.push(zone);
+    }
+    objs.push(txt(this, VIEW_W / 2, y + H - 20, '↑ ↓ elegir   Enter jugar   Esc volver', 13, '#b8b0e0', { strokeThickness: 0 }).setOrigin(0.5).setDepth(D + 1));
+    this.slotUi = { objs, cursor, sel: currentSlot() - 1 };
+    this.pickSlot(this.slotUi.sel, false);
+  }
+
+  private pickSlot(i: number, sound = true) {
+    if (!this.slotUi) return;
+    this.slotUi.sel = (i + SLOTS) % SLOTS;
+    if (sound) Sfx.move();
+    const y = VIEW_H / 2 - 150 + 20 + 62 + this.slotUi.sel * 66;
+    const g = this.slotUi.cursor; g.clear();
+    g.fillStyle(0x7ff6ff, 0.12); g.fillRoundedRect(VIEW_W / 2 - 264, y, 528, 60, 12);
+    g.lineStyle(2, 0x7ff6ff, 0.7); g.strokeRoundedRect(VIEW_W / 2 - 264, y, 528, 60, 12);
+  }
+
+  private closeSlots() {
+    this.slotUi?.objs.forEach(o => o.destroy());
+    this.slotUi = null;
+    Sfx.select();
   }
 
   // ---------------------------------------------------------------- cielo animado
@@ -175,6 +228,14 @@ export class TitleScene extends Phaser.Scene {
       const hue = (time / 16000) % 1;
       const c = Phaser.Display.Color.HSLToColor(hue, 0.6, 0.72);
       this.logo.setShadow(0, 0, Phaser.Display.Color.RGBToString(c.red, c.green, c.blue), 24, true, true);
+    }
+    if (this.slotUi) {
+      const c = this.controls;
+      if (c.downPressed) this.pickSlot(this.slotUi.sel + 1);
+      else if (c.upPressed) this.pickSlot(this.slotUi.sel - 1);
+      else if (c.backPressed || c.pausePressed) this.closeSlots();
+      else if (c.confirmPressed) this.go();
+      return;
     }
     if (this.controls.optionsPressed) this.openOptions();
     else if (this.controls.confirmPressed) this.go();

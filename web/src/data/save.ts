@@ -28,9 +28,38 @@ export interface SaveData {
   /** Mapa animado: retos cuyo desbloqueo ya se animó y mundos cuyo «¡completado!» ya se celebró. */
   seenUnlocked?: string[];
   seenWorlds?: number[];
+  /** Ayudas de la primera vez ya mostradas (correr, caja, impulso, cristal…). */
+  hints?: string[];
+  // ---- logros globales (backlog P3-21, ver data/achievements.ts)
+  achievements?: string[];
+  /** Jefes derrotados (todas las veces). */
+  bosses?: number;
+  /** Secretos encontrados, sin repetir: 'bloque:1-3', 'sala:1-3', 'atajo:3-1'. */
+  secrets?: string[];
+  /** Muertes en cada reto antes de superarlo por primera vez (para «Mundo impecable»). */
+  levelDeaths?: Record<string, number>;
+  /** Se consiguieron alguna vez 3 cartas iguales. */
+  trio?: boolean;
 }
 
-const KEY = 'nova-salto-estelar-save';
+// Partidas guardadas (backlog P3-22): 3 ranuras. La 1 usa la clave de siempre (las partidas antiguas siguen ahí).
+const BASE_KEY = 'nova-salto-estelar-save';
+const SLOT_KEY = 'nova-salto-estelar-ranura';
+export const SLOTS = 3;
+const slotKey = (n: number) => (n === 1 ? BASE_KEY : `${BASE_KEY}-${n}`);
+let slot = (() => { try { const n = parseInt(localStorage.getItem(SLOT_KEY) ?? '1', 10); return n >= 1 && n <= SLOTS ? n : 1; } catch { return 1; } })();
+let KEY = slotKey(slot);
+
+export function currentSlot() { return slot; }
+/** Cambia de ranura: el guardado se vuelve a leer de ella. */
+export function setSlot(n: number) {
+  slot = n; KEY = slotKey(n); cache = null;
+  try { localStorage.setItem(SLOT_KEY, String(n)); } catch { /* ignorar */ }
+}
+/** Lee una ranura sin cambiar a ella (null = vacía). */
+export function peekSlot(n: number): SaveData | null {
+  try { const raw = localStorage.getItem(slotKey(n)); return raw ? (JSON.parse(raw) as SaveData) : null; } catch { return null; }
+}
 
 function fresh(): SaveData {
   return {

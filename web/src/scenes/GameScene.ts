@@ -19,7 +19,8 @@ import { getLevel, LevelData } from '../data/levels';
 import { load, persist, levelRecord, hasUpgrade } from '../data/save';
 import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from '../data/run';
 import { TILE_GROUND_FILL } from '../art/TextureFactory';
-import { txt, panel, spaceBackground, skyStreaks } from '../ui/ui';
+import { txt, panel, spaceBackground, skyStreaks, achievementToasts } from '../ui/ui';
+import { checkAchievements, noteSecret } from '../data/achievements';
 
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
@@ -91,8 +92,9 @@ export class GameScene extends Phaser.Scene {
   private hud!: {
     score: Phaser.GameObjects.Text; coins: Phaser.GameObjects.Text; lives: Phaser.GameObjects.Text;
     time: Phaser.GameObjects.Text; frags: Phaser.GameObjects.Image[]; pm: Phaser.GameObjects.Graphics; pBadge: Phaser.GameObjects.Text;
+    pwIcon: Phaser.GameObjects.Image; pwX2: Phaser.GameObjects.Text;
   };
-  private hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
+  private hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1, pw: -1 };
   private pauseUi: Phaser.GameObjects.Container | null = null;
   private keyQ!: Phaser.Input.Keyboard.Key;
 
@@ -106,8 +108,8 @@ export class GameScene extends Phaser.Scene {
     this.beacon = null; this.portal = null; this.pauseUi = null;
     this.boss = null; this.portalLocked = false; this.bossUi = null; this.pendingEnemies = [];
     this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
-    this.room = null; this.inRoom = false; this.pipe = null; this.warp = null; this.siloHint = null;
-    this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1 };
+    this.room = null; this.inRoom = false; this.pipe = null; this.warp = null; this.siloHint = null; this.freezeT = 0;
+    this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1, pw: -1 };
     this.stats = load().stats;
   }
 
@@ -163,6 +165,9 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: cover, alpha: 0, duration: 220, ease: 'Sine.out', onComplete: () => { cover.destroy(); this.entryCover = null; } });
     }));
     this.showBanner();
+    this.hintQueue = []; this.hintBusy = false; this.hintScanT = 0;
+    // primera pista: correr (tras el cartel del nivel)
+    this.time.delayedCall(1900, () => this.hint('correr', 'Mantén X o Shift (botón B) para correr: saltarás más lejos'));
     Music.play(trackForTheme(this.level.theme));
     // al volver del menú de Opciones (abierto desde la pausa) la música sigue baja
     const onResume = () => { if (this.state === 'paused') Music.duck(true); };
@@ -420,12 +425,18 @@ export class GameScene extends Phaser.Scene {
     this.add.image(268, 35, 'coin').setScrollFactor(0).setDepth(d + 1).setScale(0.8);
     const coins = w(282, '');
     const score = w(360, '');
+    // Power-up activo (backlog P3-18): Traje de combate, ECO o ECO ×2
+    const pwBox = this.add.graphics().setScrollFactor(0).setDepth(d + 1);
+    pwBox.fillStyle(0x07061a, 0.7); pwBox.fillRoundedRect(470, 17, 36, 36, 8);
+    pwBox.lineStyle(1.5, 0x7ff6ff, 0.45); pwBox.strokeRoundedRect(470, 17, 36, 36, 8);
+    const pwIcon = this.add.image(488, 50, 'pu-crystal-0').setOrigin(0.5, 1).setScrollFactor(0).setDepth(d + 2).setVisible(false);
+    const pwX2 = txt(this, 505, 46, '×2', 12, '#ffe08a').setOrigin(1, 0.5).setScrollFactor(0).setDepth(d + 3).setVisible(false);
     const frags = [0, 1, 2].map(i => this.add.image(530 + i * 30, 35, 'fragment-empty').setScrollFactor(0).setDepth(d + 1).setScale(0.7));
     const pm = this.add.graphics().setScrollFactor(0).setDepth(d + 1);
     const pBadge = txt(this, 784, 22, 'P', 18, '#5a5480').setScrollFactor(0).setDepth(d + 1);
     w(818, '⏱', 18);
     const time = w(846, '');
-    this.hud = { score, coins, lives, time, frags, pm, pBadge };
+    this.hud = { score, coins, lives, time, frags, pm, pBadge, pwIcon, pwX2 };
     this.refreshFragHud();
   }
 
@@ -438,6 +449,21 @@ export class GameScene extends Phaser.Scene {
     if (c.score !== r.score) { c.score = r.score; this.hud.score.setText(String(r.score).padStart(7, '0')); }
     if (c.coins !== r.coins) { c.coins = r.coins; this.hud.coins.setText(`×${String(r.coins).padStart(2, '0')}`); }
     if (c.lives !== r.lives) { c.lives = r.lives; this.hud.lives.setText(`×${r.lives}`); }
+    // power-up activo: 0 nada · 1 Traje · 2 ECO · 3 ECO ×2
+    const pw = this.player.power === 2 ? (this.run.ecoDouble ? 3 : 2) : this.player.power;
+    if (c.pw !== pw) {
+      const grow = pw > c.pw && c.pw >= 0;
+      c.pw = pw;
+      const ic = this.hud.pwIcon;
+      ic.setVisible(pw > 0);
+      if (pw > 0) {
+        ic.setTexture(pw === 1 ? 'pu-crystal-0' : pw === 2 ? 'eco-0' : 'eco2-0');
+        const s = 28 / Math.max(ic.frame.realWidth, ic.frame.realHeight);
+        ic.setScale(s);
+        if (grow) this.tweens.add({ targets: ic, scale: { from: s * 1.6, to: s }, duration: 380, ease: 'Back.out' });
+      }
+      this.hud.pwX2.setVisible(pw === 3);
+    }
     const t = Math.max(0, Math.ceil(this.timeLeft));
     if (c.time !== t) { c.time = t; this.hud.time.setText(String(t)); this.hud.time.setColor(t <= 60 ? '#ff6a8a' : '#ffffff'); }
     const segs = Math.floor(this.player.pMeter * 6 + 0.001);
@@ -496,6 +522,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Jefe derrotado: puntos, se quita su barra y aparece el Portal Estelar. */
   onBossDefeated(b: Boss) {
+    const sv = load(); sv.bosses = (sv.bosses ?? 0) + 1; persist();
+    this.checkAch();
     this.addScore(5000, b.cx, b.body.y);
     this.bossUi?.name.destroy(); this.bossUi?.bar.destroy(); this.bossUi = null;
     this.boss = null;
@@ -735,6 +763,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.state === 'paused') { this.updatePause(); return; }
     if (this.pipe) { this.updatePipe(dt); this.updateCamera(dt); this.updateHud(); return; }
+    if (this.freezeT > 0) { this.freezeT -= dt; this.updateCamera(0); this.updateHud(); return; }
     if (this.state === 'play' && this.controls.pausePressed && !this.player.dead) { this.openPause(); return; }
 
     // Animación global de las monedas (giran todas a la vez, como en los clásicos)
@@ -776,6 +805,10 @@ export class GameScene extends Phaser.Scene {
     this.updateGeysers();
     this.updateTraps();
     this.updateSecrets(dt);
+    this.updateHints(dt);
+    // logros que dependen de contadores (robots, bloques, astrocitos): se miran cada 2 s
+    this.achT -= dt;
+    if (this.achT <= 0) { this.achT = 2; this.checkAch(); }
 
     if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
@@ -993,9 +1026,99 @@ export class GameScene extends Phaser.Scene {
     this.streaks(dt);
   }
 
+  // ---------------------------------------------------------------- daño y muerte (backlog P3-20)
+  /** Instante congelado: el juego se detiene un momento para que el golpe se note. */
+  private freezeT = 0;
+  hitStop(s: number) { this.freezeT = Math.max(this.freezeT, s); }
+
+  /** Nova pierde el Traje (salen volando sus piezas) o a ECO (se apaga y cae). */
+  onPlayerHurt(from: number) {
+    const p = this.player;
+    this.hitStop(0.12);
+    p.sprite.setTintFill(0xffffff);
+    this.time.delayedCall(120, () => p.sprite.clearTint());
+    const x = p.cx, y = p.body.y + p.body.h * 0.4;
+    if (from === 1) {
+      ['pieza-peto', 'pieza-hombro', 'pieza-guante', 'pieza-rodilla'].forEach((k, i) => {
+        if (!this.textures.exists(k)) return;
+        const img = this.add.image(x, y, k).setDepth(26);
+        const dx = (i % 2 ? 1 : -1) * (40 + i * 18);
+        this.tweens.add({ targets: img, x: x + dx, angle: dx * 6, duration: 700, ease: 'Quad.out' });
+        this.tweens.add({ targets: img, y: { from: y, to: y + 120 }, alpha: 0, duration: 700, ease: 'Back.in' });
+        this.time.delayedCall(720, () => img.destroy());
+      });
+    } else if (this.textures.exists('eco-0')) {
+      const img = this.add.image(x - 20 * (p.facing || 1), y - 10, 'eco-0').setDepth(26).setTint(0x8a84aa);
+      this.tweens.add({ targets: img, y: y + 140, angle: 160, alpha: 0, duration: 900, ease: 'Quad.in', onComplete: () => img.destroy() });
+    }
+    this.fx.spark.setParticleTint(0xffffff); this.fx.spark.explode(12, x, y);
+  }
+
+  /** Muerte: destello, viñeta oscura y chispas; la música ya se cortó. */
+  onPlayerDie() {
+    const p = this.player;
+    this.cameras.main.flash(160, 255, 80, 110);
+    shake(this.cameras.main, 260, 0.01);
+    this.fx.spark.setParticleTint(0xff6a8a); this.fx.spark.explode(22, p.cx, p.body.y + p.body.h / 2);
+    const v = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 1).setOrigin(0).setScrollFactor(0).setDepth(19).setAlpha(0);
+    this.tweens.add({ targets: v, alpha: 0.45, duration: 400 });
+  }
+
+  // ---------------------------------------------------------------- ayudas la primera vez (backlog P3-19)
+  private hintQueue: [string, string][] = [];
+  private hintBusy = false;
+  private hintScanT = 0;
+  /** Muestra una pista breve arriba, solo la primera vez (se guarda en save.hints). */
+  private hint(id: string, text: string) {
+    const s = load();
+    if (s.hints?.includes(id) || this.hintQueue.some(([k]) => k === id)) return;
+    s.hints = [...(s.hints ?? []), id]; persist();
+    this.hintQueue.push([id, text]);
+    this.nextHint();
+  }
+  private nextHint() {
+    if (this.hintBusy || !this.hintQueue.length) return;
+    const [, text] = this.hintQueue.shift()!;
+    this.hintBusy = true;
+    // bajo el HUD (y bajo la barra del jefe), lejos del suelo por donde va Nova
+    const y = 118, D = 150;
+    const t = txt(this, VIEW_W / 2 + 12, y, text, 17, '#ffffff', { align: 'center' }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
+    const w = Math.max(360, t.width + 72);
+    const g = panel(this, VIEW_W / 2 - w / 2, y - 26, w, 52, 0.88, 0xffe08a).setScrollFactor(0).setDepth(D);
+    const icon = txt(this, VIEW_W / 2 - w / 2 + 22, y, '💡', 18).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
+    const all = [g, t, icon];
+    all.forEach(o => o.setAlpha(0));
+    this.tweens.add({ targets: all, alpha: 1, duration: 220 });
+    this.tweens.add({ targets: all, alpha: 0, delay: 4200, duration: 350, onComplete: () => { all.forEach(o => o.destroy()); this.hintBusy = false; this.nextHint(); } });
+  }
+  /** Busca lo que merece una pista cerca de Nova (cada 0,25 s). */
+  private updateHints(dt: number) {
+    const p = this.player;
+    if (this.state !== 'play' || p.dead || this.inRoom) return;
+    if (p.pMeter >= 1) this.hint('impulso', '¡Impulso al máximo (P)! Ahora el salto llega más alto y más lejos');
+    else if (p.pMeter > 0.35) this.hint('impulso0', 'Sigue corriendo sin parar: se llena el impulso ▶▶▶ P');
+    this.hintScanT -= dt;
+    if (this.hintScanT > 0) return;
+    this.hintScanT = 0.25;
+    const tx = Math.floor(p.cx / TILE);
+    for (let x = tx; x <= tx + 6; x++) for (let y = 0; y < this.world.rows; y++) {
+      const t = this.world.get(x, y);
+      if (t === T.BoxCoin || t === T.BoxPower || t === T.BoxLife) this.hint('caja', 'Golpea las cajas ? saltando por debajo: dan astrocitos y power-ups');
+      else if (t === T.Bounce) this.hint('cristal', 'Cristal de rebote: cae encima y mantén el salto para subir muy alto');
+    }
+  }
+
   // ---------------------------------------------------------------- secretos (backlog P2-16)
   /** Destello y sonido al descubrir un secreto. */
+  /** Logros globales nuevos: aviso arriba a la derecha (backlog P3-21). */
+  private achT = 2;
+  private checkAch() {
+    const n = checkAchievements();
+    if (n.length) { Sfx.fragment(); achievementToasts(this, n, 74); }
+  }
+
   private secretFound(x: number, y: number) {
+    noteSecret(`bloque:${this.level.id}`); this.checkAch();
     this.fx.spark.setParticleTint(0xffe08a); this.fx.spark.explode(16, x, y);
     Sfx.fragment();
     const t = txt(this, x, y - 18, '¡SECRETO!', 14, '#ffe08a').setOrigin(0.5).setDepth(60);
@@ -1061,6 +1184,7 @@ export class GameScene extends Phaser.Scene {
       if (pp.t >= D) {
         if (pp.to === 'room') {
           this.inRoom = true;
+          noteSecret(`sala:${this.level.id}`); this.checkAch();
           p.body.x = r.drop[0] * TILE + TILE / 2 - p.body.w / 2; p.body.y = (r.drop[1] + 1) * TILE - p.body.h;
           p.sprite.setDepth(20).setPosition(p.cx, p.body.y + p.body.h);
           this.pipe = null;
@@ -1095,6 +1219,7 @@ export class GameScene extends Phaser.Scene {
     s.warps = [...new Set([...(s.warps ?? []), to])];
     s.lastNode = to;
     persist();
+    noteSecret(`atajo:${to}`); this.checkAch();
     this.run.power = p.power;
     clearAttempt(this);
     const world = parseInt(to, 10);
@@ -1112,6 +1237,7 @@ export class GameScene extends Phaser.Scene {
     this.run.power = hasUpgrade('reserva') ? 1 : 0;
     this.run.ecoDouble = false;
     this.stats.deaths++;
+    if (!levelRecord(this.level.id).cleared) { const sv = load(); sv.levelDeaths = { ...(sv.levelDeaths ?? {}), [this.level.id]: (sv.levelDeaths?.[this.level.id] ?? 0) + 1 }; }
     persist();
     if (this.run.lives <= 0) {
       const g = panel(this, VIEW_W / 2 - 220, 200, 440, 130, 0.9, 0xff4c6d).setScrollFactor(0).setDepth(200);
@@ -1288,6 +1414,7 @@ export class GameScene extends Phaser.Scene {
     if (!s.unlocked.includes(id)) s.unlocked.push(id);
     s.lastNode = id;
     persist();
+    this.checkAch();
   }
 
   private updateClear(dt: number) {
@@ -1334,6 +1461,7 @@ export class GameScene extends Phaser.Scene {
       if (a === b && b === c) {
         const n = a === 'star' ? 5 : a === 'planet' ? 3 : 2;
         this.run.lives += n; Sfx.oneup();
+        load().trio = true; persist(); this.checkAch();
         bonusText = `¡3 cartas iguales! +${n} vidas`;
       }
       this.run.cards = [];

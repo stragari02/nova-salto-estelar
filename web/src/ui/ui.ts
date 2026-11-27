@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { RS } from '../render';
 
 export const FONT = '"Segoe UI", "Trebuchet MS", system-ui, sans-serif';
 
@@ -6,6 +7,7 @@ export function txt(scene: Phaser.Scene, x: number, y: number, s: string, size =
   return scene.add.text(x, y, s, {
     fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: 'bold',
     stroke: '#120c34', strokeThickness: Math.max(2, Math.round(size / 7)),
+    resolution: RS,
     ...style,
   });
 }
@@ -17,6 +19,22 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   g.lineStyle(2, border, 0.6);
   g.strokeRoundedRect(x, y, w, h, 18);
   return g;
+}
+
+/** Aviso de logro conseguido (arriba a la derecha, uno detrás de otro). */
+export function achievementToasts(scene: Phaser.Scene, list: { name: string; icon: string; desc: string }[], top = 74) {
+  list.forEach((a, i) => scene.time.delayedCall(i * 3200, () => {
+    if (!scene.sys.isActive()) return;
+    const W = 330, x = scene.scale.width / RS - W - 14, D = 180;
+    const g = panel(scene, x, top, W, 58, 0.94, 0xffc21f).setScrollFactor(0).setDepth(D);
+    const ic = txt(scene, x + 30, top + 29, a.icon, 24).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
+    const t1 = txt(scene, x + 56, top + 9, `LOGRO · ${a.name}`, 15, '#ffc21f').setScrollFactor(0).setDepth(D + 1);
+    const t2 = txt(scene, x + 56, top + 31, a.desc, 12, '#ffffff', { strokeThickness: 0 }).setScrollFactor(0).setDepth(D + 1);
+    const all = [g, ic, t1, t2];
+    all.forEach(o => { o.setAlpha(0); (o as unknown as { x: number }).x += 40; });
+    scene.tweens.add({ targets: all, alpha: 1, x: '-=40', duration: 260, ease: 'Cubic.out' });
+    scene.tweens.add({ targets: all, alpha: 0, delay: 2700, duration: 300, onComplete: () => all.forEach(o => o.destroy()) });
+  }));
 }
 
 /** Planeta del cielo según el tema (desde la Luna se ve la Tierra, desde Europa Júpiter, desde Titán Saturno…). */

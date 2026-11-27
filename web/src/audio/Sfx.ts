@@ -82,6 +82,12 @@ export const Sfx = {
   appear() { for (let i = 0; i < 6; i++) tone('square', 300 + i * 90, 300 + i * 90, 0.05, 0.15, i * 0.05); },
   powerup() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('square', f, f, 0.08, 0.18, i * 0.06)); },
   shrink() { [784, 587, 440, 330].forEach((f, i) => tone('square', f, f, 0.07, 0.18, i * 0.07)); },
+  /** Golpe recibido (suena junto al instante congelado). */
+  hit() { noise(0.12, 0.45, 1200); tone('square', 300, 120, 0.12, 0.3); },
+  /** Se rompe el Traje de combate: chasquido metálico y piezas que caen. */
+  loseSuit() { noise(0.3, 0.4, 2500); [880, 659, 523, 392, 294].forEach((f, i) => tone('triangle', f, f * 0.94, 0.08, 0.22, 0.05 + i * 0.07)); },
+  /** ECO se apaga: pitido de robot que baja. */
+  loseEco() { tone('sine', 1400, 300, 0.45, 0.25); tone('square', 700, 160, 0.4, 0.1, 0.05); },
   oneup() { [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone('square', f, f, 0.08, 0.18, i * 0.08)); },
   kick() { tone('square', 600, 300, 0.08, 0.3); },
   plasma() { tone('sawtooth', 900, 300, 0.12, 0.18); },

@@ -5,21 +5,28 @@ import { TitleScene } from './scenes/TitleScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
 import { GameScene } from './scenes/GameScene';
 import { OptionsScene } from './scenes/OptionsScene';
+import { AchievementsScene } from './scenes/AchievementsScene';
 import { EndingScene } from './scenes/EndingScene';
 import { ShopScene } from './scenes/ShopScene';
 import { Sfx } from './audio/Sfx';
 import { installTouch } from './input/Touch';
+import { RS, applyRenderScale } from './render';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: VIEW_W,
-  height: VIEW_H,
+  width: VIEW_W * RS,
+  height: VIEW_H * RS,
   backgroundColor: '#07061a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true, roundPixels: true, powerPreference: 'high-performance' },
   input: { gamepad: true },
-  scene: [BootScene, TitleScene, WorldMapScene, GameScene, OptionsScene, EndingScene, ShopScene],
+  scene: [BootScene, TitleScene, WorldMapScene, GameScene, OptionsScene, EndingScene, ShopScene, AchievementsScene],
+});
+
+// Nitidez: cada escena, al crearse, pone sus cámaras al zoom de render (ver render.ts)
+game.events.once(Phaser.Core.Events.READY, () => {
+  for (const s of game.scene.scenes) s.sys.events.on(Phaser.Scenes.Events.CREATE, () => applyRenderScale(s));
 });
 
 // Controles táctiles en pantalla (aparecen al tocar la pantalla)
@@ -47,6 +54,12 @@ if (import.meta.env.DEV) {
   };
   window.addEventListener('error', e => show(`${e.message}\n${e.error?.stack ?? ''}`));
   window.addEventListener('unhandledrejection', e => show(String(e.reason?.stack ?? e.reason)));
+}
+
+// Aplicación instalable que funciona sin conexión (backlog P3-24). Solo en la versión compilada:
+// en desarrollo el service worker estorbaría a la recarga en caliente de Vite.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* sin SW: el juego va igual */ }); });
 }
 
 // Acceso desde la consola para depurar: window.game

@@ -117,10 +117,13 @@ export class Player {
   hurt() {
     if (this.dead || this.grabbed || this.invuln > 0 || this.transformT > 0 || this.scene.shieldActive || this.scene.state !== 'play') return;
     if (this.power > 0) {
+      const from = this.power;
       this.setPower((this.power - 1) as Power);
       this.invuln = PLAYER.invulnTime;
-      Sfx.shrink();
-      shake(this.scene.cameras.main, 120, 0.004);
+      Sfx.hit();
+      if (from === 1) Sfx.loseSuit(); else Sfx.loseEco();
+      shake(this.scene.cameras.main, 160, 0.006);
+      this.scene.onPlayerHurt(from);
     } else {
       this.die();
     }
@@ -134,7 +137,9 @@ export class Player {
     this.body.noCollide = true;
     this.sprite.setTexture(this.texKey('dead'));
     Music.stop(0.15);
+    Sfx.hit();
     Sfx.die();
+    this.scene.onPlayerDie();
   }
 
   bounce(held: boolean) {
@@ -254,12 +259,17 @@ export class Player {
 
   private updateDead(dt: number) {
     this.deadT += dt;
-    if (this.deadT > 0.45) {
+    // instante congelado con un temblor, luego sale despedida girando y cae fuera de la pantalla
+    let jx = 0;
+    if (this.deadT <= 0.45) jx = Math.sin(this.deadT * 90) * 2 * (1 - this.deadT / 0.45);
+    else {
       if (!this.launched) { this.launched = true; this.body.vy = -720; }
       this.body.vy += PHYS.gravityFall * 0.6 * dt;
       this.body.y += this.body.vy * dt;
+      this.sprite.setAngle(this.sprite.angle + dt * 260 * (this.facing || 1));
     }
     this.sprite.setVisible(true);
-    this.sprite.setPosition(this.cx, this.bottom);
+    this.sprite.setOrigin(0.5, 0.6);
+    this.sprite.setPosition(this.cx + jx, this.bottom - this.body.h * 0.4);
   }
 }

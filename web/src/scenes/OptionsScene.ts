@@ -5,8 +5,9 @@ import { setTouchMode, getTouchMode, TouchMode } from '../input/Touch';
 import { Sfx } from '../audio/Sfx';
 import { Music } from '../audio/Music';
 import { settings, setSetting } from '../data/settings';
-import { resetSave, load } from '../data/save';
+import { resetSave, load, currentSlot } from '../data/save';
 import { txt, panel } from '../ui/ui';
+import { ACHIEVEMENTS } from '../data/achievements';
 
 /**
  * Menú de opciones. Se abre ENCIMA de otra escena (título o pausa), que queda en pausa:
@@ -44,6 +45,11 @@ export class OptionsScene extends Phaser.Scene {
       { label: 'Sacudidas de cámara', value: () => (s().shake ? 'Sí' : 'No'), change: () => setSetting('shake', !s().shake), activate: () => setSetting('shake', !s().shake) },
       { label: 'Pantalla completa', value: () => (this.scale.isFullscreen ? 'Sí' : 'No'), activate: () => this.scale.toggleFullscreen(), change: () => this.scale.toggleFullscreen() },
     ];
+    // Logros globales (backlog P3-21)
+    this.rows.push({
+      label: 'Logros', value: () => `${(load().achievements ?? []).length} / ${ACHIEVEMENTS.length}`,
+      activate: () => { Sfx.select(); this.scene.launch('Achievements', { from: this.scene.key }); this.scene.pause(); },
+    });
     // Desde el título, cuando ya se terminó el juego: volver a ver el final y los créditos
     if (data.allowReset && load().endingSeen) {
       this.rows.push({
@@ -53,7 +59,7 @@ export class OptionsScene extends Phaser.Scene {
     }
     if (data.allowReset) {
       this.rows.push({
-        label: 'Borrar la partida', danger: true,
+        label: `Borrar la partida ${currentSlot()}`, danger: true,
         value: () => (this.confirmReset ? '¿Seguro? Enter = borrar' : ''),
         activate: () => {
           if (!this.confirmReset) { this.confirmReset = true; Sfx.bump(); return; }
@@ -88,7 +94,7 @@ export class OptionsScene extends Phaser.Scene {
       const zone = this.add.zone(x + 20, y - 20, w - 40, 40).setOrigin(0).setInteractive({ useHandCursor: true });
       zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
         this.select(i);
-        if (r.change) r.change(p.x > x + w / 2 + 60 ? 1 : p.x > x + w / 2 - 40 ? -1 : 1);
+        if (r.change) r.change(p.worldX > x + w / 2 + 60 ? 1 : p.worldX > x + w / 2 - 40 ? -1 : 1);
         else r.activate?.();
         this.refresh();
       });
