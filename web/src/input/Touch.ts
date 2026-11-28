@@ -69,6 +69,10 @@ function dpad() {
   const dot = el.querySelector('.dot') as HTMLDivElement;
   const dirs = { TouchLeft: false, TouchRight: false, TouchUp: false, TouchDown: false };
   let id: number | null = null;
+  // centro y radio de la cruceta: se miden una vez al empezar a tocarla (no se mueve mientras el dedo
+  // está encima), no en cada pointermove; así deslizar el pulgar no obliga al navegador a recalcular estilos
+  let cx = 0, cy = 0, R = 1;
+  const measure = () => { const r = el.getBoundingClientRect(); R = r.width / 2 || 1; cx = r.left + R; cy = r.top + R; };
   const set = (code: keyof typeof dirs, on: boolean) => {
     if (dirs[code] === on) return;
     dirs[code] = on;
@@ -76,9 +80,7 @@ function dpad() {
   };
   const move = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
-    const r = el.getBoundingClientRect();
-    const R = r.width / 2;
-    const dx = (e.clientX - (r.left + R)) / R, dy = (e.clientY - (r.top + R)) / R;
+    const dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R;
     set('TouchLeft', dx < -0.3); set('TouchRight', dx > 0.3);
     set('TouchUp', dy < -0.5); set('TouchDown', dy > 0.5);
     const k = Math.min(1, Math.hypot(dx, dy));
@@ -92,7 +94,7 @@ function dpad() {
     dot.style.transform = '';
     el.classList.remove('down');
   };
-  el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; capture(el, e.pointerId); el.classList.add('down'); move(e); });
+  el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; measure(); capture(el, e.pointerId); el.classList.add('down'); move(e); });
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);

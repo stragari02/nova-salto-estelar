@@ -159,7 +159,7 @@
     "pequeña": {
       "ok": true,
       "time": 20,
-      "expanded": 8840
+      "expanded": 8875
     },
     "grande": {
       "ok": true,
@@ -302,12 +302,12 @@
     "pequeña": {
       "ok": true,
       "time": 22.3,
-      "expanded": 8517
+      "expanded": 8563
     },
     "grande": {
       "ok": true,
       "time": 23.4,
-      "expanded": 8046
+      "expanded": 8065
     },
     "parTime": 65
   },
@@ -977,78 +977,78 @@
   "8-1": {
     "pequeña": {
       "ok": true,
-      "time": 21.6,
-      "expanded": 340
+      "time": 21.7,
+      "expanded": 342
     },
     "grande": {
       "ok": true,
-      "time": 21.6,
-      "expanded": 327
+      "time": 21.7,
+      "expanded": 329
     },
     "parTime": 65
   },
   "8-2": {
     "pequeña": {
       "ok": true,
-      "time": 24.7,
-      "expanded": 13544
+      "time": 26.9,
+      "expanded": 21995
     },
     "grande": {
       "ok": true,
-      "time": 26.2,
-      "expanded": 22972
+      "time": 26.9,
+      "expanded": 23034
     },
     "parTime": 75
   },
   "8-3": {
     "pequeña": {
       "ok": true,
-      "time": 22.7,
-      "expanded": 23015
+      "time": 22.8,
+      "expanded": 23063
     },
     "grande": {
       "ok": true,
-      "time": 25.5,
-      "expanded": 29984
+      "time": 25.9,
+      "expanded": 35934
     },
     "parTime": 75
   },
   "8-4": {
     "pequeña": {
       "ok": true,
-      "time": 27,
-      "expanded": 8933
+      "time": 27.2,
+      "expanded": 9017
     },
     "grande": {
       "ok": true,
-      "time": 26.7,
-      "expanded": 14522
+      "time": 27.1,
+      "expanded": 14621
     },
     "parTime": 75
   },
   "8-5": {
     "pequeña": {
       "ok": true,
-      "time": 23.2,
-      "expanded": 5796
+      "time": 23.1,
+      "expanded": 5794
     },
     "grande": {
       "ok": true,
-      "time": 23.3,
-      "expanded": 4900
+      "time": 23.2,
+      "expanded": 4898
     },
     "parTime": 70
   },
   "8-6": {
     "pequeña": {
       "ok": true,
-      "time": 25,
-      "expanded": 297
+      "time": 24.8,
+      "expanded": 410
     },
     "grande": {
       "ok": true,
-      "time": 25.2,
-      "expanded": 280
+      "time": 25.3,
+      "expanded": 340
     },
     "parTime": 70
   },
@@ -1056,12 +1056,12 @@
     "pequeña": {
       "ok": true,
       "time": 25.9,
-      "expanded": 368
+      "expanded": 288
     },
     "grande": {
       "ok": true,
       "time": 25.5,
-      "expanded": 388
+      "expanded": 299
     },
     "parTime": 75
   },

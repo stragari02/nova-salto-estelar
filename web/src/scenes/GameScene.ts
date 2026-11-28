@@ -51,6 +51,9 @@ const SHIELD_TIME = 5;
 /** Imán de astrocitos: radio de atracción (px) y tiles que se revisan alrededor de Nova. */
 const MAGNET_R = TILE * 3;
 const MAGNET_SCAN = 5;
+/** Reaparición rápida: segundos de la animación de muerte antes de reiniciar y fundido (ms). */
+const DEATH_WAIT = 1.4;
+const RESPAWN_FADE_MS = 200;
 
 interface Fragment { img: Phaser.GameObjects.Image; idx: number; x: number; y: number; taken: boolean }
 
@@ -771,7 +774,7 @@ export class GameScene extends Phaser.Scene {
     this.achT -= dt;
     if (this.achT <= 0) { this.achT = 2; this.checkAch(); }
 
-    if (p.dead && p.deadT > 2.8 && this.state === 'play') this.onDeath();
+    if (p.dead && p.deadT > DEATH_WAIT && this.state === 'play') this.onDeath();
     if (this.state === 'clear') this.updateClear(dt);
     // Portal Estelar: luces, giro del anillo y superficie de agua
     if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
@@ -1170,7 +1173,7 @@ export class GameScene extends Phaser.Scene {
       clearAttempt(this);
       this.time.delayedCall(2600, () => this.toMap());
     } else {
-      this.cameras.main.fadeOut(350, 7, 6, 26);
+      this.cameras.main.fadeOut(RESPAWN_FADE_MS, 7, 6, 26);
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ levelId: this.level.id }));
     }
   }

@@ -24,6 +24,11 @@ export interface MotorState {
    * velocidad se recorta (salto corto). Los lanzamientos de géiser, cristal y pisotón no se recortan.
    */
   jumpCut?: boolean;
+  /**
+   * Velocidad heredada de una cinta transportadora al saltar desde ella (px/s). Se suma al avance en el
+   * aire, aparte de la velocidad propia de Nova (no la limita su máximo), hasta tocar suelo, agua o un muro.
+   */
+  carryVx?: number;
   /** Tile que se derrumba bajo los pies y cuánto tiempo lleva encima (solo el bot; el juego usa TimedTiles). */
   standKey?: number; standT?: number;
 }
@@ -132,6 +137,9 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
       s.jumpCut = !inSand;
       s.jumpBuf = 0; s.coyote = 0;
       ev.jumped = true;
+      // saltar desde una cinta transportadora conserva su empuje durante el vuelo
+      const belt = b.onGround ? world.tileUnder(b, PUSHERS) : null;
+      s.carryVx = belt ? (belt.t === T.ConvR ? 1 : -1) * MECH.cinta.velocidad : 0;
     }
     if (!inp.jumpDown) {
       // Salto corto: al soltar el botón mientras sube se recorta la velocidad (un toque = salto rasante;
@@ -150,12 +158,22 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
   // --- Mover y colisionar
   ev.ceil = world.move(b, h, PHYS.cornerCorrection);
 
+  // Empuje heredado de una cinta: avanza con Nova en el aire; se pierde al aterrizar, nadar o chocar
+  if (s.carryVx) {
+    if (b.onGround || inWater) s.carryVx = 0;
+    else {
+      world.push(b, s.carryVx * h);
+      if (b.hitLeft || b.hitRight) s.carryVx = 0;
+    }
+  }
+
   if (b.onGround) {
-    // Cristal de rebote: al apoyarse encima sale lanzada (más alto si mantiene el salto)
+    // Cristal de rebote: al apoyarse encima sale lanzada (más alto si mantiene el salto o lo pulsó justo antes)
     if (world.tileUnderFeet(b, T.Bounce)) {
-      b.vy = -(inp.jumpDown ? REBOTE.cristalMantenido : REBOTE.cristal);
+      const high = inp.jumpDown || s.jumpBuf > 0;
+      b.vy = -(high ? REBOTE.cristalMantenido : REBOTE.cristal);
       b.onGround = false;
-      s.jumpHeld = inp.jumpDown; s.jumpCut = false; s.coyote = 0; s.jumpBuf = 0;
+      s.jumpHeld = high; s.jumpCut = false; s.coyote = 0; s.jumpBuf = 0;
       ev.bounced = true;
     } else {
       // Géiser en erupción

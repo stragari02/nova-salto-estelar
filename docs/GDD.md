@@ -61,7 +61,7 @@ y solo tras probar la sensación de juego.
 | Colisión sin túneles | sub-pasos de movimiento, eje X y luego Y | ≤ 0,4 tile por sub-paso |
 | Inercia | aceleración / desaceleración, no velocidad instantánea | caminar 210, correr 330, impulso P 400 px/s |
 | Derrape | desaceleración fuerte al invertir dirección + polvo | 2400 px/s² |
-| Salto variable | gravedad menor mientras se mantiene el botón; al soltarlo subiendo, la velocidad se recorta (salto corto). No afecta a géiseres, cristales ni pisotones | subir 1500 / caer 2700 px/s²; recorte ×0,45 si sube a más de 200 px/s (toque de 1 frame ≈ 0,75 tiles, mantenido ≈ 4,25) |
+| Salto variable | gravedad menor mientras se mantiene el botón; al soltarlo subiendo, la velocidad se recorta (salto corto). No afecta a géiseres, cristales ni pisotones | subir 1500 / caer 2700 px/s²; recorte ×0,45 si sube a más de 180 px/s (toque de 1 frame ≈ 0,75 tiles, mantenido ≈ 4,25) |
 | Control en el aire | soltar la dirección frena con firmeza | 800 px/s² (de 210 px/s a 0 en ≈ 0,27 s) |
 | Flotación en el punto alto | gravedad ×0,55 si \|vy\| < 70 con el botón mantenido | — |
 | Salto más alto corriendo | bonus proporcional a la velocidad, extra con P lleno | +70 / +40 px/s |
@@ -73,6 +73,10 @@ y solo tras probar la sensación de juego.
 | Medidor P en el aire | no se vacía mientras se vuela a ≥ 85 % de la velocidad de carrera | — |
 | Mando | zona muerta del stick 20 % horizontal / 30 % vertical; arriba/abajo solo si el stick apunta sobre todo en vertical | — |
 | Pisotón | cayendo con los pies en el 60 % superior del enemigo; tiene prioridad sobre el daño | — |
+| Buffer de salto en congelados | un salto pulsado al final de una transformación o de un instante congelado se ejecuta al terminar | 0,12 s |
+| Cinta transportadora | saltar desde ella conserva su empuje en el aire hasta aterrizar, nadar o chocar | ±80 px/s (≈ 2 tiles por salto) |
+| Cristal: rebote alto | también si el salto se pulsó justo antes de tocarlo (buffer) | 0,12 s |
+| Reaparición | animación de muerte y fundido cortos | 1,4 s + 0,2 s (≈ 1,65 s hasta volver a jugar) |
 | Squash & stretch | estirar al saltar, aplastar al aterrizar, volver suave | 0,8×1,2 / 1,15×0,85, retorno 14 |
 | Animación | 4 frames caminar, 6 correr, despegue/salto/caída/aterrizaje; velocidad de ciclo según velocidad | ver `animacion` en el JSON |
 

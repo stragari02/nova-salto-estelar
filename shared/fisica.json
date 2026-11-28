@@ -29,7 +29,7 @@
     "jumpVelRunBonus": 70,
     "jumpVelPBonus": 40,
     "jumpCutMul": 0.45,
-    "jumpCutMinVel": 200,
+    "jumpCutMinVel": 180,
     "stompBounce": 430,
     "stompBounceHeld": 640,
 

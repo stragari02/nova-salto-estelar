@@ -39,7 +39,7 @@ export class CollisionSystem {
       if (!overlap(pb, e.body)) continue;
       // Pisotón: bajando y con los pies en el 60 % superior del enemigo (o viniendo de encima de él).
       // Tiene prioridad sobre el daño por contacto: caer en diagonal sobre la cabeza aplasta, no hiere.
-      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * STOMP_WINDOW);
+      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 12 || p.bottom < e.body.y + e.body.h * STOMP_WINDOW);
       if (fromAbove && e instanceof Boss && e.armored && !e.defeated) {
         // coraza (el Tanque con la escotilla cerrada): rebota sin hacerle nada
         e.onStomp(p); p.bounce(s.controls.jump); pb.y = Math.min(pb.y, e.body.y - pb.h);

@@ -188,6 +188,9 @@ export class Player {
     if (this.grabbed) return;
     if (this.transformT > 0) {
       this.transformT -= dt;
+      // el mundo está congelado, pero un salto pulsado ahora queda en el buffer (dura PHYS.jumpBuffer):
+      // si se pulsó en los últimos 0,12 s del congelado, Nova salta en cuanto termina
+      this.jumpBuf = c.jumpPressed ? PHYS.jumpBuffer : Math.max(0, this.jumpBuf - dt);
       this.sprite.setTexture(this.texKey(this.ducking ? 'duck' : b.onGround ? 'idle' : 'jump'));
       this.syncSprite();
       return;
