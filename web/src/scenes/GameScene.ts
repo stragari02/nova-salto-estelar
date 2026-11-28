@@ -8,7 +8,7 @@ import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
-import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, ensureEnemyFx } from '../entities/NewEnemies';
+import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, Projectile, ensureEnemyFx } from '../entities/NewEnemies';
 import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Boss, bossFor } from '../entities/Boss';
@@ -24,11 +24,15 @@ import { checkAchievements, noteSecret } from '../data/achievements';
 import { HudOverlay, HUD_EV } from './game/HudOverlay';
 import { PauseMenu } from './game/PauseMenu';
 import { CollisionSystem } from './game/CollisionSystem';
+import { FloatingTextPool } from './game/FloatingText';
 
-/** Quita en su sitio (sin crear un array nuevo) los elementos ya eliminados. */
-function compact<E extends { removed: boolean }>(a: E[]) {
+/**
+ * Quita en su sitio (sin crear un array nuevo) los elementos ya eliminados. onOut recibe cada uno al
+ * salir de la lista: es el único momento seguro para devolverlo a su reserva (ya no está en uso).
+ */
+function compact<E extends { removed: boolean }>(a: E[], onOut?: (x: E) => void) {
   let w = 0;
-  for (let i = 0; i < a.length; i++) { const x = a[i]; if (!x.removed) a[w++] = x; }
+  for (let i = 0; i < a.length; i++) { const x = a[i]; if (!x.removed) a[w++] = x; else onOut?.(x); }
   a.length = w;
 }
 
@@ -110,6 +114,11 @@ export class GameScene extends Phaser.Scene {
   private hud!: HudOverlay;
   private pause!: PauseMenu;
   private collisions!: CollisionSystem;
+  /** Textos flotantes reutilizables (puntos, 1UP…). */
+  private floats!: FloatingTextPool;
+  /** Reservas de disparos ya usados (se reutilizan en lugar de crear y destruir sprites). */
+  readonly plasmaPool: Plasma[] = [];
+  readonly projectilePool: Projectile[] = [];
   /** Salto pulsado durante un instante congelado: se aplica al reanudar (no se pierde). */
   private pendingJump = false;
 
@@ -133,6 +142,9 @@ export class GameScene extends Phaser.Scene {
     this.controls = new Controls(this);
     setTouchMode('game');
     this.collisions = new CollisionSystem(this);
+    this.floats = new FloatingTextPool(this);
+    // los sprites de la partida anterior ya no existen (la escena se reinició): reservas vacías
+    this.plasmaPool.length = 0; this.projectilePool.length = 0;
     this.pause = new PauseMenu(this, {
       resume: () => this.closePause(),
       retry: () => this.leavePause(true),
@@ -530,8 +542,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Solo el número flotante (no cambia la puntuación). */
   showFloatingScore(n: number, x: number, y: number) {
-    const t = txt(this, x, y, String(n), 16).setOrigin(0.5).setDepth(50);
-    this.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 700, ease: 'Cubic.out', onComplete: () => t.destroy() });
+    this.floats.show(x, y, String(n));
   }
 
   addCoin() {
@@ -547,10 +558,7 @@ export class GameScene extends Phaser.Scene {
     this.run.lives++;
     this.events.emit(HUD_EV.lives);
     Sfx.oneup();
-    if (x !== undefined && y !== undefined) {
-      const t = txt(this, x, y, '1UP', 18, '#4cff7a').setOrigin(0.5).setDepth(50);
-      this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 900, onComplete: () => t.destroy() });
-    }
+    if (x !== undefined && y !== undefined) this.floats.show(x, y, '1UP', 18, '#4cff7a', 50, 900, 50, 'Linear');
   }
 
   spawnPlasma(p: Player) {
@@ -563,10 +571,10 @@ export class GameScene extends Phaser.Scene {
     // con ECO el disparo sale de su brazo; si aún no está a la vista, del pecho de Nova
     const m = this.eco.visible ? this.eco.muzzle(p.facing) : { x: p.cx + p.facing * 14, y: p.body.y + p.body.h * 0.4 };
     if (double) {
-      this.plasmas.push(new Plasma(this, m.x, m.y - 5, p.facing, -300));
-      this.plasmas.push(new Plasma(this, m.x, m.y + 4, p.facing, 120));
+      this.plasmas.push(Plasma.take(this, m.x, m.y - 5, p.facing, -300));
+      this.plasmas.push(Plasma.take(this, m.x, m.y + 4, p.facing, 120));
     } else {
-      this.plasmas.push(new Plasma(this, m.x, m.y, p.facing));
+      this.plasmas.push(Plasma.take(this, m.x, m.y, p.facing));
     }
     this.eco.shoot();
     Sfx.plasma();
@@ -763,6 +771,8 @@ export class GameScene extends Phaser.Scene {
       // un golpe acaba de congelar el juego: el resto de sub-pasos de este frame no se simula
       if (this.freezeT > 0) break;
     }
+    // el sprite de Nova se actualiza una vez por frame, ya con las colisiones de este frame resueltas
+    p.render();
 
     // Nubes / bloques que se derrumban (no vuelven mientras alguien ocupe su sitio) y géiseres
     this.timed.update(dt, (tx, ty) => overlap(p.body, { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE }));
@@ -807,11 +817,11 @@ export class GameScene extends Phaser.Scene {
       }
     }
     // las listas se compactan en su sitio: sin arrays nuevos en cada sub-paso
-    compact(this.enemies);
+    compact(this.enemies, e => { if (e instanceof Projectile) e.recycle(); });
     for (const u of this.powerups) u.update(dt);
     compact(this.powerups);
     for (const s of this.plasmas) s.update(dt);
-    compact(this.plasmas);
+    compact(this.plasmas, s => s.recycle());
 
     if (p.dead) return;
     const pb = p.body;
@@ -843,8 +853,7 @@ export class GameScene extends Phaser.Scene {
           this.setEcoDouble(true);
           Sfx.powerup();
           this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, u.body.x + u.body.w / 2, u.body.y);
-          const t = txt(this, p.cx, p.body.y - 20, 'ECO ×2', 18, '#7ff6ff').setOrigin(0.5).setDepth(50);
-          this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, duration: 1000, onComplete: () => t.destroy() });
+          this.floats.show(p.cx, p.body.y - 20, 'ECO ×2', 18, '#7ff6ff', 40, 1000, 50, 'Linear');
         } else Sfx.coin();
         this.addScore(SCORES.powerup, u.body.x, u.body.y);
         continue;
@@ -1046,8 +1055,7 @@ export class GameScene extends Phaser.Scene {
     noteSecret(`bloque:${this.level.id}`); this.checkAch();
     this.fx.spark.setParticleTint(0xffe08a); this.fx.spark.explode(16, x, y);
     Sfx.fragment();
-    const t = txt(this, x, y - 18, '¡SECRETO!', 14, '#ffe08a').setOrigin(0.5).setDepth(60);
-    this.tweens.add({ targets: t, y: y - 60, alpha: 0, duration: 1100, ease: 'Cubic.out', onComplete: () => t.destroy() });
+    this.floats.show(x, y - 18, '¡SECRETO!', 14, '#ffe08a', 42, 1100, 60);
   }
 
   /** Portal de salto (atajo entre mundos) en una sala bonus: el Portal Estelar en dorado, con el mundo de destino. */

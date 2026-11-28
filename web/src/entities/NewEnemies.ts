@@ -53,17 +53,53 @@ abstract class Foe extends Enemy {
 }
 
 // ================================================================== proyectiles
-/** Proyectil genérico: recto (rayo, onda) o en arco con gravedad (llave). No se pisa; se deshace al chocar. */
+/**
+ * Proyectil genérico: recto (rayo, onda) o en arco con gravedad (llave). No se pisa; se deshace al chocar.
+ * Se reutiliza: Projectile.spawn lo saca de la reserva de la escena (o crea uno) y, cuando GameScene lo
+ * quita de la lista de enemigos, recycle() lo devuelve (su sprite no se destruye, solo se oculta).
+ */
 export class Projectile extends Enemy {
-  private life: number;
-  constructor(scene: GameScene, x: number, y: number, private vx: number, private vy: number, key: string,
-              w: number, h: number, private gravity = 0, private spin = 0, life = 3.5, private ground = false) {
-    super(scene, x, y + h / 2, w, h, key);
-    this.stompable = false;
-    this.life = life;
-    this.sprite.setOrigin(0.5, 0.5).setDepth(16);
-    this.sprite.setFlipX(vx < 0);
+  private life = 0;
+  private vx = 0;
+  private vy = 0;
+  private gravity = 0;
+  private spin = 0;
+  private ground = false;
+
+  /** Dispara un proyectil (nuevo o reutilizado) y lo añade a la escena. */
+  static spawn(scene: GameScene, x: number, y: number, vx: number, vy: number, key: string,
+               w: number, h: number, gravity = 0, spin = 0, life = 3.5, ground = false) {
+    const p = scene.projectilePool.pop() ?? new Projectile(scene, key);
+    p.reset(x, y, vx, vy, key, w, h, gravity, spin, life, ground);
+    scene.spawnEnemy(p);
+    return p;
   }
+
+  private constructor(scene: GameScene, key: string) {
+    super(scene, 0, 0, 1, 1, key);
+  }
+
+  private reset(x: number, y: number, vx: number, vy: number, key: string,
+                w: number, h: number, gravity: number, spin: number, life: number, ground: boolean) {
+    const b = this.body;
+    b.w = w; b.h = h; b.x = x - w / 2; b.y = y - h / 2; b.vx = 0; b.vy = 0;
+    b.onGround = b.hitLeft = b.hitRight = b.hitCeil = false;
+    this.vx = vx; this.vy = vy; this.gravity = gravity; this.spin = spin; this.life = life; this.ground = ground;
+    this.removed = false; this.dying = false; this.active = false; this.harmless = false;
+    this.stompable = false; this.indestructible = false; this.isMovingShell = false; this.noWalkerCollide = false;
+    this.dir = vx < 0 ? -1 : 1; this.animT = 0; this.yOff = 0;
+    this.sprite.setTexture(key).setOrigin(0.5, 0.5).setDepth(16).setFlipX(vx < 0).setFlipY(false)
+      .setRotation(0).setAlpha(1).setVisible(true).setPosition(x, y);
+  }
+
+  /** Se oculta ya; vuelve a la reserva cuando GameScene lo quita de la lista (compact → recycle). */
+  remove() {
+    if (this.removed) return;
+    this.removed = true;
+    this.sprite.setVisible(false);
+  }
+
+  recycle() { this.scene.projectilePool.push(this); }
   protected tick(dt: number) {
     const b = this.body;
     this.vy += this.gravity * dt;
@@ -153,7 +189,7 @@ export class Mecano extends Foe {
       this.face();
       const dist = this.nova.cx - this.cx;
       // tiro en arco: tiempo de vuelo ~0,8 s
-      this.scene.spawnEnemy(new Projectile(this.scene, this.cx + this.dir * 14, b.y + 4, Phaser.Math.Clamp(dist / 0.8, -320, 320), -520, 'llave-0', 16, 16, 1250, 14, 3));
+      Projectile.spawn(this.scene, this.cx + this.dir * 14, b.y + 4, Phaser.Math.Clamp(dist / 0.8, -320, 320), -520, 'llave-0', 16, 16, 1250, 14, 3);
       this.throwT = 2.2 + Math.random();
       this.poseT = 0.3;
       Sfx.kick();
@@ -247,7 +283,7 @@ export class Zorg extends Foe {
       this.sprite.setTexture('zorg-shoot');
       if (this.aimT > 0.45) {
         ensureEnemyFx(this.scene);
-        this.scene.spawnEnemy(new Projectile(this.scene, this.cx + this.dir * 22, this.body.y + 10, this.dir * 260, 0, 'zorg-rayo', 22, 8));
+        Projectile.spawn(this.scene, this.cx + this.dir * 22, this.body.y + 10, this.dir * 260, 0, 'zorg-rayo', 22, 8);
         Sfx.plasma();
         this.shootT = 2.5; this.aimT = 0;
       }
@@ -380,7 +416,7 @@ export class Cabezon extends Foe {
       const fy = this.groundBelow();
       if (fy !== null) {
         ensureEnemyFx(this.scene);
-        for (const d of [-1, 1]) this.scene.spawnEnemy(new Projectile(this.scene, this.cx + d * 12, fy - 11, d * 180, 0, 'onda-psi', 20, 22, 0, 0, 3, true));
+        for (const d of [-1, 1]) Projectile.spawn(this.scene, this.cx + d * 12, fy - 11, d * 180, 0, 'onda-psi', 20, 22, 0, 0, 3, true);
         Sfx.bossWake();
       }
       this.waveT = 3.2;

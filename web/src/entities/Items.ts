@@ -132,19 +132,39 @@ export class Eco {
   get visible() { return this.shown; }
 }
 
-/** Bola de plasma de Nova. */
+/**
+ * Bola de plasma de Nova. Se reutiliza: al quitarla de la lista de disparos vuelve a la reserva de la escena
+ * (Plasma.take la saca de ahí o crea una nueva), así disparar no crea ni destruye sprites.
+ */
 export class Plasma {
   body: Body;
   sprite: Phaser.GameObjects.Image;
   removed = false;
   private life = 2.5;
+  private dir = 1;
 
-  /** vy0: velocidad vertical inicial (con ECO ×2 un disparo sale hacia arriba y otro hacia abajo). */
-  constructor(private scene: GameScene, x: number, y: number, private dir: number, vy0 = 120) {
-    this.body = makeBody(x - 6, y - 6, 12, 12);
-    this.body.vy = vy0;
-    this.sprite = scene.add.image(x, y, 'plasma').setDepth(25).setBlendMode(Phaser.BlendModes.ADD);
+  /** Un disparo nuevo o reutilizado. vy0: velocidad vertical inicial (con ECO ×2, uno sube y otro baja). */
+  static take(scene: GameScene, x: number, y: number, dir: number, vy0 = 120): Plasma {
+    const p = scene.plasmaPool.pop() ?? new Plasma(scene);
+    p.reset(x, y, dir, vy0);
+    return p;
   }
+
+  private constructor(private scene: GameScene) {
+    this.body = makeBody(0, 0, 12, 12);
+    this.sprite = scene.add.image(0, 0, 'plasma').setDepth(25).setBlendMode(Phaser.BlendModes.ADD);
+  }
+
+  private reset(x: number, y: number, dir: number, vy0: number) {
+    const b = this.body;
+    b.x = x - 6; b.y = y - 6; b.vx = 0; b.vy = vy0;
+    b.onGround = b.hitLeft = b.hitRight = b.hitCeil = false;
+    this.dir = dir; this.life = 2.5; this.removed = false;
+    this.sprite.setPosition(x, y).setRotation(0).setVisible(true);
+  }
+
+  /** Ya fuera de la lista de disparos: vuelve a la reserva. */
+  recycle() { this.scene.plasmaPool.push(this); }
 
   update(dt: number) {
     const b = this.body;
@@ -164,10 +184,9 @@ export class Plasma {
   }
 
   remove() {
-    // se oculta ya y se destruye al terminar el frame (seguro aunque se siga usando en este frame)
+    // se oculta ya; vuelve a la reserva cuando GameScene la quita de la lista (compact → recycle)
     if (this.removed) return;
     this.removed = true;
     this.sprite.setVisible(false);
-    this.scene.events.once('postupdate', () => this.sprite.destroy());
   }
 }

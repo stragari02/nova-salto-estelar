@@ -191,8 +191,7 @@ export class Player {
       // el mundo está congelado, pero un salto pulsado ahora queda en el buffer (dura PHYS.jumpBuffer):
       // si se pulsó en los últimos 0,12 s del congelado, Nova salta en cuanto termina
       this.jumpBuf = c.jumpPressed ? PHYS.jumpBuffer : Math.max(0, this.jumpBuf - dt);
-      this.sprite.setTexture(this.texKey(this.ducking ? 'duck' : b.onGround ? 'idle' : 'jump'));
-      this.syncSprite();
+      this.needsRender = true;   // el parpadeo de la transformación se dibuja en render()
       return;
     }
     if (this.invuln > 0) this.invuln -= dt;
@@ -247,14 +246,40 @@ export class Player {
 
     if (b.y > this.scene.world.pixelH + 40) this.die();
 
+    // temporizadores de pose: avanzan en cada paso de física (igual que antes); el dibujo, una vez por frame
+    if (this.takeoffT > 0) this.takeoffT -= dt;
+    if (this.landT > 0) this.landT -= dt;
+    if (this.shootT > 0) this.shootT -= dt;
+    this.animDt += dt;
+    this.needsRender = true;
+  }
+
+  /** Tiempo simulado desde el último dibujo y si hay algo nuevo que dibujar. */
+  private animDt = 0;
+  private needsRender = false;
+
+  /**
+   * Aplica al sprite el estado de este frame (textura, giro, escala, posición y sombra). La física se
+   * divide en varios pasos por frame; cambiar el sprite en cada paso sería trabajo repetido que no se ve.
+   * La posición no necesita interpolarse: los pasos reparten el frame entero (h = dt / n), así que al
+   * dibujar el estado coincide exactamente con el instante del frame.
+   */
+  render() {
+    if (!this.needsRender) return;
+    this.needsRender = false;
+    const dt = this.animDt;
+    this.animDt = 0;
+    if (this.dead || this.grabbed) return;   // la muerte y el Garfio mueven el sprite por su cuenta
+    if (this.transformT > 0) {
+      this.sprite.setTexture(this.texKey(this.ducking ? 'duck' : this.body.onGround ? 'idle' : 'jump'));
+      this.syncSprite();
+      return;
+    }
     this.animate(dt);
   }
 
   private animate(dt: number) {
     const b = this.body;
-    if (this.takeoffT > 0) this.takeoffT -= dt;
-    if (this.landT > 0) this.landT -= dt;
-    if (this.shootT > 0) this.shootT -= dt;
     const speed = Math.abs(b.vx);
     let pose: string;
     if (this.ducking) pose = 'duck';

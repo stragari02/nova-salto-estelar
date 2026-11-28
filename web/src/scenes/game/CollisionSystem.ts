@@ -100,16 +100,26 @@ export class CollisionSystem {
       }
     }
 
-    // Enemigos que se chocan entre sí: se dan la vuelta
+    // Enemigos que se chocan entre sí: se dan la vuelta.
+    // Barrido por X (sweep and prune): se ordenan por su borde izquierdo y cada uno solo se compara con
+    // los siguientes mientras se solapen en X (en vez de todos contra todos). Solo hay unos pocos activos
+    // a la vez (los cercanos a la pantalla), así que una ordenación por inserción, sin memoria extra, basta.
     const w = this.walkers;
     w.length = 0;
     for (const e of enemies) {
       if (e.active && !e.dying && !e.isMovingShell && !e.harmless && !e.noWalkerCollide
         && !(e instanceof Garfio) && !(e instanceof Bolido) && !(e instanceof Projectile)) w.push(e);
     }
+    for (let i = 1; i < w.length; i++) {
+      const e = w[i], x = e.body.x;
+      let j = i - 1;
+      while (j >= 0 && w[j].body.x > x) { w[j + 1] = w[j]; j--; }
+      w[j + 1] = e;
+    }
     for (let i = 0; i < w.length; i++) {
-      for (let j = i + 1; j < w.length; j++) {
-        const a = w[i], b = w[j];
+      const a = w[i], aRight = a.body.x + a.body.w;
+      for (let j = i + 1; j < w.length && w[j].body.x < aRight; j++) {
+        const b = w[j];
         if (overlap(a.body, b.body)) {
           if (a.cx < b.cx) { a.dir = -1; b.dir = 1; } else { a.dir = 1; b.dir = -1; }
         }
