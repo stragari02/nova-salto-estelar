@@ -512,7 +512,8 @@ export class Boss extends Enemy {
 
   onStomp(_p: Player) { if (this.armored) { Sfx.bump(); return; } this.damage(); }
   onTouch(p: Player) {
-    if (this.defeated || this.invuln >= 1.1) return;
+    // mientras se recupera de un golpe (parpadea) no hace daño por contacto
+    if (this.defeated || this.invuln > 0) return;
     if (this.kind === 'rodillo' && this.st === 'mareado') return;     // mareado no hace daño
     if (this.kind === 'almirante' && this.st === 'agotado') return;   // agotado tampoco
     p.hurt();

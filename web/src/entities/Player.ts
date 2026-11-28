@@ -32,6 +32,7 @@ export class Player {
   coyote = 0;
   jumpBuf = 0;
   jumpHeld = false;
+  jumpCut = false;
   /** Dentro del agua / de la arena movediza (para la animación y los efectos). */
   inWater = false;
   inSand = false;
@@ -177,6 +178,7 @@ export class Player {
   bounce(held: boolean) {
     this.body.vy = -(held ? PHYS.stompBounceHeld : PHYS.stompBounce);
     this.jumpHeld = held;
+    this.jumpCut = false;   // el rebote del pisotón no se recorta al soltar
     this.coyote = 0;
   }
 

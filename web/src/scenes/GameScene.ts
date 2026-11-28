@@ -73,6 +73,8 @@ export class GameScene extends Phaser.Scene {
   private fragments: Fragment[] = [];
   private multi = new Map<number, { count: number; t: number }>();
   private camX = 0;
+  /** Desplazamiento vertical de la cámara (0 = suelo del nivel; negativo = cielo por encima). */
+  private camY = 0;
   private lookAhead = 0;
   private timeLeft = 300;
   private start = { x: 0, y: 0 };
@@ -99,7 +101,7 @@ export class GameScene extends Phaser.Scene {
   private shieldT = 0;
   private shieldSprite!: Phaser.GameObjects.Image;
   private shieldBar!: Phaser.GameObjects.Graphics;
-  private bg!: (x: number, t: number) => void;
+  private bg!: (x: number, t: number, y?: number) => void;
   private streaks!: (dt: number) => void;
   fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
   private hud!: HudOverlay;
@@ -117,7 +119,7 @@ export class GameScene extends Phaser.Scene {
     this.coins = new Map(); this.fragments = []; this.multi = new Map();
     this.beacon = null; this.portal = null; this.pendingJump = false;
     this.boss = null; this.portalLocked = false; this.bossUi = null; this.pendingEnemies = [];
-    this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
+    this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.camY = 0; this.lookAhead = 0;
     this.room = null; this.inRoom = false; this.pipe = null; this.warp = null; this.siloHint = null; this.freezeT = 0;
     this.stats = load().stats;
   }
@@ -158,6 +160,7 @@ export class GameScene extends Phaser.Scene {
     if (this.run.startShield) { this.run.startShield = false; this.startShield(); }
     else if (hasUpgrade('campo')) this.startShield(3);
     this.camX = Phaser.Math.Clamp(sx - VIEW_W * 0.4, 0, this.mainW - VIEW_W);
+    this.camY = Math.max(0, this.world.pixelH - VIEW_H);
     this.autoScroll = null;
     if (this.level.kind === 'nave') {
       const maxX = this.mainW - VIEW_W;
@@ -913,7 +916,11 @@ export class GameScene extends Phaser.Scene {
   private updateCamera(dt: number) {
     const p = this.player;
     const targetLook = Phaser.Math.Clamp(p.body.vx * CAMERA.anticipacionFactor, -CAMERA.anticipacionMax, CAMERA.anticipacionMax);
-    this.lookAhead += (targetLook - this.lookAhead) * (1 - Math.exp(-dt * CAMERA.anticipacionSuavizado));
+    // la anticipación alcanza su objetivo rápido (semivida ≈ 0,1 s), pero con velocidad máxima: al darse
+    // la vuelta o frenar en seco la cámara cruza de un lado al otro con suavidad, sin latigazo
+    const step = (targetLook - this.lookAhead) * (1 - Math.exp(-dt * CAMERA.anticipacionSuavizado));
+    const maxStep = CAMERA.anticipacionVelMax * dt;
+    this.lookAhead += Phaser.Math.Clamp(step, -maxStep, maxStep);
     const target = p.cx - VIEW_W * CAMERA.posicionX + this.lookAhead;
     const as = this.autoScroll;
     if (as && this.camX < as.stop) {
@@ -927,8 +934,16 @@ export class GameScene extends Phaser.Scene {
     this.camX = this.inRoom && this.room ? this.room.x0 : Phaser.Math.Clamp(this.camX, 0, this.mainW - VIEW_W);
     const cam = this.cameras.main;
     cam.scrollX = this.camX;
-    cam.scrollY = Math.max(0, this.world.pixelH - VIEW_H);
-    this.bg(this.camX, this.time.now);
+    // Vertical: los niveles miden una pantalla de alto, así que la cámara reposa en el suelo (baseY).
+    // Si un géiser o un cristal lanza a Nova cerca del borde superior, la cámara sube con ella (por encima
+    // del nivel solo hay cielo) y vuelve a bajar despacio; nunca baja del suelo.
+    const baseY = Math.max(0, this.world.pixelH - VIEW_H);
+    const wantY = p.dead || this.pipe ? this.camY : Math.min(baseY, p.body.y - CAMERA.margenSuperior);
+    const rate = wantY < this.camY ? CAMERA.subida : CAMERA.bajada;
+    this.camY += (wantY - this.camY) * (1 - Math.exp(-dt * rate));
+    if (this.camY > baseY - 0.5) this.camY = baseY;
+    cam.scrollY = this.camY;
+    this.bg(this.camX, this.time.now, this.camY);
     this.streaks(dt);
   }
 

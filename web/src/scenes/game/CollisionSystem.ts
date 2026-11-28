@@ -15,6 +15,8 @@ import type { GameScene } from '../GameScene';
 export const SHIELD_R = 40;
 /** Instante congelado al pisar a un enemigo (s): da contundencia al golpe. */
 const STOMP_STOP = 0.045;
+/** Parte superior del enemigo (fracción de su altura) donde una caída cuenta como pisotón. */
+const STOMP_WINDOW = 0.6;
 
 export class CollisionSystem {
   /** Enemigos que caminan y se dan la vuelta al chocar entre sí (se rellena en cada paso, sin crear arrays). */
@@ -35,7 +37,9 @@ export class CollisionSystem {
       if (e instanceof Prensa) { if (!p.grabbed) e.collide(p, prevBottom); continue; }
       if (e.harmless || p.grabbed) continue;
       if (!overlap(pb, e.body)) continue;
-      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * 0.45);
+      // Pisotón: bajando y con los pies en el 60 % superior del enemigo (o viniendo de encima de él).
+      // Tiene prioridad sobre el daño por contacto: caer en diagonal sobre la cabeza aplasta, no hiere.
+      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * STOMP_WINDOW);
       if (fromAbove && e instanceof Boss && e.armored && !e.defeated) {
         // coraza (el Tanque con la escotilla cerrada): rebota sin hacerle nada
         e.onStomp(p); p.bounce(s.controls.jump); pb.y = Math.min(pb.y, e.body.y - pb.h);

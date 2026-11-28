@@ -19,6 +19,11 @@ export const MECH = fisica.mecanicas;
 export interface MotorState {
   body: Body;
   pMeter: number; jumpBuf: number; coyote: number; jumpHeld: boolean;
+  /**
+   * El salto en curso es un salto normal desde el suelo: si se suelta el botón mientras sube, la
+   * velocidad se recorta (salto corto). Los lanzamientos de géiser, cristal y pisotón no se recortan.
+   */
+  jumpCut?: boolean;
   /** Tile que se derrumba bajo los pies y cuánto tiempo lleva encima (solo el bot; el juego usa TimedTiles). */
   standKey?: number; standT?: number;
 }
@@ -93,8 +98,12 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
   if (b.onGround && !inWater && !inSand) {
     if (run && dir !== 0 && Math.abs(b.vx) >= PHYS.runMax * 0.95) s.pMeter = Math.min(1, s.pMeter + h / PHYS.pMeterFill);
     else s.pMeter = Math.max(0, s.pMeter - h / PHYS.pMeterDrain);
-  } else if (s.pMeter < 1 || inWater || inSand) {
-    s.pMeter = Math.max(0, s.pMeter - h / (PHYS.pMeterDrain * (inWater || inSand ? 1 : 3)));
+  } else if (inWater || inSand) {
+    s.pMeter = Math.max(0, s.pMeter - h / PHYS.pMeterDrain);
+  } else if (s.pMeter < 1 && Math.abs(b.vx) < PHYS.runMax * PHYS.pMeterAirKeep) {
+    // en el aire solo se vacía (despacio) si ya no se va a gran velocidad: un salto en carrera
+    // conserva la carga y al aterrizar se sigue llenando donde se quedó (lleno nunca se vacía en el aire)
+    s.pMeter = Math.max(0, s.pMeter - h / (PHYS.pMeterDrain * 3));
   }
 
   if (inWater) {
@@ -106,7 +115,7 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
       if (headOut) ev.jumped = true; else ev.stroke = true;
       s.jumpHeld = headOut && inp.jumpDown;
     }
-    s.jumpBuf = 0; s.coyote = 0;
+    s.jumpBuf = 0; s.coyote = 0; s.jumpCut = false;
     if (!inp.jumpDown) s.jumpHeld = false;
     b.vy = Math.min(b.vy + MECH.agua.gravedad * h, MECH.agua.caidaMax);
   } else {
@@ -120,10 +129,17 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
         b.vy = -(PHYS.jumpVel + PHYS.jumpVelRunBonus * speedRatio + (s.pMeter >= 1 ? PHYS.jumpVelPBonus : 0));
       }
       s.jumpHeld = true;
+      s.jumpCut = !inSand;
       s.jumpBuf = 0; s.coyote = 0;
       ev.jumped = true;
     }
-    if (!inp.jumpDown) s.jumpHeld = false;
+    if (!inp.jumpDown) {
+      // Salto corto: al soltar el botón mientras sube se recorta la velocidad (un toque = salto rasante;
+      // mantenido = salto completo, sin cambios)
+      if (s.jumpHeld && s.jumpCut && b.vy < -PHYS.jumpCutMinVel) b.vy *= PHYS.jumpCutMul;
+      s.jumpHeld = false;
+    }
+    if (b.vy >= 0) s.jumpCut = false;
 
     // --- Gravedad (en la arena se hunde despacio)
     let g = b.vy < 0 && s.jumpHeld ? PHYS.gravityRise : PHYS.gravityFall;
@@ -139,14 +155,14 @@ export function stepMotor(world: TileWorld, s: MotorState, inp: MotorInput, h: n
     if (world.tileUnderFeet(b, T.Bounce)) {
       b.vy = -(inp.jumpDown ? REBOTE.cristalMantenido : REBOTE.cristal);
       b.onGround = false;
-      s.jumpHeld = inp.jumpDown; s.coyote = 0; s.jumpBuf = 0;
+      s.jumpHeld = inp.jumpDown; s.jumpCut = false; s.coyote = 0; s.jumpBuf = 0;
       ev.bounced = true;
     } else {
       // Géiser en erupción
       const gz = world.tileUnder(b, [T.Geyser]);
       if (gz && geyserPhase(env.time, gz.tx) === 2) {
         b.vy = -MECH.geiser.impulso; b.onGround = false;
-        s.jumpHeld = false; s.coyote = 0; s.jumpBuf = 0;
+        s.jumpHeld = false; s.jumpCut = false; s.coyote = 0; s.jumpBuf = 0;
         ev.geyser = true;
       }
     }

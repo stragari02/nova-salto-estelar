@@ -65,14 +65,18 @@ export function spaceBackground(scene: Phaser.Scene, W: number, H: number, opts:
   const far = scene.add.tileSprite(0, H - farH, W, farH, farKey).setOrigin(0).setScrollFactor(0).setDepth(-97);
   const nearKey = opts.theme && !scene.textures.exists(`bg-near-${opts.theme}`) && farH >= H ? null : themed('bg-near');
   const near = nearKey ? scene.add.tileSprite(0, H - 240, W, 240, nearKey).setOrigin(0).setScrollFactor(0).setDepth(-96) : null;
-  return (scrollX: number, t: number) => {
+  /** scrollY < 0: la cámara subió por encima del nivel; las capas bajan con parallax (menos cuanto más lejos). */
+  return (scrollX: number, t: number, scrollY = 0) => {
+    const up = Math.max(0, -scrollY);
     stars.tilePositionX = scrollX * 0.04 + t * 0.002;
+    stars.tilePositionY = -up * 0.04;
     if (planet) {
       planet.x = W * 0.72 - scrollX * 0.02;
-      planet.y = 130 + Math.sin(t * 0.0004) * 4;
+      planet.y = 130 + Math.sin(t * 0.0004) * 4 + up * 0.15;
     }
     far.tilePositionX = scrollX * 0.2;
-    if (near) near.tilePositionX = scrollX * 0.45;
+    far.y = H - farH + up * 0.6;
+    if (near) { near.tilePositionX = scrollX * 0.45; near.y = H - 240 + up * 0.8; }
   };
 }
 

@@ -61,14 +61,18 @@ y solo tras probar la sensación de juego.
 | Colisión sin túneles | sub-pasos de movimiento, eje X y luego Y | ≤ 0,4 tile por sub-paso |
 | Inercia | aceleración / desaceleración, no velocidad instantánea | caminar 210, correr 330, impulso P 400 px/s |
 | Derrape | desaceleración fuerte al invertir dirección + polvo | 2400 px/s² |
-| Salto variable | gravedad menor mientras se mantiene el botón | subir 1500 / caer 2700 px/s² |
+| Salto variable | gravedad menor mientras se mantiene el botón; al soltarlo subiendo, la velocidad se recorta (salto corto). No afecta a géiseres, cristales ni pisotones | subir 1500 / caer 2700 px/s²; recorte ×0,45 si sube a más de 200 px/s (toque de 1 frame ≈ 0,75 tiles, mantenido ≈ 4,25) |
+| Control en el aire | soltar la dirección frena con firmeza | 800 px/s² (de 210 px/s a 0 en ≈ 0,27 s) |
 | Flotación en el punto alto | gravedad ×0,55 si \|vy\| < 70 con el botón mantenido | — |
 | Salto más alto corriendo | bonus proporcional a la velocidad, extra con P lleno | +70 / +40 px/s |
 | Coyote time | se puede saltar poco después de dejar el borde | 0,09 s |
 | Buffer de salto | un salto pulsado justo antes de aterrizar se ejecuta | 0,12 s |
 | Corrección de esquinas | la cabeza se desliza si roza el borde de un bloque | 10 px |
 | Entrada sin pérdidas | las pulsaciones se registran como eventos, no solo por estado | — |
-| Cámara | seguimiento exponencial independiente del FPS + anticipación según velocidad | seguimiento 9, anticipación ×0,35 (máx. 110 px) |
+| Cámara | seguimiento exponencial independiente del FPS + anticipación según velocidad; en vertical sube si Nova se acerca al borde superior (géiseres, cristales) y vuelve al suelo | seguimiento 9, anticipación ×0,35 (máx. 110 px, suavizado 6,5, ≤ 520 px/s); margen superior 150 px |
+| Medidor P en el aire | no se vacía mientras se vuela a ≥ 85 % de la velocidad de carrera | — |
+| Mando | zona muerta del stick 20 % horizontal / 30 % vertical; arriba/abajo solo si el stick apunta sobre todo en vertical | — |
+| Pisotón | cayendo con los pies en el 60 % superior del enemigo; tiene prioridad sobre el daño | — |
 | Squash & stretch | estirar al saltar, aplastar al aterrizar, volver suave | 0,8×1,2 / 1,15×0,85, retorno 14 |
 | Animación | 4 frames caminar, 6 correr, despegue/salto/caída/aterrizaje; velocidad de ciclo según velocidad | ver `animacion` en el JSON |
 

@@ -59,6 +59,9 @@ const upJumpPressed = () => settings().jumpWithUp && UP_JUMP.some(c => pressed.h
 
 // Mando estándar (W3C "standard mapping"): 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 8 Select/Back · 9 Start
 const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9 };
+const STICK_DEAD_X = 0.2, STICK_DEAD_Y = 0.3;
+/** |y| > |x| × esto para que el stick cuente como arriba/abajo (≈ 37° desde la horizontal). */
+const STICK_VERT_RATIO = 0.75;
 
 /**
  * Abstracción de entrada: teclado + mando + táctil. Las escenas solo leen estos booleanos.
@@ -119,8 +122,11 @@ export class Controls {
     const padA = btn(PAD.A);
     const padRun = btn(PAD.X) || btn(PAD.B);
 
-    const padLeft = (pad?.left ?? false) || ax < -0.4, padRight = (pad?.right ?? false) || ax > 0.4;
-    const padUp = (pad?.up ?? false) || ay < -0.5, padDown = (pad?.down ?? false) || ay > 0.5;
+    // Zonas muertas del stick: 20 % en horizontal y 30 % en vertical (responde con solo rozarlo).
+    // Arriba/abajo solo cuentan si el stick apunta sobre todo en vertical: correr en diagonal no agacha a Nova.
+    const vertical = Math.abs(ay) > Math.abs(ax) * STICK_VERT_RATIO;
+    const padLeft = (pad?.left ?? false) || ax < -STICK_DEAD_X, padRight = (pad?.right ?? false) || ax > STICK_DEAD_X;
+    const padUp = (pad?.up ?? false) || (ay < -STICK_DEAD_Y && vertical), padDown = (pad?.down ?? false) || (ay > STICK_DEAD_Y && vertical);
 
     this.left = isHeld('left') || padLeft;
     this.right = isHeld('right') || padRight;
