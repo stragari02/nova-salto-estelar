@@ -119,6 +119,8 @@ export class GameScene extends Phaser.Scene {
   /** Reservas de disparos ya usados (se reutilizan en lugar de crear y destruir sprites). */
   readonly plasmaPool: Plasma[] = [];
   readonly projectilePool: Projectile[] = [];
+  /** Reservas de proyectiles de los jefes, una por tipo (disparo, onda, orbe, bomba, mortero, escombro). */
+  readonly bossProjectilePool = new Map<string, Enemy[]>();
   /** Salto pulsado durante un instante congelado: se aplica al reanudar (no se pierde). */
   private pendingJump = false;
 
@@ -144,7 +146,7 @@ export class GameScene extends Phaser.Scene {
     this.collisions = new CollisionSystem(this);
     this.floats = new FloatingTextPool(this);
     // los sprites de la partida anterior ya no existen (la escena se reinició): reservas vacías
-    this.plasmaPool.length = 0; this.projectilePool.length = 0;
+    this.plasmaPool.length = 0; this.projectilePool.length = 0; this.bossProjectilePool.clear();
     this.pause = new PauseMenu(this, {
       resume: () => this.closePause(),
       retry: () => this.leavePause(true),
@@ -817,7 +819,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
     // las listas se compactan en su sitio: sin arrays nuevos en cada sub-paso
-    compact(this.enemies, e => { if (e instanceof Projectile) e.recycle(); });
+    compact(this.enemies, e => e.recycle());
     for (const u of this.powerups) u.update(dt);
     compact(this.powerups);
     for (const s of this.plasmas) s.update(dt);

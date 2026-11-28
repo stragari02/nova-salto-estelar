@@ -209,7 +209,7 @@ export class Boss extends Enemy {
   private shoot(spread: number[]) {
     const b = this.body, dir = this.p.cx < this.cx ? -1 : 1;
     const y = b.y + b.h * (this.kind === 'capitan' ? 0.25 : 0.42);
-    for (const vy of spread) this.scene.spawnEnemy(new BossShot(this.scene, this.cx + dir * b.w * 0.6, y, dir * 260, vy));
+    for (const vy of spread) BossShot.spawn(this.scene, this.cx + dir * b.w * 0.6, y, dir * 260, vy);
     this.dir = dir; this.poseT = 0.25;
     Sfx.bossShot();
   }
@@ -266,7 +266,7 @@ export class Boss extends Enemy {
         if (this.wasAir && b.onGround) {
           this.go('golpe'); b.vx = 0;
           Sfx.breakBrick(); shake(this.scene.cameras.main, 220, 0.01);
-          for (const d of [-1, 1]) this.scene.spawnEnemy(new Onda(this.scene, this.cx + d * (b.w / 2 + 8), b.y + b.h, d, 230));
+          for (const d of [-1, 1]) Onda.spawn(this.scene, this.cx + d * (b.w / 2 + 8), b.y + b.h, d, 230);
           this.scene.dust(this.cx - 20, b.y + b.h); this.scene.dust(this.cx + 20, b.y + b.h);
         }
         this.tex('martillo-salto');
@@ -301,7 +301,7 @@ export class Boss extends Enemy {
           const n = this.hp <= 2 ? 5 : 3, base = Math.atan2(this.p.body.y + this.p.body.h / 2 - (b.y + b.h * 0.4), this.p.cx - this.cx);
           for (let i = 0; i < n; i++) {
             const a = base + (i - (n - 1) / 2) * 0.32;
-            this.scene.spawnEnemy(new Orbe(this.scene, this.cx + this.dir * 20, b.y + b.h * 0.4, Math.cos(a) * 115, Math.sin(a) * 115));
+            Orbe.spawn(this.scene, this.cx + this.dir * 20, b.y + b.h * 0.4, Math.cos(a) * 115, Math.sin(a) * 115);
           }
           Sfx.bossShot();
         }
@@ -347,10 +347,10 @@ export class Boss extends Enemy {
         if (b.x + b.w > this.arenaR - TILE) this.dir = -1;
         if (this.t > 1.0 && this.count < bombs && Math.abs(this.p.cx - this.cx) < TILE * 4) {
           this.t = 0; this.count++; this.poseT = 0.3;
-          this.scene.spawnEnemy(new Bomba(this.scene, this.cx + this.dir * 14, b.y + b.h, this.dir * 70));
+          Bomba.spawn(this.scene, this.cx + this.dir * 14, b.y + b.h, this.dir * 70);
         } else if (this.t > 2.2 && this.count < bombs) {
           this.t = 0; this.count++; this.poseT = 0.3;
-          this.scene.spawnEnemy(new Bomba(this.scene, this.cx + this.dir * 14, b.y + b.h, this.p.cx < this.cx ? -90 : 90));
+          Bomba.spawn(this.scene, this.cx + this.dir * 14, b.y + b.h, this.p.cx < this.cx ? -90 : 90);
         }
         if (this.count >= bombs && this.t > 1.0) this.go('baja');
         this.tex(this.poseT > 0 ? 'almirante-bomba' : 'almirante-vuelo');
@@ -395,7 +395,7 @@ export class Boss extends Enemy {
           this.poseT = 0.4;
           const x0 = this.cx + this.dir * 40, y0 = b.y - 18, T = 1.3, g = 1200;
           const tx = this.p.cx + (Math.random() - 0.5) * 40, ty = this.footY - 6;
-          this.scene.spawnEnemy(new Mortero(this.scene, x0, y0, (tx - x0) / T, (ty - y0 - 0.5 * g * T * T) / T, g));
+          Mortero.spawn(this.scene, x0, y0, (tx - x0) / T, (ty - y0 - 0.5 * g * T * T) / T, g);
           Sfx.bossShot(); shake(this.scene.cameras.main, 80, 0.003);
         }
         this.tex('tanque-dispara');
@@ -447,10 +447,10 @@ export class Boss extends Enemy {
         if (this.wasAir && b.onGround) {
           this.go('camina'); b.vx = 0;
           Sfx.breakBrick(); shake(this.scene.cameras.main, 260, 0.012);
-          for (const d of [-1, 1]) this.scene.spawnEnemy(new Onda(this.scene, this.cx + d * (b.w / 2 + 8), b.y + b.h, d, 260));
+          for (const d of [-1, 1]) Onda.spawn(this.scene, this.cx + d * (b.w / 2 + 8), b.y + b.h, d, 260);
           for (let i = 0; i < 4; i++) {
             const x = this.arenaL + TILE + Math.random() * (this.arenaR - this.arenaL - TILE * 2);
-            this.scene.spawnEnemy(new Escombro(this.scene, x, this.ceilY, this.footY, 0.5 + i * 0.25));
+            Escombro.spawn(this.scene, x, this.ceilY, this.footY, 0.5 + i * 0.25);
           }
         }
         this.tex('rey2-0');
@@ -526,13 +526,35 @@ export class Boss extends Enemy {
 }
 
 // ================================================================== proyectiles de los jefes
+// Se reutilizan: cada tipo tiene su reserva en la escena (GameScene.bossProjectilePool). spawn() saca uno
+// de la reserva (o lo crea), lo coloca con place() y lo añade a la escena; al quitarlo solo se oculta, y
+// cuando GameScene lo saca de la lista de enemigos, recycle() lo devuelve a su reserva.
 abstract class BossProjectile extends Enemy {
-  constructor(scene: GameScene, x: number, footY: number, w: number, h: number, key: string) {
-    super(scene, x, footY, w, h, key);
-    this.stompable = false;
-    this.noWalkerCollide = true;
-    this.sprite.setDepth(16);
+  /** Tipo de proyectil: nombre de su reserva. */
+  protected abstract readonly kind: string;
+
+  protected constructor(scene: GameScene, key: string) {
+    super(scene, 0, 0, 1, 1, key);
   }
+
+  /** Un proyectil reutilizado de su reserva, o null si la reserva está vacía. */
+  protected static fromPool<P extends BossProjectile>(scene: GameScene, kind: string): P | null {
+    return (scene.bossProjectilePool.get(kind)?.pop() as P | undefined) ?? null;
+  }
+
+  /** Deja el proyectil como recién creado: caja en (x, footY) de w × h y sprite visible con esa textura. */
+  protected place(x: number, footY: number, w: number, h: number, key: string) {
+    const b = this.body;
+    b.w = w; b.h = h; b.x = x - w / 2; b.y = footY - h; b.vx = 0; b.vy = 0;
+    b.onGround = b.hitLeft = b.hitRight = b.hitCeil = false;
+    this.removed = false; this.dying = false; this.active = false; this.harmless = false;
+    this.indestructible = false; this.isMovingShell = false;
+    this.stompable = false; this.noWalkerCollide = true;
+    this.dir = -1; this.animT = 0; this.yOff = 0;
+    this.sprite.setTexture(key).setOrigin(0.5, 1).setDepth(16).setScale(1).setRotation(0)
+      .setFlip(false, false).setAlpha(1).setVisible(true).setPosition(x, footY);
+  }
+
   onStomp() { /* no se puede pisar */ }
   protected pop(tint = 0xff2b6a) {
     if (this.removed) return;
@@ -540,15 +562,36 @@ abstract class BossProjectile extends Enemy {
     this.remove();
   }
   kill(_fromX: number) { this.pop(); }
+
+  /** Se oculta ya; vuelve a su reserva cuando GameScene lo quita de la lista (recycle). */
+  remove() {
+    if (this.removed) return;
+    this.removed = true;
+    this.sprite.setVisible(false);
+  }
+
+  recycle() {
+    const pool = this.scene.bossProjectilePool;
+    let list = pool.get(this.kind);
+    if (!list) { list = []; pool.set(this.kind, list); }
+    list.push(this);
+  }
 }
 
 /** Disparo de energía (Capitán y Rey): avanza en línea recta; desaparece al chocar o tras unos segundos. */
 export class BossShot extends BossProjectile {
+  protected readonly kind = 'shot';
   private life = 3.5;
-  constructor(scene: GameScene, x: number, y: number, private vx: number, private vy: number) {
-    super(scene, x, y + 8, 14, 14, 'boss-shot');
-    this.sprite.setOrigin(0.5, 0.78);
+  private vx = 0;
+  private vy = 0;
+  static spawn(scene: GameScene, x: number, y: number, vx: number, vy: number) {
+    const p = BossProjectile.fromPool<BossShot>(scene, 'shot') ?? new BossShot(scene);
+    p.place(x, y + 8, 14, 14, 'boss-shot');
+    p.sprite.setOrigin(0.5, 0.78);
+    p.vx = vx; p.vy = vy; p.life = 3.5;
+    scene.spawnEnemy(p);
   }
+  private constructor(scene: GameScene) { super(scene, 'boss-shot'); }
   protected tick(dt: number) {
     const b = this.body;
     b.x += this.vx * dt; b.y += this.vy * dt;
@@ -560,13 +603,18 @@ export class BossShot extends BossProjectile {
 
 /** Onda de choque (Martillo y Rey fase 2): avanza por el suelo; hay que saltarla. */
 export class Onda extends BossProjectile {
+  protected readonly kind = 'onda';
   private life = 2.6;
-  constructor(scene: GameScene, x: number, footY: number, dir: number, private speed: number) {
-    super(scene, x, footY, 22, 22, 'boss-onda');
-    this.dir = dir;
-    this.indestructible = true;
-    this.sprite.setFlipX(dir < 0);
+  private speed = 0;
+  static spawn(scene: GameScene, x: number, footY: number, dir: number, speed: number) {
+    const p = BossProjectile.fromPool<Onda>(scene, 'onda') ?? new Onda(scene);
+    p.place(x, footY, 22, 22, 'boss-onda');
+    p.dir = dir; p.speed = speed; p.life = 2.6;
+    p.indestructible = true;
+    p.sprite.setFlipX(dir < 0);
+    scene.spawnEnemy(p);
   }
+  private constructor(scene: GameScene) { super(scene, 'boss-onda'); }
   protected tick(dt: number) {
     const b = this.body;
     b.x += this.dir * this.speed * dt;
@@ -579,11 +627,18 @@ export class Onda extends BossProjectile {
 
 /** Orbe del Espectro: energía lenta en línea recta. */
 export class Orbe extends BossProjectile {
+  protected readonly kind = 'orbe';
   private life = 5;
-  constructor(scene: GameScene, x: number, y: number, private vx: number, private vy: number) {
-    super(scene, x, y + 8, 14, 14, 'boss-orbe');
-    this.sprite.setOrigin(0.5, 0.85);
+  private vx = 0;
+  private vy = 0;
+  static spawn(scene: GameScene, x: number, y: number, vx: number, vy: number) {
+    const p = BossProjectile.fromPool<Orbe>(scene, 'orbe') ?? new Orbe(scene);
+    p.place(x, y + 8, 14, 14, 'boss-orbe');
+    p.sprite.setOrigin(0.5, 0.85);
+    p.vx = vx; p.vy = vy; p.life = 5;
+    scene.spawnEnemy(p);
   }
+  private constructor(scene: GameScene) { super(scene, 'boss-orbe'); }
   protected tick(dt: number) {
     const b = this.body;
     b.x += this.vx * dt; b.y += this.vy * dt;
@@ -604,12 +659,16 @@ function blast(scene: GameScene, x: number, y: number, r: number) {
 
 /** Bomba del Almirante: rebota dos veces y estalla. */
 export class Bomba extends BossProjectile {
+  protected readonly kind = 'bomba';
   private bounces = 0;
   private life = 4;
-  constructor(scene: GameScene, x: number, footY: number, vx: number) {
-    super(scene, x, footY + 18, 16, 16, 'boss-bomba');
-    this.body.vx = vx;
+  static spawn(scene: GameScene, x: number, footY: number, vx: number) {
+    const p = BossProjectile.fromPool<Bomba>(scene, 'bomba') ?? new Bomba(scene);
+    p.place(x, footY + 18, 16, 16, 'boss-bomba');
+    p.body.vx = vx; p.bounces = 0; p.life = 4;
+    scene.spawnEnemy(p);
   }
+  private constructor(scene: GameScene) { super(scene, 'boss-bomba'); }
   protected tick(dt: number) {
     const b = this.body;
     const vy = b.vy;
@@ -632,11 +691,16 @@ export class Bomba extends BossProjectile {
 
 /** Mortero del Tanque: cae en arco y estalla al tocar suelo. */
 export class Mortero extends BossProjectile {
-  constructor(scene: GameScene, x: number, y: number, vx: number, vy: number, private g: number) {
-    super(scene, x, y + 8, 14, 14, 'boss-mortero');
-    this.body.vx = vx; this.body.vy = vy;
-    this.sprite.setOrigin(0.5, 0.8);
+  protected readonly kind = 'mortero';
+  private g = 0;
+  static spawn(scene: GameScene, x: number, y: number, vx: number, vy: number, g: number) {
+    const p = BossProjectile.fromPool<Mortero>(scene, 'mortero') ?? new Mortero(scene);
+    p.place(x, y + 8, 14, 14, 'boss-mortero');
+    p.body.vx = vx; p.body.vy = vy; p.g = g;
+    p.sprite.setOrigin(0.5, 0.8);
+    scene.spawnEnemy(p);
   }
+  private constructor(scene: GameScene) { super(scene, 'boss-mortero'); }
   protected tick(dt: number) {
     const b = this.body;
     b.vy += this.g * dt;
@@ -650,14 +714,23 @@ export class Mortero extends BossProjectile {
 
 /** Escombro que cae del techo (Rey fase 2): primero una sombra en el suelo avisa dónde caerá. */
 export class Escombro extends BossProjectile {
-  private wait: number;
-  private shadow: Phaser.GameObjects.Ellipse;
-  constructor(scene: GameScene, x: number, ceilY: number, private floorY: number, delay: number) {
-    super(scene, x, ceilY + 18, 16, 16, 'boss-escombro');
-    this.wait = delay;
-    this.harmless = true;
-    this.sprite.setVisible(false);
-    this.shadow = scene.add.ellipse(x, floorY - 2, 26, 7, 0x000000, 0.35).setDepth(14);
+  protected readonly kind = 'escombro';
+  private wait = 0;
+  private floorY = 0;
+  /** Sombra de aviso en el suelo (se reutiliza con el escombro). */
+  private readonly shadow: Phaser.GameObjects.Ellipse;
+  static spawn(scene: GameScene, x: number, ceilY: number, floorY: number, delay: number) {
+    const p = BossProjectile.fromPool<Escombro>(scene, 'escombro') ?? new Escombro(scene);
+    p.place(x, ceilY + 18, 16, 16, 'boss-escombro');
+    p.wait = delay; p.floorY = floorY;
+    p.harmless = true;
+    p.sprite.setVisible(false);
+    p.shadow.setPosition(x, floorY - 2).setScale(1).setVisible(true);
+    scene.spawnEnemy(p);
+  }
+  private constructor(scene: GameScene) {
+    super(scene, 'boss-escombro');
+    this.shadow = scene.add.ellipse(0, 0, 26, 7, 0x000000, 0.35).setDepth(14).setVisible(false);
   }
   protected tick(dt: number) {
     const b = this.body;
@@ -672,5 +745,5 @@ export class Escombro extends BossProjectile {
     this.sprite.setRotation(this.sprite.rotation + dt * 6);
     if (b.y + b.h >= this.floorY) { this.scene.dust(this.cx, this.floorY); this.pop(0x9aa2cc); }
   }
-  remove() { if (!this.removed) this.shadow.destroy(); super.remove(); }
+  remove() { if (!this.removed) this.shadow.setVisible(false); super.remove(); }
 }

@@ -89,6 +89,12 @@ export abstract class Enemy {
   }
 
   /**
+   * Lo llama GameScene cuando el enemigo, ya quitado, sale de la lista de enemigos. Los proyectiles se
+   * reutilizan y aquí vuelven a su reserva; el resto de enemigos no hace nada (su sprite se destruye en remove).
+   */
+  recycle(): void { /* no se reutiliza */ }
+
+  /**
    * Quita al enemigo. El sprite se oculta ya y se destruye al terminar el frame, así cualquier
    * código que aún lo use en este mismo frame (p.ej. cambiar la textura) no falla.
    */
