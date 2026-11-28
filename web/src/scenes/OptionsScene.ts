@@ -43,6 +43,10 @@ export class OptionsScene extends Phaser.Scene {
       { label: 'Música', value: () => bar(s().music), change: vol('music') },
       { label: 'Efectos de sonido', value: () => bar(s().sfx), change: vol('sfx') },
       { label: 'Sacudidas de cámara', value: () => (s().shake ? 'Sí' : 'No'), change: () => setSetting('shake', !s().shake), activate: () => setSetting('shake', !s().shake) },
+      {
+        label: 'Respuesta rápida de pantalla', value: () => (s().lowLatency ? 'Sí' : 'No'),
+        change: () => this.toggleLowLatency(), activate: () => this.toggleLowLatency(),
+      },
       { label: 'Pantalla completa', value: () => (this.scale.isFullscreen ? 'Sí' : 'No'), activate: () => this.scale.toggleFullscreen(), change: () => this.scale.toggleFullscreen() },
     ];
     // Logros globales (backlog P3-21)
@@ -114,6 +118,12 @@ export class OptionsScene extends Phaser.Scene {
   private rowY(i: number) { return this.panelY + 84 + i * 44; }
 
   private noFullscreen() { this.flash('Este navegador no permite pantalla completa'); }
+
+  /** Pantalla de baja latencia: el lienzo se crea así al abrir el juego, por eso el cambio se aplica después. */
+  private toggleLowLatency() {
+    setSetting('lowLatency', !settings().lowLatency);
+    this.flash('Se aplicará la próxima vez que abras el juego');
+  }
 
   private flash(msg: string) {
     this.hint.setText(msg).setColor('#7ff6ff');

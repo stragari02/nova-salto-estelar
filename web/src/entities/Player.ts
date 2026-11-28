@@ -33,6 +33,9 @@ export class Player {
   jumpBuf = 0;
   jumpHeld = false;
   jumpCut = false;
+  /** Disparo pulsado que espera hueco (s restantes). */
+  private shootBuf = 0;
+  private static readonly SHOOT_BUFFER = 0.1;
   /** Dentro del agua / de la arena movediza (para la animación y los efectos). */
   inWater = false;
   inSand = false;
@@ -179,6 +182,7 @@ export class Player {
     this.body.vy = -(held ? PHYS.stompBounceHeld : PHYS.stompBounce);
     this.jumpHeld = held;
     this.jumpCut = false;   // el rebote del pisotón no se recorta al soltar
+    this.jumpBuf = 0;       // un salto pulsado justo antes ya se gastó en este rebote
     this.coyote = 0;
   }
 
@@ -212,8 +216,14 @@ export class Player {
     }
     if (this.ducking && b.onGround) dir = 0;
 
-    // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo)
-    if (this.power === 2 && c.shootPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
+    // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo).
+    // Buffer de disparo: si ya hay el máximo de disparos en pantalla, la pulsación espera SHOOT_BUFFER s
+    // y sale en cuanto se libera un hueco (no se pierde).
+    if (c.shootPressed && !this.autoWalk) this.shootBuf = Player.SHOOT_BUFFER;
+    if (this.shootBuf > 0) {
+      this.shootBuf -= dt;
+      if (this.power === 2 && !this.ducking && !this.autoWalk && this.scene.spawnPlasma(this)) this.shootBuf = 0;
+    }
 
     // --- Movimiento, salto, gravedad, colisión y mecánicas del mundo (compartido con el bot de pruebas)
     const ev = stepMotor(this.scene.world, this, { dir, run: running, jumpPressed, jumpDown }, dt, this.scene.mechEnv);

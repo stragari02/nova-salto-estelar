@@ -17,6 +17,16 @@ export const SHIELD_R = 40;
 const STOMP_STOP = 0.045;
 /** Parte superior del enemigo (fracción de su altura) donde una caída cuenta como pisotón. */
 const STOMP_WINDOW = 0.6;
+/**
+ * Hitbox justa: el contacto con un enemigo (daño, ser atrapada, patear una cápsula) exige que Nova se
+ * meta al menos estos px en su cuerpo por cada lado. El pisotón sigue usando la caja completa.
+ */
+const TOUCH_MARGIN = 3.5;
+
+/** ¿Se solapan las cajas, quitando a la primera un margen m por cada lado? */
+function overlapInset(a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }, m: number) {
+  return a.x + m < b.x + b.w && a.x + a.w - m > b.x && a.y + m < b.y + b.h && a.y + a.h - m > b.y;
+}
 
 export class CollisionSystem {
   /** Enemigos que caminan y se dan la vuelta al chocar entre sí (se rellena en cada paso, sin crear arrays). */
@@ -40,19 +50,22 @@ export class CollisionSystem {
       // Pisotón: bajando y con los pies en el 60 % superior del enemigo (o viniendo de encima de él).
       // Tiene prioridad sobre el daño por contacto: caer en diagonal sobre la cabeza aplasta, no hiere.
       const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 12 || p.bottom < e.body.y + e.body.h * STOMP_WINDOW);
+      // rebote alto si se mantiene el salto o se pulsó justo antes de pisar (buffer de salto)
+      const high = s.controls.jump || p.jumpBuf > 0;
       if (fromAbove && e instanceof Boss && e.armored && !e.defeated) {
         // coraza (el Tanque con la escotilla cerrada): rebota sin hacerle nada
-        e.onStomp(p); p.bounce(s.controls.jump); pb.y = Math.min(pb.y, e.body.y - pb.h);
+        e.onStomp(p); p.bounce(high); pb.y = Math.min(pb.y, e.body.y - pb.h);
         s.hitStop(STOMP_STOP * 0.6);
       } else if (fromAbove && e.stompable) {
         e.onStomp(p);
-        p.bounce(s.controls.jump);
+        p.bounce(high);
         const n = Math.min(p.stompCombo++, SCORES.stomp.length - 1);
         s.addScore(SCORES.stomp[n], e.cx, e.body.y);
         if (n === SCORES.stomp.length - 1) s.addLife();
         s.puff(e.cx, e.body.y, 0xfff6a0);
         s.hitStop(STOMP_STOP);
-      } else {
+      } else if (overlapInset(pb, e.body, TOUCH_MARGIN)) {
+        // contacto lateral o desde abajo: solo cuenta si los cuerpos se solapan de verdad (no al rozar el borde)
         e.onTouch(p);
       }
       if (p.dead) return false;

@@ -563,13 +563,14 @@ export class GameScene extends Phaser.Scene {
     if (x !== undefined && y !== undefined) this.floats.show(x, y, '1UP', 18, '#4cff7a', 50, 900, 50, 'Linear');
   }
 
-  spawnPlasma(p: Player) {
+  /** Dispara plasma (con ECO). Devuelve false si ya hay el máximo de disparos en pantalla. */
+  spawnPlasma(p: Player): boolean {
     // ECO mejorado (×2): dos plasmas a la vez, uno por arriba y otro por abajo, y el doble en pantalla
     const double = !!this.run.ecoDouble;
     const max = PLAYER.maxPlasma * (double ? 2 : 1);
     let alive = 0;
     for (const s of this.plasmas) if (!s.removed) alive++;
-    if (alive > max - (double ? 2 : 1)) return;
+    if (alive > max - (double ? 2 : 1)) return false;
     // con ECO el disparo sale de su brazo; si aún no está a la vista, del pecho de Nova
     const m = this.eco.visible ? this.eco.muzzle(p.facing) : { x: p.cx + p.facing * 14, y: p.body.y + p.body.h * 0.4 };
     if (double) {
@@ -580,6 +581,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.eco.shoot();
     Sfx.plasma();
+    return true;
   }
 
   // ---------------------------------------------------------------- Traje de combate y Campo de fuerza

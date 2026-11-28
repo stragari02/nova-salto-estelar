@@ -82,7 +82,8 @@ function noise(dur: number, vol = 0.4, hp = 800) {
   src.start(t, Math.random() * (buf.duration - len), len);
 }
 
-export const Sfx = {
+/** Los efectos, tal cual. Se usan a través de Sfx (abajo), que agrupa repeticiones. */
+const RAW = {
   unlock() { ac(); },
   jump() { tone('square', 280, 620, 0.16, 0.22); },
   /** Se enciende una luz del portal (n = 1..8, cada una un poco más aguda). */
@@ -123,3 +124,24 @@ export const Sfx = {
   bossDown() { noise(0.9, 0.5, 300); [392, 330, 262, 196].forEach((f, i) => tone('square', f, f * 0.7, 0.18, 0.25, i * 0.15)); },
   bossWake() { tone('sawtooth', 110, 220, 0.5, 0.25); tone('square', 165, 330, 0.5, 0.15, 0.1); },
 };
+
+/**
+ * Cola de sonido: el mismo efecto (con los mismos argumentos) pedido varias veces en menos de
+ * SAME_SOUND_GAP_MS suena una sola vez. Varias monedas o golpes en el mismo instante no apilan osciladores
+ * (menos trabajo de audio y sin picos de volumen); efectos distintos sí suenan a la vez.
+ */
+const SAME_SOUND_GAP_MS = 35;
+const lastPlayed = new Map<string, number>();
+
+type SfxApi = typeof RAW;
+export const Sfx = {} as SfxApi;
+for (const name of Object.keys(RAW) as (keyof SfxApi)[]) {
+  const play = RAW[name] as (...args: number[]) => void;
+  (Sfx as Record<string, (...args: number[]) => void>)[name] = name === 'unlock' ? play : (...args: number[]) => {
+    const key = args.length ? `${name}:${args.join(',')}` : name;
+    const now = performance.now();
+    if (now - (lastPlayed.get(key) ?? -Infinity) < SAME_SOUND_GAP_MS) return;
+    lastPlayed.set(key, now);
+    play(...args);
+  };
+}

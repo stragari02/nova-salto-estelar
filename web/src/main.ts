@@ -11,6 +11,7 @@ import { ShopScene } from './scenes/ShopScene';
 import { Sfx } from './audio/Sfx';
 import { installTouch } from './input/Touch';
 import { RS, applyRenderScale } from './render';
+import { settings } from './data/settings';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -19,7 +20,9 @@ const game = new Phaser.Game({
   height: VIEW_H * RS,
   backgroundColor: '#07061a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  render: { antialias: true, roundPixels: true, powerPreference: 'high-performance' },
+  // desynchronized: el navegador muestra cada frame sin esperar a componer la página (menos retraso de
+  // entrada); se puede desactivar en Opciones si en algún equipo se ve un corte horizontal
+  render: { antialias: true, roundPixels: true, powerPreference: 'high-performance', desynchronized: settings().lowLatency },
   input: { gamepad: true },
   scene: [BootScene, TitleScene, WorldMapScene, GameScene, OptionsScene, EndingScene, ShopScene, AchievementsScene],
 });

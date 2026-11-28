@@ -77,6 +77,11 @@ y solo tras probar la sensación de juego.
 | Cinta transportadora | saltar desde ella conserva su empuje en el aire hasta aterrizar, nadar o chocar | ±80 px/s (≈ 2 tiles por salto) |
 | Cristal: rebote alto | también si el salto se pulsó justo antes de tocarlo (buffer) | 0,12 s |
 | Reaparición | animación de muerte y fundido cortos | 1,4 s + 0,2 s (≈ 1,65 s hasta volver a jugar) |
+| Buffer en el pisotón | rebote alto también si el salto se pulsó justo antes de pisar | 0,12 s |
+| Buffer de disparo | si ya hay el máximo de plasma en pantalla, la pulsación espera hueco | 0,1 s |
+| Hitbox justa | el contacto con un enemigo exige meterse en su cuerpo; rozar el borde no hiere (el pisotón usa la caja completa) | 3,5 px por lado |
+| Pantalla de baja latencia | lienzo «desynchronized»: hasta un frame menos de retraso; se desactiva en Opciones si se ve un corte | activada por defecto |
+| Cola de sonido | el mismo efecto pedido varias veces a la vez suena una sola | 35 ms |
 | Squash & stretch | estirar al saltar, aplastar al aterrizar, volver suave | 0,8×1,2 / 1,15×0,85, retorno 14 |
 | Animación | 4 frames caminar, 6 correr, despegue/salto/caída/aterrizaje; velocidad de ciclo según velocidad | ver `animacion` en el JSON |
 

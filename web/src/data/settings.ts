@@ -9,10 +9,16 @@ export interface Settings {
   sfx: number;
   /** Sacudidas de cámara (golpes, jefes…) */
   shake: boolean;
+  /**
+   * Pantalla de baja latencia (lienzo «desynchronized»): cada frame llega antes a la pantalla, hasta un
+   * frame menos de retraso entre pulsar y ver. En algunos equipos puede verse un corte horizontal
+   * (tearing); por eso se puede desactivar. Se aplica al volver a abrir el juego.
+   */
+  lowLatency: boolean;
 }
 
 const KEY = 'nova-salto-estelar-opciones';
-const DEFAULTS: Settings = { music: 6, sfx: 8, shake: true };
+const DEFAULTS: Settings = { music: 6, sfx: 8, shake: true, lowLatency: true };
 let cache: Settings | null = null;
 const listeners: ((s: Settings) => void)[] = [];
 
