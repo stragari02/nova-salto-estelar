@@ -8,7 +8,7 @@ import { Controls } from '../input/Controls';
 import { setTouchMode } from '../input/Touch';
 import { Player, Power } from '../entities/Player';
 import { Enemy, Chatarrin, Blindo, Garfio, Bolido } from '../entities/Enemies';
-import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, Projectile, ensureEnemyFx } from '../entities/NewEnemies';
+import { Pua, Medusa, Mecano, Ovni, Cannon, Zorg, Gloop, Parpadeo, Cabezon, Lagarton, Raptoide, Camaleon, ensureEnemyFx } from '../entities/NewEnemies';
 import { PowerUp, Plasma, PowerKind, Eco } from '../entities/Items';
 import { Portal } from '../entities/Portal';
 import { Boss, bossFor } from '../entities/Boss';
@@ -21,6 +21,16 @@ import { getRun, getAttempt, clearAttempt, newRun, RunState, AttemptState } from
 import { TILE_GROUND_FILL } from '../art/TextureFactory';
 import { txt, panel, spaceBackground, skyStreaks, achievementToasts } from '../ui/ui';
 import { checkAchievements, noteSecret } from '../data/achievements';
+import { HudOverlay, HUD_EV } from './game/HudOverlay';
+import { PauseMenu } from './game/PauseMenu';
+import { CollisionSystem } from './game/CollisionSystem';
+
+/** Quita en su sitio (sin crear un array nuevo) los elementos ya eliminados. */
+function compact<E extends { removed: boolean }>(a: E[]) {
+  let w = 0;
+  for (let i = 0; i < a.length; i++) { const x = a[i]; if (!x.removed) a[w++] = x; }
+  a.length = w;
+}
 
 const CHAR_TILE: Record<string, T> = {
   G: T.Ground, B: T.Brick, '?': T.BoxCoin, M: T.BoxPower, U: T.BoxLife, K: T.BoxMulti,
@@ -36,9 +46,11 @@ const ROOM_W = 25;
 const CARDS = ['star', 'planet', 'rocket'];
 /** Último reto: el Castillo del Rey Gremlin. Al superarlo se ve el final del juego. */
 const FINAL_LEVEL = '8-C';
-/** Campo de fuerza: duración (s) y radio de la burbuja (px). */
+/** Campo de fuerza: duración (s); el radio de la burbuja está en CollisionSystem. */
 const SHIELD_TIME = 5;
-const SHIELD_R = 40;
+/** Imán de astrocitos: radio de atracción (px) y tiles que se revisan alrededor de Nova. */
+const MAGNET_R = TILE * 3;
+const MAGNET_SCAN = 5;
 
 interface Fragment { img: Phaser.GameObjects.Image; idx: number; x: number; y: number; taken: boolean }
 
@@ -48,14 +60,15 @@ export class GameScene extends Phaser.Scene {
   state: 'play' | 'paused' | 'clear' | 'over' = 'play';
   stats = load().stats;
 
-  private level!: LevelData;
-  private run!: RunState;
-  private attempt!: AttemptState;
-  private controls!: Controls;
+  // (sin «private»: los usan HudOverlay, PauseMenu y CollisionSystem)
+  level!: LevelData;
+  run!: RunState;
+  attempt!: AttemptState;
+  controls!: Controls;
   private layer!: Phaser.Tilemaps.TilemapLayer;
   enemies: Enemy[] = [];
   private powerups: PowerUp[] = [];
-  private plasmas: Plasma[] = [];
+  plasmas: Plasma[] = [];
   private coins = new Map<number, Phaser.GameObjects.Image>();
   private fragments: Fragment[] = [];
   private multi = new Map<number, { count: number; t: number }>();
@@ -88,15 +101,12 @@ export class GameScene extends Phaser.Scene {
   private shieldBar!: Phaser.GameObjects.Graphics;
   private bg!: (x: number, t: number) => void;
   private streaks!: (dt: number) => void;
-  private fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
-  private hud!: {
-    score: Phaser.GameObjects.Text; coins: Phaser.GameObjects.Text; lives: Phaser.GameObjects.Text;
-    time: Phaser.GameObjects.Text; frags: Phaser.GameObjects.Image[]; pm: Phaser.GameObjects.Graphics; pBadge: Phaser.GameObjects.Text;
-    pwIcon: Phaser.GameObjects.Image; pwX2: Phaser.GameObjects.Text;
-  };
-  private hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1, pw: -1 };
-  private pauseUi: Phaser.GameObjects.Container | null = null;
-  private keyQ!: Phaser.Input.Keyboard.Key;
+  fx!: { spark: Phaser.GameObjects.Particles.ParticleEmitter; dust: Phaser.GameObjects.Particles.ParticleEmitter; debris: Phaser.GameObjects.Particles.ParticleEmitter };
+  private hud!: HudOverlay;
+  private pause!: PauseMenu;
+  private collisions!: CollisionSystem;
+  /** Salto pulsado durante un instante congelado: se aplica al reanudar (no se pierde). */
+  private pendingJump = false;
 
   constructor() { super('Game'); }
 
@@ -105,11 +115,10 @@ export class GameScene extends Phaser.Scene {
     this.state = 'play';
     this.enemies = []; this.powerups = []; this.plasmas = [];
     this.coins = new Map(); this.fragments = []; this.multi = new Map();
-    this.beacon = null; this.portal = null; this.pauseUi = null;
+    this.beacon = null; this.portal = null; this.pendingJump = false;
     this.boss = null; this.portalLocked = false; this.bossUi = null; this.pendingEnemies = [];
     this.playerGone = false; this.clearT = 0; this.clearStage = 0; this.camX = 0; this.lookAhead = 0;
     this.room = null; this.inRoom = false; this.pipe = null; this.warp = null; this.siloHint = null; this.freezeT = 0;
-    this.hudCache = { score: -1, coins: -1, lives: -1, time: -1, pm: -1, pw: -1 };
     this.stats = load().stats;
   }
 
@@ -118,7 +127,13 @@ export class GameScene extends Phaser.Scene {
     this.attempt = getAttempt(this, this.level.id);
     this.controls = new Controls(this);
     setTouchMode('game');
-    this.keyQ = this.input.keyboard!.addKey('Q');
+    this.collisions = new CollisionSystem(this);
+    this.pause = new PauseMenu(this, {
+      resume: () => this.closePause(),
+      retry: () => this.leavePause(true),
+      toMap: () => this.leavePause(false),
+      options: () => { this.scene.launch('Options', { from: this.scene.key }); this.scene.pause(); },
+    });
     this.timeLeft = this.level.time;
     this.cameras.main.setBackgroundColor('#0b0a2e');
     // Fondo con la temática del mundo (Pradera Lunar: valle lunar con la Tierra en el cielo)
@@ -155,7 +170,7 @@ export class GameScene extends Phaser.Scene {
       dust: this.add.particles(0, 0, 'spark', { speed: { min: 10, max: 60 }, angle: { min: 200, max: 340 }, lifespan: 380, scale: { start: 0.9, end: 0 }, alpha: { start: 0.6, end: 0 }, tint: 0xd8c8ff, emitting: false }).setDepth(19),
       debris: this.add.particles(0, 0, 'debris', { speed: { min: 180, max: 320 }, angle: { min: 220, max: 320 }, gravityY: 1500, lifespan: 1100, rotate: { start: 0, end: 540 }, scale: { start: 1, end: 0.6 }, emitting: false }).setDepth(30),
     };
-    this.buildHud();
+    this.hud = new HudOverlay(this, this.level.id);
     // Entrada suave: construir el nivel cuesta ~60 ms en el primer frame; si el fundido empezara ya,
     // ese salto se comería parte de la animación (se vería a tirones). La pantalla empieza oscura
     // y el fundido arranca dos frames después, cuando el juego ya va fluido.
@@ -414,71 +429,15 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  // ---------------------------------------------------------------- HUD
-  private buildHud() {
-    const d = 100;
-    panel(this, 12, 10, VIEW_W - 24, 50, 0.6).setScrollFactor(0).setDepth(d);
-    const w = (x: number, s: string, size = 20, col = '#ffffff') => txt(this, x, 22, s, size, col).setScrollFactor(0).setDepth(d + 1);
-    w(28, `MUNDO ${this.level.id}`, 18, '#7ff6ff');
-    this.add.image(176, 35, 'nova-s-idle').setScrollFactor(0).setDepth(d + 1).setScale(0.8);
-    const lives = w(192, '');
-    this.add.image(268, 35, 'coin').setScrollFactor(0).setDepth(d + 1).setScale(0.8);
-    const coins = w(282, '');
-    const score = w(360, '');
-    // Power-up activo (backlog P3-18): Traje de combate, ECO o ECO ×2
-    const pwBox = this.add.graphics().setScrollFactor(0).setDepth(d + 1);
-    pwBox.fillStyle(0x07061a, 0.7); pwBox.fillRoundedRect(470, 17, 36, 36, 8);
-    pwBox.lineStyle(1.5, 0x7ff6ff, 0.45); pwBox.strokeRoundedRect(470, 17, 36, 36, 8);
-    const pwIcon = this.add.image(488, 50, 'pu-crystal-0').setOrigin(0.5, 1).setScrollFactor(0).setDepth(d + 2).setVisible(false);
-    const pwX2 = txt(this, 505, 46, '×2', 12, '#ffe08a').setOrigin(1, 0.5).setScrollFactor(0).setDepth(d + 3).setVisible(false);
-    const frags = [0, 1, 2].map(i => this.add.image(530 + i * 30, 35, 'fragment-empty').setScrollFactor(0).setDepth(d + 1).setScale(0.7));
-    const pm = this.add.graphics().setScrollFactor(0).setDepth(d + 1);
-    const pBadge = txt(this, 784, 22, 'P', 18, '#5a5480').setScrollFactor(0).setDepth(d + 1);
-    w(818, '⏱', 18);
-    const time = w(846, '');
-    this.hud = { score, coins, lives, time, frags, pm, pBadge, pwIcon, pwX2 };
-    this.refreshFragHud();
-  }
+  // ---------------------------------------------------------------- HUD (ver game/HudOverlay.ts)
+  /** Refresca lo que cambia de forma continua (tiempo y medidor de impulso). */
+  private updateHud() { this.hud.update(this.timeLeft, this.player.pMeter, this.time.now); }
 
-  private refreshFragHud() {
-    this.fragments.forEach(f => this.hud.frags[f.idx]?.setTexture(this.attempt.fragments[f.idx] ? 'fragment' : 'fragment-empty'));
-  }
-
-  private updateHud() {
-    const c = this.hudCache, r = this.run;
-    if (c.score !== r.score) { c.score = r.score; this.hud.score.setText(String(r.score).padStart(7, '0')); }
-    if (c.coins !== r.coins) { c.coins = r.coins; this.hud.coins.setText(`×${String(r.coins).padStart(2, '0')}`); }
-    if (c.lives !== r.lives) { c.lives = r.lives; this.hud.lives.setText(`×${r.lives}`); }
-    // power-up activo: 0 nada · 1 Traje · 2 ECO · 3 ECO ×2
-    const pw = this.player.power === 2 ? (this.run.ecoDouble ? 3 : 2) : this.player.power;
-    if (c.pw !== pw) {
-      const grow = pw > c.pw && c.pw >= 0;
-      c.pw = pw;
-      const ic = this.hud.pwIcon;
-      ic.setVisible(pw > 0);
-      if (pw > 0) {
-        ic.setTexture(pw === 1 ? 'pu-crystal-0' : pw === 2 ? 'eco-0' : 'eco2-0');
-        const s = 28 / Math.max(ic.frame.realWidth, ic.frame.realHeight);
-        ic.setScale(s);
-        if (grow) this.tweens.add({ targets: ic, scale: { from: s * 1.6, to: s }, duration: 380, ease: 'Back.out' });
-      }
-      this.hud.pwX2.setVisible(pw === 3);
-    }
-    const t = Math.max(0, Math.ceil(this.timeLeft));
-    if (c.time !== t) { c.time = t; this.hud.time.setText(String(t)); this.hud.time.setColor(t <= 60 ? '#ff6a8a' : '#ffffff'); }
-    const segs = Math.floor(this.player.pMeter * 6 + 0.001);
-    const full = this.player.pMeter >= 1;
-    const pmKey = full ? 10 + (Math.floor(this.time.now / 120) % 2) : segs;
-    if (c.pm !== pmKey) {
-      c.pm = pmKey;
-      const g = this.hud.pm; g.clear();
-      for (let i = 0; i < 6; i++) {
-        g.fillStyle(i < segs ? 0xffc21f : 0x3a3470, 1);
-        const x = 640 + i * 22;
-        g.fillTriangle(x, 26, x + 14, 35, x, 44);
-      }
-      this.hud.pBadge.setColor(full ? (pmKey === 10 ? '#ffffff' : '#ff8a3d') : '#5a5480');
-    }
+  /** ECO mejorado (×2): al cambiar, el HUD cambia el icono del power-up. */
+  private setEcoDouble(v: boolean) {
+    if (!!this.run.ecoDouble === v) return;
+    this.run.ecoDouble = v;
+    this.events.emit(HUD_EV.power);
   }
 
   private showBanner() {
@@ -556,24 +515,31 @@ export class GameScene extends Phaser.Scene {
     shake(this.cameras.main, 60, 0.002);
   }
 
+  /** Suma puntos (única vía para cambiar la puntuación); con x, y muestra además el número flotante. */
   addScore(n: number, x?: number, y?: number) {
     this.run.score += n;
-    if (x !== undefined && y !== undefined) {
-      const t = txt(this, x, y, String(n), 16).setOrigin(0.5).setDepth(50);
-      this.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 700, ease: 'Cubic.out', onComplete: () => t.destroy() });
-    }
+    this.events.emit(HUD_EV.score);
+    if (x !== undefined && y !== undefined) this.showFloatingScore(n, x, y);
+  }
+
+  /** Solo el número flotante (no cambia la puntuación). */
+  showFloatingScore(n: number, x: number, y: number) {
+    const t = txt(this, x, y, String(n), 16).setOrigin(0.5).setDepth(50);
+    this.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 700, ease: 'Cubic.out', onComplete: () => t.destroy() });
   }
 
   addCoin() {
     this.run.coins++;
     this.stats.coins++;
-    this.run.score += SCORES.coin;
     Sfx.coin();
     if (this.run.coins >= 100) { this.run.coins -= 100; this.addLife(); }
+    this.events.emit(HUD_EV.coins);
+    this.addScore(SCORES.coin);
   }
 
   addLife(x?: number, y?: number) {
     this.run.lives++;
+    this.events.emit(HUD_EV.lives);
     Sfx.oneup();
     if (x !== undefined && y !== undefined) {
       const t = txt(this, x, y, '1UP', 18, '#4cff7a').setOrigin(0.5).setDepth(50);
@@ -585,7 +551,9 @@ export class GameScene extends Phaser.Scene {
     // ECO mejorado (×2): dos plasmas a la vez, uno por arriba y otro por abajo, y el doble en pantalla
     const double = !!this.run.ecoDouble;
     const max = PLAYER.maxPlasma * (double ? 2 : 1);
-    if (this.plasmas.filter(s => !s.removed).length > max - (double ? 2 : 1)) return;
+    let alive = 0;
+    for (const s of this.plasmas) if (!s.removed) alive++;
+    if (alive > max - (double ? 2 : 1)) return;
     // con ECO el disparo sale de su brazo; si aún no está a la vista, del pecho de Nova
     const m = this.eco.visible ? this.eco.muzzle(p.facing) : { x: p.cx + p.facing * 14, y: p.body.y + p.body.h * 0.4 };
     if (double) {
@@ -654,23 +622,6 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(0x2fa8ff, 1); g.fillRoundedRect(x, y, w * (this.shieldT / this.shieldMax), 6, 3);
   }
 
-  private shieldHits(p: Player) {
-    const pb = p.body, pcy = pb.y + pb.h / 2;
-    for (const e of this.enemies) {
-      if (!e.active || e.dying || e.removed || e.harmless || e.indestructible) continue;
-      if (e instanceof Garfio && !e.exposed) continue;
-      const dx = e.cx - p.cx, dy = e.body.y + e.body.h / 2 - pcy;
-      if (Math.hypot(dx, dy) < SHIELD_R + Math.min(e.body.w, e.body.h) / 2) {
-        // Jefes: el campo solo protege a Nova (no les quita vida); el jefe rebota hacia atrás
-        if (e instanceof Boss) { e.knock(Math.sign(dx || 1)); continue; }
-        e.kill(p.cx);
-        this.addScore(200, e.cx, e.body.y);
-        this.fx.spark.setParticleTint(0x2fa8ff); this.fx.spark.explode(12, e.cx, e.body.y + e.body.h / 2);
-        Sfx.kick();
-      }
-    }
-  }
-
   /** Un bloque fue golpeado desde abajo (por la cabeza de Nova o por una coraza). */
   bumpTile(tx: number, ty: number, strong: boolean) {
     // Bloque oculto: aparece como caja de vida extra (secreto)
@@ -734,8 +685,8 @@ export class GameScene extends Phaser.Scene {
   private coinPop(x: number, y: number) {
     const c = this.add.image(x, y, 'coin').setDepth(12);
     this.tweens.add({ targets: c, y: y - 70, scaleX: { from: 1, to: -1 }, duration: 300, ease: 'Quad.out', yoyo: true, onComplete: () => { this.puff(x, y - 10, 0xffd84c); c.destroy(); } });
-    this.addScore(SCORES.coin, x, y - 20);
-    this.run.score -= SCORES.coin; // addCoin ya suma los puntos
+    // solo el número: los puntos los suma addCoin(), que siempre acompaña a coinPop
+    this.showFloatingScore(SCORES.coin, x, y - 20);
   }
 
   /** Efecto sobre lo que esté encima de un bloque golpeado. */
@@ -761,9 +712,14 @@ export class GameScene extends Phaser.Scene {
     this.controls.update();
     this.stats.playTime += dt;
 
-    if (this.state === 'paused') { this.updatePause(); return; }
+    if (this.state === 'paused') { this.pause.update(this.controls); return; }
     if (this.pipe) { this.updatePipe(dt); this.updateCamera(dt); this.updateHud(); return; }
-    if (this.freezeT > 0) { this.freezeT -= dt; this.updateCamera(0); this.updateHud(); return; }
+    if (this.freezeT > 0) {
+      // instante congelado (golpe, pisotón): un salto pulsado ahora no se pierde
+      if (this.controls.jumpPressed) this.pendingJump = true;
+      this.freezeT -= dt; this.updateCamera(0); this.updateHud(); return;
+    }
+    if (this.pendingJump) { this.pendingJump = false; this.controls.jumpPressed = true; this.controls.jump = true; }
     if (this.state === 'play' && this.controls.pausePressed && !this.player.dead) { this.openPause(); return; }
 
     // Animación global de las monedas (giran todas a la vez, como en los clásicos)
@@ -797,6 +753,8 @@ export class GameScene extends Phaser.Scene {
         this.updateEntities(h, prevBottom);
       }
       if (this.state !== 'play' && this.state !== 'clear') break;
+      // un golpe acaba de congelar el juego: el resto de sub-pasos de este frame no se simula
+      if (this.freezeT > 0) break;
     }
 
     // Nubes / bloques que se derrumban (no vuelven mientras alguien ocupe su sitio) y géiseres
@@ -816,7 +774,7 @@ export class GameScene extends Phaser.Scene {
     if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
 
     // ECO (robot compañero) y burbuja del campo de fuerza; si Nova pierde a ECO, pierde también la mejora
-    if (p.power !== 2) this.run.ecoDouble = false;
+    if (p.power !== 2) this.setEcoDouble(false);
     this.eco.double = !!this.run.ecoDouble;
     this.eco.update(dt, p);
     this.updateShield();
@@ -828,7 +786,10 @@ export class GameScene extends Phaser.Scene {
   private updateEntities(dt: number, prevBottom: number) {
     const p = this.player;
     const camR = this.camX + VIEW_W;
-    if (this.pendingEnemies.length) { this.enemies.push(...this.pendingEnemies); this.pendingEnemies = []; }
+    if (this.pendingEnemies.length) {
+      for (const e of this.pendingEnemies) this.enemies.push(e);
+      this.pendingEnemies.length = 0;
+    }
 
     // Activación de enemigos cercanos
     for (const e of this.enemies) {
@@ -838,12 +799,12 @@ export class GameScene extends Phaser.Scene {
         if (e.body.x < this.camX - VIEW_W * 1.2 && !e.dying) e.remove();
       }
     }
-    this.enemies = this.enemies.filter(e => !e.removed);
-
+    // las listas se compactan en su sitio: sin arrays nuevos en cada sub-paso
+    compact(this.enemies);
     for (const u of this.powerups) u.update(dt);
-    this.powerups = this.powerups.filter(u => !u.removed);
+    compact(this.powerups);
     for (const s of this.plasmas) s.update(dt);
-    this.plasmas = this.plasmas.filter(s => !s.removed);
+    compact(this.plasmas);
 
     if (p.dead) return;
     const pb = p.body;
@@ -856,73 +817,11 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Campo de fuerza: dura SHIELD_TIME segundos y destruye a los enemigos que tocan la burbuja
-    if (this.shieldT > 0) { this.shieldT -= dt; this.shieldHits(p); }
+    if (this.shieldT > 0) { this.shieldT -= dt; this.collisions.shield(); }
 
-    // Jugador vs enemigos
-    for (const e of this.enemies) {
-      if (!e.active || e.dying || e.removed) continue;
-      if (e instanceof Prensa) { if (!p.grabbed) e.collide(p, prevBottom); continue; }
-      if (e.harmless || p.grabbed) continue;
-      if (!overlap(pb, e.body)) continue;
-      const fromAbove = pb.vy > 0 && (prevBottom <= e.body.y + 10 || p.bottom < e.body.y + e.body.h * 0.45);
-      if (fromAbove && e instanceof Boss && e.armored && !e.defeated) {
-        // coraza (el Tanque con la escotilla cerrada): rebota sin hacerle nada
-        e.onStomp(p); p.bounce(this.controls.jump); pb.y = Math.min(pb.y, e.body.y - pb.h);
-      } else if (fromAbove && e.stompable) {
-        e.onStomp(p);
-        p.bounce(this.controls.jump);
-        const n = Math.min(p.stompCombo++, SCORES.stomp.length - 1);
-        this.addScore(SCORES.stomp[n], e.cx, e.body.y);
-        if (n === SCORES.stomp.length - 1) this.addLife();
-        this.puff(e.cx, e.body.y, 0xfff6a0);
-      } else {
-        e.onTouch(p);
-      }
-      if (p.dead) return;
-    }
-
-    // Corazas en movimiento vs enemigos
-    for (const s of this.enemies) {
-      if (!(s instanceof Blindo) || !s.isMovingShell || s.dying) continue;
-      for (const e of this.enemies) {
-        if (e === s || e.dying || e.removed || !e.active || e.indestructible) continue;
-        if (overlap(s.body, e.body)) {
-          if (e instanceof Garfio && !e.exposed) continue;
-          // el escudo del Lagartón para la cápsula: rebota
-          if (e instanceof Lagarton && e.blocks(s.cx)) { s.dir = -s.dir; s.body.x += s.dir * 6; Sfx.bump(); continue; }
-          e.kill(s.cx);
-          const n = Math.min(s.combo++, SCORES.stomp.length - 1);
-          this.addScore(SCORES.stomp[n] + SCORES.shellKill - 100, e.cx, e.body.y);
-          this.puff(e.cx, e.body.y + 10);
-          Sfx.kick();
-          if (e instanceof Blindo && e.isMovingShell) s.kill(e.cx);
-        }
-      }
-    }
-
-    // Enemigos que se chocan entre sí: se dan la vuelta
-    const walkers = this.enemies.filter(e => e.active && !e.dying && !e.isMovingShell && !e.harmless && !e.noWalkerCollide && !(e instanceof Garfio) && !(e instanceof Bolido) && !(e instanceof Projectile));
-    for (let i = 0; i < walkers.length; i++) {
-      for (let j = i + 1; j < walkers.length; j++) {
-        const a = walkers[i], b = walkers[j];
-        if (overlap(a.body, b.body)) {
-          if (a.cx < b.cx) { a.dir = -1; b.dir = 1; } else { a.dir = 1; b.dir = -1; }
-        }
-      }
-    }
-
-    // Plasma vs enemigos
-    for (const s of this.plasmas) {
-      for (const e of this.enemies) {
-        if (s.removed || e.dying || e.removed || !e.active) continue;
-        if (e instanceof Garfio && !e.exposed) continue;
-        if (overlap(s.body, e.body)) {
-          // el escudo del Lagartón para el plasma por delante
-          if (e.indestructible || (e instanceof Lagarton && e.blocks(s.body.x))) { s.explode(); Sfx.bump(); continue; }
-          e.kill(s.body.x); this.addScore(200, e.cx, e.body.y); s.explode(); Sfx.kick();
-        }
-      }
-    }
+    // Nova vs enemigos (pisotón, Prensa, daño), corazas, choques entre enemigos y plasma: ver CollisionSystem
+    if (!this.collisions.player(prevBottom)) return;
+    this.collisions.entities();
 
     // Power-ups
     for (const u of this.powerups) {
@@ -934,7 +833,7 @@ export class GameScene extends Phaser.Scene {
       // Segundo ECO: no acompaña a Nova; mejora al que ya la acompaña, que pasa a disparar doble
       if (u.kind === 'flower' && p.power === 2) {
         if (!this.run.ecoDouble) {
-          this.run.ecoDouble = true;
+          this.setEcoDouble(true);
           Sfx.powerup();
           this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, u.body.x + u.body.w / 2, u.body.y);
           const t = txt(this, p.cx, p.body.y - 20, 'ECO ×2', 18, '#7ff6ff').setOrigin(0.5).setDepth(50);
@@ -960,14 +859,21 @@ export class GameScene extends Phaser.Scene {
       const c = this.coins.get(k);
       if (c) { this.coins.delete(k); this.puff(c.x, c.y, 0xffd84c); c.destroy(); this.addCoin(); }
     }
-    // Imán: los astrocitos a menos de 3 tiles vuelan hacia Nova
+    // Imán: los astrocitos a menos de 3 tiles vuelan hacia Nova. Solo se miran las casillas cercanas
+    // (la clave de cada astrocito es su casilla de origen; MAGNET_SCAN deja margen para los que ya vuelan).
     if (this.magnet) {
-      const cy = pb.y + pb.h / 2, R = TILE * 3;
-      for (const [k, c] of this.coins) {
+      const cy = pb.y + pb.h / 2, cols = this.world.cols;
+      const ptx = Math.floor(p.cx / TILE), pty = Math.floor(cy / TILE);
+      const x0 = Math.max(0, ptx - MAGNET_SCAN), x1 = Math.min(cols - 1, ptx + MAGNET_SCAN);
+      const y0 = Math.max(0, pty - MAGNET_SCAN), y1 = Math.min(this.world.rows - 1, pty + MAGNET_SCAN);
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+        const k = ty * cols + tx;
+        const c = this.coins.get(k);
+        if (!c) continue;
         const dx = p.cx - c.x, dy = cy - c.y;
-        if (Math.abs(dx) > R || Math.abs(dy) > R) continue;
+        if (Math.abs(dx) > MAGNET_R || Math.abs(dy) > MAGNET_R) continue;
         const d = Math.hypot(dx, dy);
-        if (d > R) continue;
+        if (d > MAGNET_R) continue;
         if (d < 14) { this.coins.delete(k); this.puff(c.x, c.y, 0xffd84c); c.destroy(); this.addCoin(); continue; }
         const v = Math.min(d, 520 * dt);
         c.x += dx / d * v; c.y += dy / d * v;
@@ -984,7 +890,7 @@ export class GameScene extends Phaser.Scene {
         this.addScore(SCORES.fragment, f.img.x, f.img.y);
         this.fx.spark.setParticleTint(0xff7af0); this.fx.spark.explode(24, f.img.x, f.img.y);
         this.tweens.add({ targets: f.img, scale: 2, alpha: 0, duration: 400 });
-        this.refreshFragHud();
+        this.events.emit(HUD_EV.frags);
       }
     }
 
@@ -1233,9 +1139,10 @@ export class GameScene extends Phaser.Scene {
   private onDeath() {
     this.state = 'over';
     this.run.lives--;
+    this.events.emit(HUD_EV.lives);
     // Mejora «Traje de reserva» (90 fragmentos): se vuelve con el traje de combate
     this.run.power = hasUpgrade('reserva') ? 1 : 0;
-    this.run.ecoDouble = false;
+    this.setEcoDouble(false);
     this.stats.deaths++;
     if (!levelRecord(this.level.id).cleared) { const sv = load(); sv.levelDeaths = { ...(sv.levelDeaths ?? {}), [this.level.id]: (sv.levelDeaths?.[this.level.id] ?? 0) + 1 }; }
     persist();
@@ -1278,64 +1185,13 @@ export class GameScene extends Phaser.Scene {
   private traps: Trap[] = [];
   private trapGfx: { t: Trap; imgs: Phaser.GameObjects.Image[] }[] = [];
   private laserBeams!: Phaser.GameObjects.Graphics;
-  private pauseSel = 0;
-  private pauseItems: { label: string; text: Phaser.GameObjects.Text; act: () => void }[] = [];
-  private pauseCursor: Phaser.GameObjects.Graphics | null = null;
 
+  /** Pausa (el menú está en game/PauseMenu.ts). */
   private openPause() {
     this.state = 'paused';
     // si se pausa durante el fundido de entrada, el fundido se completa (si no, quedaría oscuro)
     if (this.entryCover) { this.tweens.killTweensOf(this.entryCover); this.entryCover.destroy(); this.entryCover = null; }
-    Sfx.pause();
-    Music.duck(true);
-    this.tweens.pauseAll();
-    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(300);
-    const W = 460, X = VIEW_W / 2 - W / 2, Y = 96, H = 360;
-    const shade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x07061a, 0.6).setOrigin(0).setInteractive();
-    const g = panel(this, X, Y, W, H, 0.94);
-    const title = txt(this, VIEW_W / 2, Y + 38, 'PAUSA', 38, '#7ff6ff').setOrigin(0.5);
-    // resumen del intento: reto, fragmentos y tiempo
-    const frags = `${this.attempt.fragments.filter(Boolean).length} / 3`;
-    const name = txt(this, VIEW_W / 2, Y + 78, `${this.level.id} · ${this.level.name}`, 16, '#ffffff', { strokeThickness: 0 }).setOrigin(0.5);
-    const par = this.level.parTime ? ` / ${this.level.parTime} s` : '';
-    const info = txt(this, VIEW_W / 2, Y + 102, `Fragmentos  ${frags}      Tiempo  ${Math.floor(this.attempt.elapsed)} s${par}`, 15, '#ffc21f', { strokeThickness: 0 }).setOrigin(0.5);
-    this.pauseCursor = this.add.graphics();
-    c.add([shade, g, title, name, info, this.pauseCursor]);
-    const items: [string, () => void][] = [
-      ['Continuar', () => this.closePause()],
-      ['Reintentar el reto', () => this.leavePause(true)],
-      ['Opciones', () => { this.scene.launch('Options', { from: this.scene.key }); this.scene.pause(); }],
-      ['Salir al mapa', () => this.leavePause(false)],
-    ];
-    this.pauseItems = items.map(([label, act], i) => {
-      const text = txt(this, VIEW_W / 2, Y + 150 + i * 46, label, 22, i === 3 ? '#ffc21f' : '#ffffff').setOrigin(0.5);
-      text.setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.pauseSel = i; act(); });
-      c.add(text);
-      return { label, text, act };
-    });
-    c.add(txt(this, VIEW_W / 2, Y + H - 20, '↑ ↓ elegir   Enter aceptar   Esc continuar', 13, '#b8b0e0', { strokeThickness: 0 }).setOrigin(0.5));
-    this.pauseSel = 0;
-    this.drawPauseCursor();
-    this.pauseUi = c;
-  }
-
-  private drawPauseCursor() {
-    const g = this.pauseCursor; if (!g) return;
-    g.clear();
-    const t = this.pauseItems[this.pauseSel].text;
-    g.fillStyle(0x7ff6ff, 0.14); g.fillRoundedRect(VIEW_W / 2 - 170, t.y - 19, 340, 38, 10);
-    g.lineStyle(2, 0x7ff6ff, 0.7); g.strokeRoundedRect(VIEW_W / 2 - 170, t.y - 19, 340, 38, 10);
-    this.pauseItems.forEach((it, i) => it.text.setAlpha(i === this.pauseSel ? 1 : 0.7));
-  }
-
-  private updatePause() {
-    const c = this.controls;
-    if (c.pausePressed || c.backPressed) { this.closePause(); return; }
-    const n = this.pauseItems.length;
-    if (c.downPressed) { this.pauseSel = (this.pauseSel + 1) % n; Sfx.move(); this.drawPauseCursor(); }
-    if (c.upPressed) { this.pauseSel = (this.pauseSel + n - 1) % n; Sfx.move(); this.drawPauseCursor(); }
-    if (c.confirmPressed) { this.pauseItems[this.pauseSel].act(); return; }
-    if (Phaser.Input.Keyboard.JustDown(this.keyQ)) this.leavePause(false);
+    this.pause.open();
   }
 
   /** Sale de la pausa reiniciando el reto (desde el principio) o volviendo al mapa. */
@@ -1355,10 +1211,9 @@ export class GameScene extends Phaser.Scene {
   private closePause() {
     this.state = 'play';
     Music.duck(false);
-    this.tweens.resumeAll();
-    this.pauseUi?.destroy();
-    this.pauseUi = null;
-    this.pauseCursor = null;
+    this.pause.close();
+    // el botón que cerró el menú (B, Esc, A) no debe disparar, correr ni saltar al volver al juego
+    this.controls.resync();
   }
 
   // ---------------------------------------------------------------- fin de nivel
@@ -1432,7 +1287,7 @@ export class GameScene extends Phaser.Scene {
       const secs = Math.ceil(this.timeLeft);
       this.tweens.addCounter({
         from: secs, to: 0, duration: Math.min(1500, secs * 8),
-        onUpdate: tw => { const v = Math.round(tw.getValue() ?? 0); const d = Math.ceil(this.timeLeft) - v; if (d > 0) { this.run.score += d * SCORES.timeBonus; this.timeLeft = v; } },
+        onUpdate: tw => { const v = Math.round(tw.getValue() ?? 0); const d = Math.ceil(this.timeLeft) - v; if (d > 0) { this.addScore(d * SCORES.timeBonus); this.timeLeft = v; } },
         onComplete: () => { this.timeLeft = 0; this.showResults(); },
       });
     }
@@ -1461,6 +1316,7 @@ export class GameScene extends Phaser.Scene {
       if (a === b && b === c) {
         const n = a === 'star' ? 5 : a === 'planet' ? 3 : 2;
         this.run.lives += n; Sfx.oneup();
+        this.events.emit(HUD_EV.lives);
         load().trio = true; persist(); this.checkAch();
         bonusText = `¡3 cartas iguales! +${n} vidas`;
       }

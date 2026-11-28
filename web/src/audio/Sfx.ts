@@ -51,20 +51,35 @@ function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol = 0
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(master);
+  // al terminar se sueltan del grafo de audio (si no, los nodos se acumulan en partidas largas)
+  o.onended = () => { o.disconnect(); g.disconnect(); };
   o.start(t); o.stop(t + dur + 0.02);
+}
+
+/** Ruido blanco de 1 s, creado una vez: cada efecto reproduce un trozo al azar (sin generar buffers nuevos). */
+let noiseBuf: AudioBuffer | null = null;
+function noiseBuffer(a: AudioContext): AudioBuffer {
+  if (noiseBuf && noiseBuf.sampleRate === a.sampleRate) return noiseBuf;
+  noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
 }
 
 function noise(dur: number, vol = 0.4, hp = 800) {
   const a = ac(); if (!a || !master) return;
-  const len = Math.floor(a.sampleRate * dur);
-  const buf = a.createBuffer(1, len, a.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const buf = noiseBuffer(a);
+  const len = Math.min(dur, buf.duration);
+  const t = a.currentTime;
   const src = a.createBufferSource(); src.buffer = buf;
   const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
-  const g = a.createGain(); g.gain.value = vol;
+  // el desvanecimiento lineal que antes se escribía en las muestras ahora lo hace la ganancia
+  const g = a.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.linearRampToValueAtTime(0, t + len);
   src.connect(f); f.connect(g); g.connect(master);
-  src.start();
+  src.onended = () => { src.disconnect(); f.disconnect(); g.disconnect(); };
+  src.start(t, Math.random() * (buf.duration - len), len);
 }
 
 export const Sfx = {

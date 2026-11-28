@@ -48,7 +48,15 @@ export interface Body {
   noCollide?: boolean;
   /** Descubre bloques ocultos al golpearlos con la cabeza (solo Nova). */
   revealsHidden?: boolean;
+  /**
+   * Cara superior (y) de una entidad sólida sobre la que se apoya (la Prensa Meteoro no es un tile).
+   * La pone la entidad en cada paso en que lo sostiene; move() la usa para no perder onGround entre pasos.
+   */
+  supportY?: number;
 }
+
+/** Margen (px) entre los pies y la cara superior de una entidad para seguir apoyado en ella. */
+const SUPPORT_TOL = 2;
 
 export function makeBody(x: number, y: number, w: number, h: number): Body {
   return { x, y, w, h, vx: 0, vy: 0, onGround: false, hitLeft: false, hitRight: false, hitCeil: false };
@@ -92,12 +100,16 @@ export class TileWorld {
     let hit: CeilHit | null = null;
     for (let i = 0; i < steps; i++) {
       this.moveX(b, dx / steps);
+      // Tras chocar con un techo ya no se sube más en este paso (vy = 0), pero el avance horizontal
+      // sigue: rozar un bloque con la cabeza no frena en seco la inercia en el aire.
+      if (b.hitCeil) continue;
       const h = this.moveY(b, dy / steps, cornerCorrection);
       if (h) hit = h;
-      if (b.hitCeil) break;
     }
     // Comprobación de suelo aunque vy sea 0 (para saber si seguimos apoyados).
     if (!b.onGround && b.vy >= 0 && this.groundBelow(b)) b.onGround = true;
+    // Apoyo sobre una entidad sólida (Prensa Meteoro): sigue en el suelo mientras los pies estén en su cara superior
+    if (!b.onGround && b.vy >= 0 && b.supportY !== undefined && Math.abs(b.y + b.h - b.supportY) <= SUPPORT_TOL) b.onGround = true;
     return hit;
   }
 
@@ -121,6 +133,9 @@ export class TileWorld {
 
   private moveY(b: Body, dy: number, corner: number): CeilHit | null {
     if (dy === 0) return null;
+    // move() llama a moveY una vez por sub-paso, así que prevBottom es siempre el de justo antes de ESTE
+    // desplazamiento; y cada sub-paso avanza ≤ LOOP.subpasoMaxTiles (< 1 tile), de modo que los pies no
+    // pueden saltarse la fila de una plataforma de un solo sentido aunque se caiga a velocidad máxima.
     const prevBottom = b.y + b.h;
     b.y += dy;
     const left = Math.floor(b.x / TILE);

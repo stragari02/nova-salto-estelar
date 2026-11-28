@@ -149,7 +149,7 @@ Estadísticas, niveles desbloqueados, retos y mejores tiempos (web: `localStorag
 |---|---|---|
 | Mover | ← → / A D | Cruceta / stick |
 | Agacharse | ↓ / S | Abajo |
-| Saltar | Z / Espacio / ↑ / W | A |
+| Saltar | Z / Espacio (↑ / W solo con la opción «Saltar también con ↑ / W») | A |
 | Correr / disparar | X / Shift | X / B |
 | Pausa | Esc / P | Start |
 | Confirmar en menús | Enter / Z | A |

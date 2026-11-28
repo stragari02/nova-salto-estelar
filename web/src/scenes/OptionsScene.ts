@@ -43,6 +43,7 @@ export class OptionsScene extends Phaser.Scene {
       { label: 'Música', value: () => bar(s().music), change: vol('music') },
       { label: 'Efectos de sonido', value: () => bar(s().sfx), change: vol('sfx') },
       { label: 'Sacudidas de cámara', value: () => (s().shake ? 'Sí' : 'No'), change: () => setSetting('shake', !s().shake), activate: () => setSetting('shake', !s().shake) },
+      { label: 'Saltar también con ↑ / W', value: () => (s().jumpWithUp ? 'Sí' : 'No'), change: () => setSetting('jumpWithUp', !s().jumpWithUp), activate: () => setSetting('jumpWithUp', !s().jumpWithUp) },
       { label: 'Pantalla completa', value: () => (this.scale.isFullscreen ? 'Sí' : 'No'), activate: () => this.scale.toggleFullscreen(), change: () => this.scale.toggleFullscreen() },
     ];
     // Logros globales (backlog P3-21)

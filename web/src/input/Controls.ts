@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { settings } from '../data/settings';
 
 // ------------------------------------------------------------------ estado global de la entrada
 // Se lleva FUERA de las escenas, con eventos del navegador, por dos motivos:
@@ -37,7 +38,8 @@ const KEYS = {
   right: ['ArrowRight', 'KeyD', 'TouchRight'],
   up: ['ArrowUp', 'KeyW', 'TouchUp'],
   down: ['ArrowDown', 'KeyS', 'TouchDown'],
-  jump: ['KeyZ', 'Space', 'ArrowUp', 'KeyW', 'TouchA'],
+  // ↑ / W son solo dirección (mirar, menús); saltan únicamente con la opción «Saltar con ↑ / W» (UP_JUMP)
+  jump: ['KeyZ', 'Space', 'TouchA'],
   run: ['KeyX', 'ShiftLeft', 'ShiftRight', 'TouchB'],
   pause: ['Escape', 'KeyP', 'TouchPause'],
   confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space', 'TouchA'],
@@ -47,9 +49,13 @@ const KEYS = {
   prevWorld: ['KeyQ', 'PageUp'],
   nextWorld: ['KeyE', 'PageDown'],
 };
+/** Teclas que también saltan si el jugador lo activa en Opciones. */
+const UP_JUMP = ['ArrowUp', 'KeyW'];
 type Action = keyof typeof KEYS;
 const isHeld = (a: Action) => KEYS[a].some(c => held.has(c));
 const wasPressed = (a: Action) => KEYS[a].some(c => pressed.has(c));
+const upJumpHeld = () => settings().jumpWithUp && UP_JUMP.some(c => held.has(c));
+const upJumpPressed = () => settings().jumpWithUp && UP_JUMP.some(c => pressed.has(c));
 
 // Mando estándar (W3C "standard mapping"): 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 8 Select/Back · 9 Start
 const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9 };
@@ -58,6 +64,11 @@ const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9 };
  * Abstracción de entrada: teclado + mando + táctil. Las escenas solo leen estos booleanos.
  * Mando: A saltar/aceptar · X o B correr/disparar · B volver (menús) · Start pausa · Select opciones ·
  *        Y tienda (mapa) · LB/RB cambiar de mundo (mapa) · cruceta o stick para moverse.
+ *
+ * Acciones de juego (jump, run…) y de menú (confirm, back…) comparten botones (A, B). Para que el botón
+ * que cierra un menú no actúe también en el juego, al volver a una escena (resume) o al cerrar un menú
+ * dentro de ella se llama a resync(): lo que ya está pulsado deja de contar como pulsación nueva, y
+ * saltar/correr quedan bloqueados hasta que se suelten esos botones.
  */
 export class Controls {
   left = false; right = false; up = false; down = false;
@@ -68,6 +79,8 @@ export class Controls {
 
   private prevPad: boolean[] = [];
   private prevDir = { left: false, right: false, up: false, down: false };
+  /** Tras cerrar un menú: saltar y correr no cuentan hasta soltar los botones que estaban pulsados. */
+  private gameLock = false;
 
   constructor(private scene: Phaser.Scene) {
     installKeyboard();
@@ -75,6 +88,19 @@ export class Controls {
     // el mando también: lo que ya estaba pulsado al entrar no cuenta como pulsación nueva
     const pad = this.pad();
     if (pad) this.prevPad = pad.buttons.map(b => b.pressed);
+    // al volver de una escena superpuesta (Opciones, Logros…) que se cerró con B / Esc
+    const onResume = () => this.resync();
+    scene.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.RESUME, onResume));
+  }
+
+  /** Olvida las pulsaciones pendientes y bloquea saltar/correr hasta soltar lo que esté pulsado. */
+  resync() {
+    pressed.clear();
+    const pad = this.pad();
+    this.prevPad = pad ? pad.buttons.map(b => b.pressed) : [];
+    this.jumpPressed = this.runPressed = this.confirmPressed = this.backPressed = this.pausePressed = false;
+    this.gameLock = true;
   }
 
   private pad(): Phaser.Input.Gamepad.Gamepad | null {
@@ -100,11 +126,11 @@ export class Controls {
     this.right = isHeld('right') || padRight;
     this.up = isHeld('up') || padUp;
     this.down = isHeld('down') || padDown;
-    this.jump = isHeld('jump') || padA;
+    this.jump = isHeld('jump') || upJumpHeld() || padA;
     this.run = isHeld('run') || padRun;
 
     const dirEdge = (now: boolean, before: boolean) => now && !before;
-    this.jumpPressed = wasPressed('jump') || edge(PAD.A);
+    this.jumpPressed = wasPressed('jump') || upJumpPressed() || edge(PAD.A);
     this.runPressed = wasPressed('run') || edge(PAD.X) || edge(PAD.B);
     this.pausePressed = wasPressed('pause') || edge(PAD.START);
     this.confirmPressed = wasPressed('confirm') || edge(PAD.A);
@@ -122,6 +148,12 @@ export class Controls {
     // Si la tecla se soltó dentro del mismo frame, cuenta como mantenida este frame.
     if (this.jumpPressed) this.jump = true;
     if (this.runPressed) this.run = true;
+
+    // Recién cerrado un menú: hasta soltar saltar/correr, no actúan en el juego (B no dispara, A no salta)
+    if (this.gameLock) {
+      if (!this.jump && !this.run) this.gameLock = false;
+      else { this.jump = this.run = this.jumpPressed = this.runPressed = false; }
+    }
 
     this.prevPad = now;
     this.prevDir = { left: padLeft, right: padRight, up: padUp, down: padDown };

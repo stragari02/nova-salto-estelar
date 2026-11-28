@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { PHYS, PLAYER, ANIM } from '../config';
-import { Body, makeBody } from '../physics/TileWorld';
+import { PHYS, PLAYER, ANIM, TILE } from '../config';
+import { Body, makeBody, isSolid, isOneWay } from '../physics/TileWorld';
+import { HUD_EV } from '../scenes/game/HudOverlay';
 import { stepMotor } from '../physics/Mechanics';
 import { Controls } from '../input/Controls';
 import { Sfx } from '../audio/Sfx';
@@ -44,6 +45,8 @@ export class Player {
   /** Control automático (al terminar el nivel) */
   autoWalk = false;
   stompCombo = 0;
+  /** Sombra en el suelo bajo Nova mientras está en el aire (ayuda a calcular dónde aterriza). */
+  private shadow: Phaser.GameObjects.Image;
 
   constructor(private scene: GameScene, x: number, footY: number, power: Power) {
     this.power = power;
@@ -52,6 +55,34 @@ export class Player {
     this.body = makeBody(x - w / 2, footY - h, w, h);
     this.body.revealsHidden = true;
     this.sprite = scene.add.sprite(x, footY, this.texKey('idle')).setOrigin(0.5, 1).setDepth(20);
+    if (!scene.textures.exists('nova-shadow')) {
+      // elipse suave: varias capas concéntricas, más opacas en el centro
+      const g = scene.make.graphics({}, false);
+      for (let i = 0; i < 6; i++) { g.fillStyle(0x07061a, 0.24); g.fillEllipse(24, 6, 48 - i * 7, 12 - i * 1.6); }
+      g.generateTexture('nova-shadow', 48, 12); g.destroy();
+    }
+    this.shadow = scene.add.image(x, footY, 'nova-shadow').setDepth(11).setVisible(false);
+  }
+
+  /** Distancia máxima (tiles) a la que se busca suelo para la sombra. */
+  private static readonly SHADOW_RANGE = 8;
+
+  /** Coloca la sombra sobre el primer suelo bajo los pies; más pequeña y tenue cuanto más alto está Nova. */
+  private updateShadow() {
+    const b = this.body, sh = this.shadow;
+    const show = !b.onGround && !this.dead && !this.grabbed && !this.inWater && this.sprite.visible && this.transformT <= 0;
+    if (!show) { sh.setVisible(false); return; }
+    const w = this.scene.world, feet = b.y + b.h;
+    const tx = Math.floor(this.cx / TILE);
+    const ty0 = Math.max(0, Math.floor(feet / TILE));
+    let gy = -1;
+    for (let ty = ty0; ty < Math.min(w.rows, ty0 + Player.SHADOW_RANGE); ty++) {
+      const t = w.get(tx, ty);
+      if (isSolid(t) || (isOneWay(t) && ty * TILE >= feet - 0.5)) { gy = ty * TILE; break; }
+    }
+    if (gy < 0) { sh.setVisible(false); return; }
+    const k = Phaser.Math.Clamp(1 - (gy - feet) / (TILE * Player.SHADOW_RANGE), 0, 1);   // 1 = a ras de suelo
+    sh.setVisible(true).setPosition(this.cx, gy - 1).setAlpha(0.4 + 0.5 * k).setScale((0.5 + 0.5 * k) * b.w / 26);
   }
 
   get cx() { return this.body.x + this.body.w / 2; }
@@ -89,6 +120,7 @@ export class Player {
       this.ducking = true; this.setHeight(PLAYER.duckH);
     }
     if (animate) this.transformT = 0.7;
+    this.scene.events.emit(HUD_EV.power);
   }
 
   /** Atrapada por un Garfio: congelada e invisible (el Garfio la muestra en su pinza). */
@@ -255,10 +287,12 @@ export class Player {
   syncSprite() {
     this.sprite.setPosition(this.cx, this.bottom + (this.ducking ? 0 : 0));
     this.sprite.setScale(this.sx, this.sy);
+    this.updateShadow();
   }
 
   private updateDead(dt: number) {
     this.deadT += dt;
+    this.shadow.setVisible(false);
     // instante congelado con un temblor, luego sale despedida girando y cae fuera de la pantalla
     let jx = 0;
     if (this.deadT <= 0.45) jx = Math.sin(this.deadT * 90) * 2 * (1 - this.deadT / 0.45);

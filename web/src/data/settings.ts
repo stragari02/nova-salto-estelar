@@ -9,10 +9,12 @@ export interface Settings {
   sfx: number;
   /** Sacudidas de cámara (golpes, jefes…) */
   shake: boolean;
+  /** ↑ / W también saltan (por defecto no: ↑ es solo dirección, para no saltar sin querer). */
+  jumpWithUp: boolean;
 }
 
 const KEY = 'nova-salto-estelar-opciones';
-const DEFAULTS: Settings = { music: 6, sfx: 8, shake: true };
+const DEFAULTS: Settings = { music: 6, sfx: 8, shake: true, jumpWithUp: false };
 let cache: Settings | null = null;
 const listeners: ((s: Settings) => void)[] = [];
 

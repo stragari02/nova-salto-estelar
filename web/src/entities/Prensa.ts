@@ -90,6 +90,8 @@ export class Prensa extends Enemy {
         return;
       }
       pb.y = b.y - pb.h; pb.vy = Math.min(pb.vy, 0); pb.onGround = true;
+      // apoyo continuo: en el siguiente paso TileWorld.move mantiene onGround sin oscilar (ver Body.supportY)
+      pb.supportY = b.y;
       return;
     }
     // por los lados: no se atraviesa

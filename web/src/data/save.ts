@@ -58,7 +58,29 @@ export function setSlot(n: number) {
 }
 /** Lee una ranura sin cambiar a ella (null = vacía). */
 export function peekSlot(n: number): SaveData | null {
-  try { const raw = localStorage.getItem(slotKey(n)); return raw ? (JSON.parse(raw) as SaveData) : null; } catch { return null; }
+  try { return readSave(slotKey(n)); } catch { return null; }
+}
+
+// Copia de seguridad (resiliencia del guardado): antes de escribir una ranura, su contenido anterior
+// (que ya se leyó bien) se copia en «<clave>-bak». Si el guardado principal está dañado, se usa la copia.
+const bakKey = (key: string) => `${key}-bak`;
+
+function parseSave(raw: string | null): SaveData | null {
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw) as SaveData;
+    return d && typeof d === 'object' && d.stats && typeof d.stats === 'object' && d.levels && typeof d.levels === 'object' ? d : null;
+  } catch { return null; }
+}
+
+/** Guardado de una clave, o su copia de seguridad si el principal falta o está dañado (null = vacía). */
+function readSave(key: string): SaveData | null {
+  const raw = localStorage.getItem(key);
+  const main = parseSave(raw);
+  if (main) return main;
+  const bak = parseSave(localStorage.getItem(bakKey(key)));
+  if (bak && raw !== null) console.warn(`[save] «${key}» estaba dañado: se recupera la copia de seguridad`);
+  return bak;
 }
 
 function fresh(): SaveData {
@@ -76,9 +98,8 @@ let cache: SaveData | null = null;
 export function load(): SaveData {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const d = JSON.parse(raw) as SaveData;
+    const d = readSave(KEY);
+    if (d) {
       const f = fresh();
       cache = { ...f, ...d, stats: { ...f.stats, ...d.stats } };
       return cache;
@@ -89,7 +110,13 @@ export function load(): SaveData {
 }
 
 export function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(load())); } catch { /* ignorar */ }
+  try {
+    const data = JSON.stringify(load());
+    // la versión anterior pasa a ser la copia de seguridad, solo si era válida (no se copia un guardado dañado)
+    const prev = localStorage.getItem(KEY);
+    if (prev !== null && prev !== data && parseSave(prev)) localStorage.setItem(bakKey(KEY), prev);
+    localStorage.setItem(KEY, data);
+  } catch { /* ignorar */ }
 }
 
 export function levelRecord(id: string): LevelRecord {
@@ -149,4 +176,8 @@ export function hasUpgrade(id: UpgradeId): boolean {
   return totalFragments() >= u.need;
 }
 
-export function resetSave() { cache = fresh(); persist(); }
+/** Borrar la partida: también su copia de seguridad (si no, un fallo posterior resucitaría la partida borrada). */
+export function resetSave() {
+  cache = fresh();
+  try { localStorage.removeItem(bakKey(KEY)); localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* ignorar */ }
+}

@@ -483,6 +483,7 @@ export class Boss extends Enemy {
     if (this.defeated || this.invuln > 0 || !this.vulnerable) return;
     this.hp--;
     this.invuln = 1.4;
+    this.scene.hitStop(0.07);   // instante congelado: el golpe al jefe se nota
     Sfx.bossHit();
     shake(this.scene.cameras.main, 140, 0.006);
     this.sprite.setTintFill(0xffffff);
