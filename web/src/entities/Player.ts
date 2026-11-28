@@ -214,7 +214,7 @@ export class Player {
     if (this.ducking && b.onGround) dir = 0;
 
     // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo)
-    if (this.power === 2 && c.runPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
+    if (this.power === 2 && c.shootPressed && !this.autoWalk && !this.ducking) this.scene.spawnPlasma(this);
 
     // --- Movimiento, salto, gravedad, colisión y mecánicas del mundo (compartido con el bot de pruebas)
     const ev = stepMotor(this.scene.world, this, { dir, run: running, jumpPressed, jumpDown }, dt, this.scene.mechEnv);

@@ -157,10 +157,11 @@ Estadísticas, niveles desbloqueados, retos y mejores tiempos (web: `localStorag
 |---|---|---|
 | Mover | ← → / A D | Cruceta / stick |
 | Agacharse | ↓ / S | Abajo |
-| Saltar | Z / Espacio (↑ / W solo con la opción «Saltar también con ↑ / W») | A |
-| Correr / disparar | X / Shift | X / B |
+| Saltar | W / ↑ / Espacio | A |
+| Correr | C (mantener) | X / B (mantener) |
+| Disparar plasma (con ECO) | X | X / B (pulsar) |
 | Pausa | Esc / P | Start |
-| Confirmar en menús | Enter / Z | A |
+| Confirmar en menús | Enter / Espacio / Z | A |
 | Volver en menús | Esc / Retroceso | B |
 | Opciones | O | Select / Back |
 | Tienda (mapa) | T | Y |

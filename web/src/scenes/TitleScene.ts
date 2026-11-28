@@ -107,10 +107,10 @@ export class TitleScene extends Phaser.Scene {
     panel(this, x, y, w, 270);
     txt(this, x + 20, y + 14, 'TUTORIAL RÁPIDO', 20, '#ffc21f');
     const lines = [
-      '← →   Moverse',
-      'Z / Espacio   Saltar (mantén = más alto)',
-      'X / Shift   Correr · Disparar plasma',
-      '↓   Agacharse (potenciada)',
+      'A D / ← →   Moverse',
+      'W / ↑ / Espacio   Saltar (mantén: alto)',
+      'C   Correr      X   Disparar plasma',
+      'S / ↓   Agacharse (potenciada)',
       'Esc / P   Pausa',
       '',
       '• Pisa a Chatarrín y a Blindo.',

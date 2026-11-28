@@ -188,7 +188,7 @@ export class GameScene extends Phaser.Scene {
     this.showBanner();
     this.hintQueue = []; this.hintBusy = false; this.hintScanT = 0;
     // primera pista: correr (tras el cartel del nivel)
-    this.time.delayedCall(1900, () => this.hint('correr', 'Mantén X o Shift (botón B) para correr: saltarás más lejos'));
+    this.time.delayedCall(1900, () => this.hint('correr', 'Mantén C (botón B) para correr: saltarás más lejos'));
     Music.play(trackForTheme(this.level.theme));
     // al volver del menú de Opciones (abierto desde la pausa) la música sigue baja
     const onResume = () => { if (this.state === 'paused') Music.duck(true); };
@@ -742,6 +742,7 @@ export class GameScene extends Phaser.Scene {
         // Las pulsaciones ("recién pulsado") solo cuentan en el primer sub-paso.
         this.controls.jumpPressed = false;
         this.controls.runPressed = false;
+        this.controls.shootPressed = false;
       }
       const prevBottom = p.bottom;
       this.mechEnv.time += h;

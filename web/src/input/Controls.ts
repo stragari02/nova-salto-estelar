@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { settings } from '../data/settings';
 
 // ------------------------------------------------------------------ estado global de la entrada
 // Se lleva FUERA de las escenas, con eventos del navegador, por dos motivos:
@@ -33,14 +32,16 @@ function installKeyboard() {
 export function virtualDown(code: string) { if (!held.has(code)) pressed.add(code); held.add(code); }
 export function virtualUp(code: string) { held.delete(code); }
 
+// Teclado: A / ← izquierda · D / → derecha · W / ↑ / Espacio saltar · S / ↓ agacharse · C correr · X disparar.
+// (↑ / W son también «arriba» en los menús y el mapa.) Táctil: A salta, B corre y dispara.
 const KEYS = {
   left: ['ArrowLeft', 'KeyA', 'TouchLeft'],
   right: ['ArrowRight', 'KeyD', 'TouchRight'],
   up: ['ArrowUp', 'KeyW', 'TouchUp'],
   down: ['ArrowDown', 'KeyS', 'TouchDown'],
-  // ↑ / W son solo dirección (mirar, menús); saltan únicamente con la opción «Saltar con ↑ / W» (UP_JUMP)
-  jump: ['KeyZ', 'Space', 'TouchA'],
-  run: ['KeyX', 'ShiftLeft', 'ShiftRight', 'TouchB'],
+  jump: ['KeyW', 'ArrowUp', 'Space', 'TouchA'],
+  run: ['KeyC', 'TouchB'],
+  shoot: ['KeyX', 'TouchB'],
   pause: ['Escape', 'KeyP', 'TouchPause'],
   confirm: ['Enter', 'NumpadEnter', 'KeyZ', 'Space', 'TouchA'],
   back: ['Escape', 'Backspace', 'TouchPause'],
@@ -49,13 +50,9 @@ const KEYS = {
   prevWorld: ['KeyQ', 'PageUp'],
   nextWorld: ['KeyE', 'PageDown'],
 };
-/** Teclas que también saltan si el jugador lo activa en Opciones. */
-const UP_JUMP = ['ArrowUp', 'KeyW'];
 type Action = keyof typeof KEYS;
 const isHeld = (a: Action) => KEYS[a].some(c => held.has(c));
 const wasPressed = (a: Action) => KEYS[a].some(c => pressed.has(c));
-const upJumpHeld = () => settings().jumpWithUp && UP_JUMP.some(c => held.has(c));
-const upJumpPressed = () => settings().jumpWithUp && UP_JUMP.some(c => pressed.has(c));
 
 // Mando estándar (W3C "standard mapping"): 0 A · 1 B · 2 X · 3 Y · 4 LB · 5 RB · 8 Select/Back · 9 Start
 const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, SELECT: 8, START: 9 };
@@ -65,7 +62,7 @@ const STICK_VERT_RATIO = 0.75;
 
 /**
  * Abstracción de entrada: teclado + mando + táctil. Las escenas solo leen estos booleanos.
- * Mando: A saltar/aceptar · X o B correr/disparar · B volver (menús) · Start pausa · Select opciones ·
+ * Mando: A saltar/aceptar · X o B correr (mantener) y disparar (pulsar) · B volver (menús) · Start pausa · Select opciones ·
  *        Y tienda (mapa) · LB/RB cambiar de mundo (mapa) · cruceta o stick para moverse.
  *
  * Acciones de juego (jump, run…) y de menú (confirm, back…) comparten botones (A, B). Para que el botón
@@ -76,6 +73,8 @@ const STICK_VERT_RATIO = 0.75;
 export class Controls {
   left = false; right = false; up = false; down = false;
   jump = false; run = false;
+  /** Disparar plasma (con ECO): una pulsación = un disparo. */
+  shootPressed = false;
   jumpPressed = false; runPressed = false; pausePressed = false; confirmPressed = false; backPressed = false;
   leftPressed = false; rightPressed = false; upPressed = false; downPressed = false;
   optionsPressed = false; shopPressed = false; prevWorldPressed = false; nextWorldPressed = false;
@@ -102,7 +101,7 @@ export class Controls {
     pressed.clear();
     const pad = this.pad();
     this.prevPad = pad ? pad.buttons.map(b => b.pressed) : [];
-    this.jumpPressed = this.runPressed = this.confirmPressed = this.backPressed = this.pausePressed = false;
+    this.jumpPressed = this.runPressed = this.shootPressed = this.confirmPressed = this.backPressed = this.pausePressed = false;
     this.gameLock = true;
   }
 
@@ -132,12 +131,13 @@ export class Controls {
     this.right = isHeld('right') || padRight;
     this.up = isHeld('up') || padUp;
     this.down = isHeld('down') || padDown;
-    this.jump = isHeld('jump') || upJumpHeld() || padA;
+    this.jump = isHeld('jump') || padA;
     this.run = isHeld('run') || padRun;
 
     const dirEdge = (now: boolean, before: boolean) => now && !before;
-    this.jumpPressed = wasPressed('jump') || upJumpPressed() || edge(PAD.A);
+    this.jumpPressed = wasPressed('jump') || edge(PAD.A);
     this.runPressed = wasPressed('run') || edge(PAD.X) || edge(PAD.B);
+    this.shootPressed = wasPressed('shoot') || edge(PAD.X) || edge(PAD.B);
     this.pausePressed = wasPressed('pause') || edge(PAD.START);
     this.confirmPressed = wasPressed('confirm') || edge(PAD.A);
     this.backPressed = wasPressed('back') || edge(PAD.B);
@@ -157,8 +157,8 @@ export class Controls {
 
     // Recién cerrado un menú: hasta soltar saltar/correr, no actúan en el juego (B no dispara, A no salta)
     if (this.gameLock) {
-      if (!this.jump && !this.run) this.gameLock = false;
-      else { this.jump = this.run = this.jumpPressed = this.runPressed = false; }
+      if (!this.jump && !this.run && !isHeld('shoot')) this.gameLock = false;
+      else { this.jump = this.run = this.jumpPressed = this.runPressed = this.shootPressed = false; }
     }
 
     this.prevPad = now;
