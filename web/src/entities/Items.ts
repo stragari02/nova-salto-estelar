@@ -132,6 +132,9 @@ export class Eco {
   get visible() { return this.shown; }
 }
 
+/** Ritmo del plasma respecto al diseño original (igual que el de Nova desde 2026-11-29). */
+const PLASMA_K = 1.15;
+
 /**
  * Bola de plasma de Nova. Se reutiliza: al quitarla de la lista de disparos vuelve a la reserva de la escena
  * (Plasma.take la saca de ahí o crea una nueva), así disparar no crea ni destruye sprites.
@@ -157,7 +160,7 @@ export class Plasma {
 
   private reset(x: number, y: number, dir: number, vy0: number) {
     const b = this.body;
-    b.x = x - 6; b.y = y - 6; b.vx = 0; b.vy = vy0;
+    b.x = x - 6; b.y = y - 6; b.vx = 0; b.vy = vy0 * PLASMA_K;
     b.onGround = b.hitLeft = b.hitRight = b.hitCeil = false;
     this.dir = dir; this.life = 2.5; this.removed = false;
     this.sprite.setPosition(x, y).setRotation(0).setVisible(true);
@@ -168,10 +171,12 @@ export class Plasma {
 
   update(dt: number) {
     const b = this.body;
-    b.vx = this.dir * 430;
-    b.vy = Math.min(b.vy + 1700 * dt, 600);
+    // misma trayectoria de siempre, recorrida un 15 % más rápido (como Nova, ver shared/fisica.json):
+    // así el disparo sigue adelantándose a Nova aunque corra a toda velocidad
+    b.vx = this.dir * 430 * PLASMA_K;
+    b.vy = Math.min(b.vy + 1700 * PLASMA_K * PLASMA_K * dt, 600 * PLASMA_K);
     this.scene.world.move(b, dt);
-    if (b.onGround) b.vy = -340;
+    if (b.onGround) b.vy = -340 * PLASMA_K;
     this.life -= dt;
     if (b.hitLeft || b.hitRight || b.hitCeil || this.life <= 0 || !this.scene.isOnScreen(b.x, 64)) this.explode();
     this.sprite.setPosition(b.x + 6, b.y + 6).setRotation(this.sprite.rotation + dt * 20 * this.dir);

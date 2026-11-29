@@ -52,6 +52,8 @@ const CARDS = ['star', 'planet', 'rocket'];
 const FINAL_LEVEL = '8-C';
 /** Campo de fuerza: duración (s); el radio de la burbuja está en CollisionSystem. */
 const SHIELD_TIME = 5;
+/** Opacidad de la burbuja del campo de fuerza (más transparente: se ve mejor a Nova y lo que hay detrás). */
+const SHIELD_ALPHA = 0.65;
 /** Imán de astrocitos: radio de atracción (px) y tiles que se revisan alrededor de Nova. */
 const MAGNET_R = TILE * 3;
 const MAGNET_SCAN = 5;
@@ -621,7 +623,7 @@ export class GameScene extends Phaser.Scene {
     this.shieldT = secs; this.shieldMax = secs;
     Sfx.shield();
     const s = this.shieldSprite;
-    s.setVisible(true).setScale(0.2).setAlpha(1);
+    s.setVisible(true).setScale(0.2).setAlpha(SHIELD_ALPHA);
     this.tweens.add({ targets: s, scale: 1, duration: 200, ease: 'Back.out' });
   }
 

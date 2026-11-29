@@ -1,5 +1,5 @@
 {
-  "_info": "ESTÁNDAR DE MOVIMIENTO de NOVA (aprobado 2026-11-21; revisión de control 2026-11-27: decelAir 300→800, salto corto, anticipación de cámara 2,5→6,5, cámara vertical). Fuente única para la versión web y la nativa. Unidades: píxeles y segundos (1 tile = 32 px). No cambiar sin revisar la sensación de juego en ambas versiones. Detalles en docs/GDD.md §1.2.",
+  "_info": "ESTÁNDAR DE MOVIMIENTO de NOVA (aprobado 2026-11-21; revisión de control 2026-11-27: decelAir 300→800, salto corto, anticipación de cámara 2,5→6,5, cámara vertical; revisión de ritmo 2026-11-29: Nova un 15 % más rápida con las mismas trayectorias — velocidades ×1,15, aceleraciones y gravedad ×1,3225, tiempos del medidor P ÷1,15; ventanas de coyote y buffer sin cambios). Fuente única para la versión web y la nativa. Unidades: píxeles y segundos (1 tile = 32 px). No cambiar sin revisar la sensación de juego en ambas versiones. Detalles en docs/GDD.md §1.2.",
   "version": 1,
 
   "bucle": {
@@ -9,51 +9,51 @@
   },
 
   "movimiento": {
-    "gravityRise": 1500,
-    "gravityFall": 2700,
-    "apexThreshold": 70,
+    "gravityRise": 1984,
+    "gravityFall": 3571,
+    "apexThreshold": 80.5,
     "apexGravityMul": 0.55,
-    "maxFall": 760,
+    "maxFall": 874,
 
-    "walkMax": 210,
-    "runMax": 330,
-    "pSpeedMax": 400,
-    "accelGround": 950,
-    "accelRun": 1150,
-    "accelAir": 820,
-    "decelGround": 1100,
-    "skidDecel": 2400,
-    "decelAir": 800,
+    "walkMax": 241.5,
+    "runMax": 379.5,
+    "pSpeedMax": 460,
+    "accelGround": 1256,
+    "accelRun": 1521,
+    "accelAir": 1084,
+    "decelGround": 1455,
+    "skidDecel": 3174,
+    "decelAir": 1058,
 
-    "jumpVel": 640,
-    "jumpVelRunBonus": 70,
-    "jumpVelPBonus": 40,
+    "jumpVel": 736,
+    "jumpVelRunBonus": 80.5,
+    "jumpVelPBonus": 46,
     "jumpCutMul": 0.45,
-    "jumpCutMinVel": 180,
-    "stompBounce": 430,
-    "stompBounceHeld": 640,
+    "jumpCutMinVel": 207,
+    "stompBounce": 494.5,
+    "stompBounceHeld": 736,
 
     "coyoteTime": 0.09,
     "jumpBuffer": 0.12,
     "cornerCorrection": 10,
 
-    "pMeterFill": 1.1,
-    "pMeterDrain": 0.8,
+    "pMeterFill": 0.957,
+    "pMeterDrain": 0.696,
     "pMeterAirKeep": 0.85
   },
 
   "rebote": {
-    "_info": "Cristal de rebote (nivel 1-2+): velocidad de salida en px/s. Mantener el salto = rebote alto.",
-    "cristal": 860,
-    "cristalMantenido": 980
+    "_info": "Cristal de rebote (nivel 1-2+): velocidad de salida en px/s. Mantener el salto = rebote alto. Escalado ×1,15 con el resto del movimiento (2026-11-29).",
+    "cristal": 989,
+    "cristalMantenido": 1127
   },
 
   "mecanicas": {
     "_info": "Mecánicas propias de cada mundo (no cambian el estándar de movimiento fuera de ellas). Velocidades en px/s, tiempos en s.",
     "hielo": { "accelMul": 0.35, "decelMul": 0.12, "skidMul": 0.3 },
-    "agua": { "gravedad": 420, "caidaMax": 120, "velMax": 140, "accelMul": 0.6, "brazada": 250, "saltoSalida": 600 },
-    "arena": { "hundir": 34, "velMax": 60, "salto": 430 },
-    "geiser": { "ciclo": 3.2, "aviso": 0.7, "erupcion": 0.6, "impulso": 920 },
+    "agua": { "gravedad": 420, "caidaMax": 120, "velMax": 140, "accelMul": 0.6, "brazada": 250, "saltoSalida": 690 },
+    "arena": { "hundir": 34, "velMax": 60, "salto": 494.5 },
+    "geiser": { "ciclo": 3.2, "aviso": 0.7, "erupcion": 0.6, "impulso": 1058 },
     "nube": { "aguante": 0.6, "vuelve": 3 },
     "derrumbe": { "aguante": 0.45, "vuelve": 4 },
     "cinta": { "velocidad": 80 }

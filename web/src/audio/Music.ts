@@ -2,8 +2,11 @@
 //
 // Cada pista se define por su tonalidad, escala, progresión de acordes, tempo e instrumentos.
 // La melodía se compone una sola vez a partir de una semilla (siempre suena igual):
-// dos motivos de 2 compases (A y B) que siguen los acordes, con cadencia al final de cada frase.
-// Forma: 8 compases en bucle  A A' B B'.
+// tres motivos de 2 compases (A, B y C) que siguen los acordes, con cadencia al final de cada frase.
+// Forma: 16 compases en bucle (≈ 25-30 s):  A A' B B'  ·  A* A*' C C'
+//   la segunda mitad varía para que el bucle no canse: A* es A con adornos (notas de paso en
+//   semicorcheas), C es un motivo nuevo, el bajo se mueve más, la batería se anima y, en el último
+//   tramo, entra un arpegio aunque la pista no lo tenga.
 // Un planificador mira ~150 ms hacia delante y programa las notas en el reloj del AudioContext.
 import { ac, musicOut } from './Sfx';
 
@@ -32,22 +35,23 @@ const MIXO = [0, 2, 4, 5, 7, 9, 10], LYDIAN = [0, 2, 4, 6, 7, 9, 11];
 const PHRYG_DOM = [0, 1, 4, 5, 7, 8, 10], HARM_MINOR = [0, 2, 3, 5, 7, 8, 11];
 
 /** Pistas: título, mapa, una por temática de mundo / tipo de reto, y jefe. */
+// Tempos revisados 2026-11-29 (≈ +15 %): las pistas de nivel sonaban lentas para el ritmo del juego.
 export const TRACKS: Record<string, TrackDef> = {
-  title:     { bpm: 116, root: 60, scale: MAJOR,      prog: [0, 5, 3, 4], lead: 'square',   bass: 'triangle', drums: 2, seed: 11, arp: true },
-  map:       { bpm: 92,  root: 53, scale: MAJOR,      prog: [0, 3, 5, 4], lead: 'triangle', bass: 'triangle', drums: 1, seed: 21, arp: true, density: 0.55 },
-  pradera:   { bpm: 126, root: 62, scale: MAJOR,      prog: [0, 4, 5, 3], lead: 'square',   bass: 'triangle', drums: 2, seed: 31 },
-  desierto:  { bpm: 108, root: 52, scale: PHRYG_DOM,  prog: [0, 1, 0, 6], lead: 'square',   bass: 'triangle', drums: 2, seed: 41 },
-  oceano:    { bpm: 88,  root: 51, scale: LYDIAN,     prog: [0, 1, 0, 4], lead: 'triangle', bass: 'sine',     drums: 1, seed: 51, arp: true, pad: true, density: 0.5 },
-  gigante:   { bpm: 112, root: 57, scale: MINOR,      prog: [0, 5, 6, 4], lead: 'square',   bass: 'square',   drums: 2, seed: 61 },
-  cielo:     { bpm: 132, root: 55, scale: MAJOR,      prog: [0, 3, 4, 5], lead: 'square',   bass: 'triangle', drums: 2, seed: 71, arp: true },
-  hielo:     { bpm: 96,  root: 52, scale: MINOR,      prog: [0, 5, 2, 6], lead: 'triangle', bass: 'triangle', drums: 1, seed: 81, pad: true, arp: true, density: 0.5 },
-  jungla:    { bpm: 124, root: 48, scale: MIXO,       prog: [0, 6, 3, 0], lead: 'square',   bass: 'triangle', drums: 3, seed: 91 },
-  nucleo:    { bpm: 140, root: 54, scale: HARM_MINOR, prog: [0, 5, 3, 4], lead: 'square',   bass: 'square',   drums: 3, seed: 101 },
-  fortaleza: { bpm: 134, root: 50, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 111 },
-  castillo:  { bpm: 144, root: 49, scale: HARM_MINOR, prog: [0, 5, 1, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 121, arp: true },
-  nave:      { bpm: 138, root: 58, scale: DORIAN,     prog: [0, 6, 3, 4], lead: 'square',   bass: 'square',   drums: 3, seed: 131, arp: true },
-  ending:    { bpm: 84,  root: 55, scale: LYDIAN,     prog: [0, 3, 5, 4], lead: 'triangle', bass: 'triangle', drums: 1, seed: 151, arp: true, pad: true, density: 0.6 },
-  boss:      { bpm: 158, root: 52, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'square',   bass: 'sawtooth', drums: 3, seed: 141, arp: true, density: 0.8 },
+  title:     { bpm: 128, root: 60, scale: MAJOR,      prog: [0, 5, 3, 4], lead: 'square',   bass: 'triangle', drums: 2, seed: 11, arp: true },
+  map:       { bpm: 106, root: 53, scale: MAJOR,      prog: [0, 3, 5, 4], lead: 'triangle', bass: 'triangle', drums: 1, seed: 21, arp: true, density: 0.6 },
+  pradera:   { bpm: 146, root: 62, scale: MAJOR,      prog: [0, 4, 5, 3], lead: 'square',   bass: 'triangle', drums: 2, seed: 31, density: 0.75 },
+  desierto:  { bpm: 126, root: 52, scale: PHRYG_DOM,  prog: [0, 1, 0, 6], lead: 'square',   bass: 'triangle', drums: 2, seed: 41, density: 0.75 },
+  oceano:    { bpm: 104, root: 51, scale: LYDIAN,     prog: [0, 1, 0, 4], lead: 'triangle', bass: 'sine',     drums: 1, seed: 51, arp: true, pad: true, density: 0.55 },
+  gigante:   { bpm: 130, root: 57, scale: MINOR,      prog: [0, 5, 6, 4], lead: 'square',   bass: 'square',   drums: 2, seed: 61, density: 0.75 },
+  cielo:     { bpm: 150, root: 55, scale: MAJOR,      prog: [0, 3, 4, 5], lead: 'square',   bass: 'triangle', drums: 2, seed: 71, arp: true },
+  hielo:     { bpm: 112, root: 52, scale: MINOR,      prog: [0, 5, 2, 6], lead: 'triangle', bass: 'triangle', drums: 1, seed: 81, pad: true, arp: true, density: 0.55 },
+  jungla:    { bpm: 142, root: 48, scale: MIXO,       prog: [0, 6, 3, 0], lead: 'square',   bass: 'triangle', drums: 3, seed: 91 },
+  nucleo:    { bpm: 156, root: 54, scale: HARM_MINOR, prog: [0, 5, 3, 4], lead: 'square',   bass: 'square',   drums: 3, seed: 101 },
+  fortaleza: { bpm: 150, root: 50, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 111 },
+  castillo:  { bpm: 160, root: 49, scale: HARM_MINOR, prog: [0, 5, 1, 4], lead: 'sawtooth', bass: 'square',   drums: 3, seed: 121, arp: true },
+  nave:      { bpm: 156, root: 58, scale: DORIAN,     prog: [0, 6, 3, 4], lead: 'square',   bass: 'square',   drums: 3, seed: 131, arp: true },
+  ending:    { bpm: 92,  root: 55, scale: LYDIAN,     prog: [0, 3, 5, 4], lead: 'triangle', bass: 'triangle', drums: 1, seed: 151, arp: true, pad: true, density: 0.6 },
+  boss:      { bpm: 168, root: 52, scale: HARM_MINOR, prog: [0, 0, 5, 4], lead: 'square',   bass: 'sawtooth', drums: 3, seed: 141, arp: true, density: 0.8 },
 };
 
 /** Pista para un nivel: la de su temática (fortalezas, castillos y naves tienen la suya). */
@@ -55,7 +59,7 @@ export function trackForTheme(theme: string | undefined) { return theme && TRACK
 
 // ------------------------------------------------------------------ composición
 interface Step { lead?: [number, number]; bass?: [number, number]; arp?: number; pad?: number[]; kick?: boolean; snare?: boolean; hat?: number }
-const STEPS = 16, BARS = 8;
+const STEPS = 16, BARS = 16;
 
 function rng(seed: number) {
   let s = seed >>> 0 || 1;
@@ -80,6 +84,21 @@ function motif(r: () => number, density: number): [number, number, number][] {
   return out;
 }
 
+/**
+ * Variación de un motivo: algunas notas largas se parten en dos semicorcheas, la segunda un paso hacia la
+ * nota siguiente (nota de paso). La melodía es la misma, pero suena más viva.
+ */
+function ornament(m: [number, number, number][], r: () => number): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  m.forEach(([s, len, deg], i) => {
+    const next = m[i + 1]?.[2] ?? deg;
+    if (len >= 2 && next !== deg && r() < 0.5) {
+      out.push([s, 1, deg], [s + 1, len - 1, deg + Math.sign(next - deg)]);
+    } else out.push([s, len, deg]);
+  });
+  return out;
+}
+
 function compose(d: TrackDef): Step[] {
   const r = rng(d.seed);
   const steps: Step[] = Array.from({ length: STEPS * BARS }, () => ({}));
@@ -88,10 +107,14 @@ function compose(d: TrackDef): Step[] {
   const note = (base: number, deg: number) => base + d.scale[((deg % 7) + 7) % 7] + 12 * Math.floor(deg / 7);
   const density = d.density ?? 0.7;
   const A = motif(r, density), B = motif(r, density);
+  // segunda mitad del bucle: A con adornos y un tercer motivo, algo más denso
+  const A2 = ornament(A, r), C = motif(r, Math.min(0.9, density + 0.1));
+  const sections = [A, B, A2, C];
 
   for (let bar = 0; bar < BARS; bar++) {
     const chord = d.prog[bar % 4];
-    const m = bar < 4 ? A : B;
+    const m = sections[bar >> 2];
+    const second = bar >= BARS / 2;   // segunda mitad: variación
     const half = bar % 2;             // primer o segundo compás del motivo
     const cadence = bar % 4 === 3;    // fin de frase
     const o = bar * STEPS;
@@ -103,23 +126,33 @@ function compose(d: TrackDef): Step[] {
       steps[o + local].lead = [note(lead, chord + deg), len];
     }
     if (cadence) steps[o + 8].lead = [note(lead, chord + (bar === BARS - 1 ? 0 : 4)), 8];
-    // bajo
+    // bajo (en la segunda mitad, más movido)
     const root = note(bass, chord), fifth = note(bass, chord + 4);
     if (d.drums >= 3) for (let s = 0; s < 16; s += 2) steps[o + s].bass = [s % 4 === 0 ? root : root + 12, 2];
+    else if (d.drums === 2 && second) for (let s = 0; s < 16; s += 2) steps[o + s].bass = [[root, root + 12, fifth, root + 12][(s / 2) % 4], 2];
     else if (d.drums === 2) { steps[o].bass = [root, 4]; steps[o + 6].bass = [root, 2]; steps[o + 8].bass = [fifth, 4]; steps[o + 12].bass = [root + 12, 2]; steps[o + 14].bass = [fifth, 2]; }
+    else if (second) { steps[o].bass = [root, 4]; steps[o + 4].bass = [fifth, 4]; steps[o + 8].bass = [root, 4]; steps[o + 12].bass = [fifth, 4]; }
     else { steps[o].bass = [root, 8]; steps[o + 8].bass = [fifth, 8]; }
-    // arpegio y colchón
+    // arpegio (también en el último tramo de las pistas con batería que no lo llevan) y colchón
     const triad = [note(arpBase, chord), note(arpBase, chord + 2), note(arpBase, chord + 4), note(arpBase, chord + 7)];
-    if (d.arp) for (let s = 0; s < 16; s++) steps[o + s].arp = triad[[0, 1, 2, 3, 2, 1][s % 6]];
+    const arpHere = d.arp || (d.drums >= 2 && bar >= BARS - 4);
+    if (arpHere) for (let s = 0; s < 16; s++) steps[o + s].arp = triad[[0, 1, 2, 3, 2, 1][s % 6]];
     if (d.pad) steps[o].pad = triad.slice(0, 3);
-    // batería
+    // batería (en la segunda mitad, con más charles y algún golpe extra)
     for (let s = 0; s < 16; s++) {
       const st = steps[o + s];
-      if (d.drums === 1) { if (s === 0) st.kick = true; if (s % 4 === 2) st.hat = 0.5; }
-      if (d.drums === 2) { if (s === 0 || s === 8 || s === 10) st.kick = true; if (s === 4 || s === 12) st.snare = true; if (s % 2 === 0) st.hat = s % 4 === 2 ? 1 : 0.6; }
+      if (d.drums === 1) { if (s === 0) st.kick = true; if (s % 4 === 2) st.hat = 0.5; if (second && s % 4 === 0 && s) st.hat = 0.35; }
+      if (d.drums === 2) {
+        if (s === 0 || s === 8 || s === 10) st.kick = true;
+        if (s === 4 || s === 12) st.snare = true;
+        if (s % 2 === 0) st.hat = s % 4 === 2 ? 1 : 0.6;
+        else if (second) st.hat = 0.35;
+        if (second && s === 14) st.kick = true;
+      }
       if (d.drums === 3) { if (s % 4 === 0 || s === 14) st.kick = true; if (s === 4 || s === 12) st.snare = true; st.hat = s % 2 === 0 ? 1 : 0.5; }
     }
-    if (bar === BARS - 1 && d.drums >= 2) { steps[o + 14].snare = true; steps[o + 15].snare = true; }
+    // redobles al final de cada mitad
+    if ((bar === BARS / 2 - 1 || bar === BARS - 1) && d.drums >= 2) { steps[o + 14].snare = true; steps[o + 15].snare = true; }
   }
   return steps;
 }

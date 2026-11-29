@@ -59,10 +59,11 @@ y solo tras probar la sensación de juego.
 | Paso de tiempo | `dt` variable por frame, limitado | máx. 1/30 s |
 | Sub-pasos de física | cada frame se divide en pasos iguales de como máximo 1/120 s (las pulsaciones solo cuentan en el primero) | ≤ 1/120 s |
 | Colisión sin túneles | sub-pasos de movimiento, eje X y luego Y | ≤ 0,4 tile por sub-paso |
-| Inercia | aceleración / desaceleración, no velocidad instantánea | caminar 210, correr 330, impulso P 400 px/s |
-| Derrape | desaceleración fuerte al invertir dirección + polvo | 2400 px/s² |
-| Salto variable | gravedad menor mientras se mantiene el botón; al soltarlo subiendo, la velocidad se recorta (salto corto). No afecta a géiseres, cristales ni pisotones | subir 1500 / caer 2700 px/s²; recorte ×0,45 si sube a más de 180 px/s (toque de 1 frame ≈ 0,75 tiles, mantenido ≈ 4,25) |
-| Control en el aire | soltar la dirección frena con firmeza | 800 px/s² (de 210 px/s a 0 en ≈ 0,27 s) |
+| Ritmo de Nova (2026-11-29) | todo su movimiento va un 15 % más rápido con las mismas trayectorias: velocidades ×1,15, aceleraciones y gravedad ×1,3225, tiempos del medidor P ÷1,15 (coyote y buffer sin cambios). Mismas alturas y distancias de salto; los niveles no cambian | salto mantenido: 4,25 tiles en 0,68 s en el aire |
+| Inercia | aceleración / desaceleración, no velocidad instantánea | caminar 241, correr 380, impulso P 460 px/s |
+| Derrape | desaceleración fuerte al invertir dirección + polvo | 3174 px/s² |
+| Salto variable | gravedad menor mientras se mantiene el botón; al soltarlo subiendo, la velocidad se recorta (salto corto). No afecta a géiseres, cristales ni pisotones | subir 1984 / caer 3571 px/s²; recorte ×0,45 si sube a más de 207 px/s (toque de 1 frame ≈ 0,75 tiles, mantenido ≈ 4,25) |
+| Control en el aire | soltar la dirección frena con firmeza | 1058 px/s² (de caminar a parado en ≈ 0,23 s) |
 | Flotación en el punto alto | gravedad ×0,55 si \|vy\| < 70 con el botón mantenido | — |
 | Salto más alto corriendo | bonus proporcional a la velocidad, extra con P lleno | +70 / +40 px/s |
 | Coyote time | se puede saltar poco después de dejar el borde | 0,09 s |
@@ -128,7 +129,9 @@ Chiptune generado en tiempo real (sin archivos). Una pista por pantalla y temát
 título, mapa, cada mundo (pradera, desierto, océano, gigante, cielo, hielo, jungla, núcleo),
 fortaleza, castillo, nave y **jefe** (suena al despertar; se apaga al derrotarlo).
 Cada pista: tonalidad, escala, 4 acordes, tempo e instrumentos; la melodía se compone una vez con una semilla
-(forma A A' B B' de 8 compases en bucle). Se baja durante la pausa y se corta al morir o al cruzar el portal.
+(forma de 16 compases en bucle, A A' B B' · A* A*' C C': la segunda mitad lleva adornos en la melodía, un
+tercer motivo, bajo y batería más movidos y un arpegio al final, para que el bucle de ≈ 25-40 s no canse).
+Tempos de nivel entre 104 y 160 BPM (jefe 168). Se baja durante la pausa y se corta al morir o al cruzar el portal.
 
 ### 1.4 Retos por nivel
 Obligatorios (cuentan para el progreso):

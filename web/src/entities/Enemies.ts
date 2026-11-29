@@ -251,7 +251,7 @@ export class Blindo extends Enemy {
         break;
       case 'spin': {
         const prevDir = this.dir;
-        this.walk(dt, 430);
+        this.walk(dt, 495);   // más rápida que Nova a toda velocidad (460): no la alcanza su propia cápsula
         if (this.removed) return;
         if (this.dir !== prevDir) {
           // rebota en la pared: si es un bloque, lo golpea

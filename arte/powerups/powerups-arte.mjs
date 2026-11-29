@@ -203,11 +203,12 @@ export function campo({ R = 60, frame = 0, fin = false } = {}) {
     if (d > R + hex) continue;
     const lit = (i * 3 + j * 5 + frame * 7) % 11 === 0;
     const edge = d > R * 0.7;
-    cells += hexagon(x, y, hex * 0.92, lit ? P.campoLuz : P.campo, lit ? 0.45 : edge ? 0.16 : 0.06, P.campoLuz, lit ? 2.2 : 1.2);
+    // líneas de conexión finas (revisión 2026-11-29: 1,2 → 0,7 px; celdas encendidas 2,2 → 1,4 px)
+    cells += hexagon(x, y, hex * 0.92, lit ? P.campoLuz : P.campo, lit ? 0.45 : edge ? 0.16 : 0.06, P.campoLuz, lit ? 1.4 : 0.7);
   }
   o += `<g clip-path="url(#${id})" opacity="${fin ? 0.45 : 1}">${cells}</g>`;
-  o += circ(0, cy, R, 'none', P.campoBorde, 3.5, `opacity="${fin ? 0.5 : 0.9}"`);
-  o += circ(0, cy, R - 3, 'none', P.campoLuz, 1.5, 'opacity="0.8"');
+  o += circ(0, cy, R, 'none', P.campoBorde, 2.5, `opacity="${fin ? 0.5 : 0.9}"`);
+  o += circ(0, cy, R - 2.5, 'none', P.campoLuz, 1, 'opacity="0.8"');
   o += ell(-R * 0.35, cy - R * 0.5, R * 0.28, R * 0.12, '#ffffff', null, 0, `opacity="${fin ? 0.15 : 0.35}" transform="rotate(-30 ${f(-R * 0.35)} ${f(cy - R * 0.5)})"`);
   return { svg: o, top: cy - R };
 }
