@@ -174,8 +174,8 @@ export function ecoX2({ estado = 'flota', frame = 0 } = {}) {
 }
 
 /**
- * ECO ×3 (PROPUESTA, pendiente de aprobación): el tercer ECO, dibujado a partir de la imagen de referencia del
- * robot (2026-11-29). Lo que la define:
+ * ECO ×3 (aprobado 2026-11-29, en el juego como eco3-*): el tercer ECO, dibujado a partir de la imagen de
+ * referencia del robot. Lo que lo define:
  *  · cúpula única negra muy brillante (cabeza y cuerpo en una pieza), algo inclinada hacia delante, con un
  *    gran reflejo arriba y una luz roja cuadrada en lo alto;
  *  · visor oscuro abajo-delante con dos ojos-rendija cian inclinados hacia el centro (mirada decidida);

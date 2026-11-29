@@ -93,7 +93,7 @@ export class HudOverlay {
     const ic = this.pwIcon;
     ic.setVisible(pw > 0);
     if (pw > 0) {
-      ic.setTexture(pw === 1 ? 'pu-crystal-0' : pw === 2 ? 'eco-0' : 'eco2-0');
+      ic.setTexture(pw === 1 ? 'pu-crystal-0' : pw === 2 ? 'eco-0' : pw === 3 ? 'eco2-0' : 'eco3-0');
       this.pwX2.setText(pw === 4 ? '×3' : '×2');
       const sc = 28 / Math.max(ic.frame.realWidth, ic.frame.realHeight);
       this.scene.tweens.killTweensOf(ic);

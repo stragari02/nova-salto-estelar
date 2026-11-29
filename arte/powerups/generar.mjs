@@ -250,7 +250,7 @@ function hojaEcoX3() {
   body += text(64, 168, 'Progresión (tamaño del juego × 4,2)', 16, '#b8b0e0', 'font-weight="700"');
   body += place(e1, 150, gA - 70, sz(e1, 28)) + label(150, gA + 30, 'ECO', 15, '#ffffff');
   body += place(e2, 350, gA - 70, sz(e2, 32)) + label(350, gA + 30, 'ECO ×2', 15, '#ffffff');
-  body += place(e3, 565, gA - 70, sz(e3, 36)) + label(565, gA + 30, 'ECO ×3 (propuesta)', 15, '#7ff6ff');
+  body += place(e3, 565, gA - 70, sz(e3, 36)) + label(565, gA + 30, 'ECO ×3', 15, '#7ff6ff');
   // poses de ECO ×3, más grande
   body += night(720, 130, 720, 420);
   body += text(744, 168, 'ECO ×3 · poses', 16, '#b8b0e0', 'font-weight="700"');
@@ -285,7 +285,7 @@ function hojaEcoX3() {
     'Brazos con articulaciones visibles (hombro y codo) y cañones grandes con 3 barras de luz cian apiladas en la boca. ≈ 36 px en el juego.',
     'Juego: se consigue al tomar ECO por tercera vez; dispara doble, con triple cupo y en ráfaga al mantener X.',
   ], 14);
-  return doc(1480, 1330, 'Propuesta — ECO ×3', 'El tercer ECO, más fiel a la referencia del robot · pendiente de aprobación', body);
+  return doc(1480, 1330, 'ECO ×3', 'El tercer ECO, más fiel a la referencia del robot · aprobado (29-11-2026)', body);
 }
 
 const files = {

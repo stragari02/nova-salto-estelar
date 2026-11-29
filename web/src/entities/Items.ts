@@ -116,9 +116,10 @@ export class Eco {
     const bob = Math.round(Math.sin(this.t * 4) * 2);
     this.sprite.setPosition(Math.round(this.x), Math.round(this.y) + bob);
     this.sprite.setFlipX(p.facing < 0);
-    // ECO ×2 tiene su propio aspecto (caparazón por capas, brazos con anillos de luz). ECO ×3 usa el mismo
-    // hasta que se apruebe su diseño propio (plantilla en arte/powerups)
-    const look = this.level >= 2 && this.scene.textures.exists('eco2-0') ? 'eco2' : 'eco';
+    // ECO ×2 y ×3 tienen su propio aspecto (×2: caparazón por capas y anillos de luz; ×3: cúpula, brazos
+    // articulados y cañones con barras de luz, según la imagen de referencia — arte/powerups, hoja 08)
+    const look = this.level === 3 && this.scene.textures.exists('eco3-0') ? 'eco3'
+      : this.level >= 2 && this.scene.textures.exists('eco2-0') ? 'eco2' : 'eco';
     if (look !== this.look) {
       if (this.look) this.scene.puff(this.x, this.y - 14, 0x7ff6ff);   // destello al mejorarse
       this.look = look;
@@ -131,7 +132,10 @@ export class Eco {
   private look = '';
 
   /** Posición de salida del disparo (punta del brazo delantero). */
-  muzzle(facing: number) { return { x: this.x + facing * 14, y: this.y - 11 }; }
+  muzzle(facing: number) {
+    // ECO ×3: la boca del cañón delantero está más adelante y más baja
+    return this.level === 3 ? { x: this.x + facing * 20, y: this.y - 9 } : { x: this.x + facing * 14, y: this.y - 11 };
+  }
   shoot() { this.shootT = 0.18; }
   get visible() { return this.shown; }
 }
