@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { f, rect, circ, g, text, defs as defsNova, side, front, PROPORCIONES, ALTURA_JUEGO, PALETAS } from '../personajePrincipal/nova-arte.mjs';
-import { defsPowerups, PALETA_PU, objetoTraje, objetoCampo, objetoEco, eco, ecoX2, campo, piezaPeto, piezaHombro, piezaGuante, piezaRodilla, piezaCasco } from './powerups-arte.mjs';
+import { defsPowerups, PALETA_PU, objetoTraje, objetoCampo, objetoEco, eco, ecoX2, ecoX3, campo, piezaPeto, piezaHombro, piezaGuante, piezaRodilla, piezaCasco } from './powerups-arte.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const BG = '#f4f2fb', NIGHT = '#120d33';
@@ -239,6 +239,55 @@ function hojaPropuestaV2() {
   return doc(1480, 730, 'Propuesta — ECO ×2', 'Más parecido a la referencia del robot · pendiente de aprobación', body);
 }
 
+// ------------------------------------------------------------------ 08 propuesta: ECO ×3
+function hojaEcoX3() {
+  const sc = scB();
+  // tamaño en el juego: ECO ≈ 28 px, ECO ×2 ≈ 32 px, ECO ×3 ≈ 36 px
+  const sz = (fig, px) => (px * ZOOM) / -fig.top;
+  const e1 = eco({ frame: 0 }), e2 = ecoX2({ frame: 0 }), e3 = ecoX3({ frame: 0 });
+  let body = night(40, 130, 660, 420);
+  const gA = 130 + 420 - 46;
+  body += text(64, 168, 'Progresión (tamaño del juego × 4,2)', 16, '#b8b0e0', 'font-weight="700"');
+  body += place(e1, 150, gA - 70, sz(e1, 28)) + label(150, gA + 30, 'ECO', 15, '#ffffff');
+  body += place(e2, 350, gA - 70, sz(e2, 32)) + label(350, gA + 30, 'ECO ×2', 15, '#ffffff');
+  body += place(e3, 565, gA - 70, sz(e3, 36)) + label(565, gA + 30, 'ECO ×3 (propuesta)', 15, '#7ff6ff');
+  // poses de ECO ×3, más grande
+  body += night(720, 130, 720, 420);
+  body += text(744, 168, 'ECO ×3 · poses', 16, '#b8b0e0', 'font-weight="700"');
+  [[ecoX3({ frame: 0 }), 'Flota 1'], [ecoX3({ frame: 1 }), 'Flota 2'], [ecoX3({ estado: 'dispara' }), 'Dispara (dos cañones)']].forEach(([fig, n], i) => {
+    const x = 830 + i * 215;
+    body += place(fig, x - 15, gA - 40, 2.2);
+    body += label(x, gA + 30, n, 15, '#ffffff');
+  });
+  // con Nova, disparando en ráfaga (ECO flota detrás y por encima de su hombro, como en el juego); tamaño real
+  const HB = 540;
+  body += night(40, 570, 1000, HB);
+  const gB = 570 + HB - 46;
+  const s3 = sz(e3, 36), novaTop = gB - ALTURA_JUEGO.potenciada * ZOOM, back = 20 * ZOOM;
+  body += place(side('combateNegro', B, 'reposo', { noShadow: true }), 260, gB, sc);
+  body += place(ecoX3({ frame: 1 }), 260 - back, novaTop - 4 * ZOOM, s3);
+  body += label(240, gB + 30, 'Traje negro + ECO ×3', 15, '#ffffff');
+  body += place(side('combateNegro', B, 'correr2', { noShadow: true }), 640, gB, sc);
+  body += place(ecoX3({ estado: 'dispara' }), 640 - back, novaTop - 4 * ZOOM, s3);
+  const my = novaTop - 4 * ZOOM - 20 * s3;   // altura de las bocas
+  for (const [dx, dy] of [[150, -12], [200, -24], [150, 12], [200, 22], [270, -16], [320, -28], [270, 14], [320, 26]]) body += circ(640 - back + dx, my + dy, 8, 'url(#pu-glow)');
+  body += label(700, gB + 30, 'Ráfaga al mantener X', 15, '#ffffff');
+  body += night(1060, 570, 380, HB);
+  body += text(1084, 608, 'Tamaño real (1:1 y 2:1)', 16, '#b8b0e0', 'font-weight="700"');
+  body += place(e1, 1120, gB - 170, sz(e1, 28) / ZOOM) + place(e2, 1180, gB - 170, sz(e2, 32) / ZOOM) + place(e3, 1250, gB - 170, sz(e3, 36) / ZOOM);
+  body += place(e1, 1130, gB - 20, (sz(e1, 28) / ZOOM) * 2) + place(e2, 1235, gB - 20, (sz(e2, 32) / ZOOM) * 2) + place(e3, 1350, gB - 20, (sz(e3, 36) / ZOOM) * 2);
+  const cy0 = 570 + HB + 20;
+  body += card(40, cy0, 1400, 160);
+  body += text(64, cy0 + 36, 'ECO ×3 — basado en la imagen de referencia del robot', 20, '#1c2350', 'font-weight="800"');
+  body += notes(70, cy0 + 70, [
+    'Cúpula única negra muy brillante (cabeza y cuerpo en una pieza), inclinada hacia delante, con gran reflejo y una luz roja cuadrada arriba.',
+    'Visor oscuro abajo-delante con dos ojos-rendija cian inclinados hacia el centro. Caparazón trasero segmentado con filos cian y trazos rojos.',
+    'Brazos con articulaciones visibles (hombro y codo) y cañones grandes con 3 barras de luz cian apiladas en la boca. ≈ 36 px en el juego.',
+    'Juego: se consigue al tomar ECO por tercera vez; dispara doble, con triple cupo y en ráfaga al mantener X.',
+  ], 14);
+  return doc(1480, 1330, 'Propuesta — ECO ×3', 'El tercer ECO, más fiel a la referencia del robot · pendiente de aprobación', body);
+}
+
 const files = {
   '01-objetos.svg': hojaObjetos(),
   '02-traje-combate.svg': hojaTraje(),
@@ -247,5 +296,6 @@ const files = {
   '05-campo-fuerza.svg': hojaCampo(),
   '06-tamanos.svg': hojaTamanos(),
   '07-propuesta-v2.svg': hojaPropuestaV2(),
+  '08-propuesta-eco-x3.svg': hojaEcoX3(),
 };
 for (const [n, c] of Object.entries(files)) { writeFileSync(join(DIR, n), c, 'utf8'); console.log('escrito', n); }

@@ -173,6 +173,82 @@ export function ecoX2({ estado = 'flota', frame = 0 } = {}) {
   return { svg: o, top: cy - 31 };
 }
 
+/**
+ * ECO ×3 (PROPUESTA, pendiente de aprobación): el tercer ECO, dibujado a partir de la imagen de referencia del
+ * robot (2026-11-29). Lo que la define:
+ *  · cúpula única negra muy brillante (cabeza y cuerpo en una pieza), algo inclinada hacia delante, con un
+ *    gran reflejo arriba y una luz roja cuadrada en lo alto;
+ *  · visor oscuro abajo-delante con dos ojos-rendija cian inclinados hacia el centro (mirada decidida);
+ *  · caparazón trasero segmentado: placas gris azulado con filos de luz cian y trazos cortos rojos;
+ *  · brazos extendidos con articulaciones mecánicas visibles (hombro y codo) que terminan en cañones grandes
+ *    con varias barras de luz cian apiladas en la boca y una luz roja.
+ * Mira a la DERECHA. estado: 'flota' | 'dispara'. frame 0-1 para la flotación.
+ */
+export function ecoX3({ estado = 'flota', frame = 0 } = {}) {
+  const cy = -46 + (frame ? -2 : 0);
+  const shoot = estado === 'dispara';
+  const steel = '#3e4870', steelHi = '#5a6694', joint = '#151a30';
+  let o = '';
+  // haz de flotación, más ancho
+  o += `<path d="M -14 ${f(cy + 28)} L 14 ${f(cy + 28)} L 21 -2 L -21 -2 Z" fill="url(#hover-beam)" opacity="${frame ? 0.62 : 0.48}"/>`;
+
+  /** Cañón: cápsula grande con filo cian, luz roja y boca con 3 barras de luz apiladas. */
+  const cannon = (front) => {
+    const lit = front ? 1 : 0.65;
+    let c = ell(0, 0, 19, 11.5, 'url(#eco-pod)', '#05060f', 2.5);
+    c += `<path d="M -13 -6.5 Q 0 -12.5 13 -6.5" stroke="${P.cian}" stroke-width="1.8" fill="none" opacity="${lit}"/>`;
+    c += rect(-14, 3, 7, 2.4, 1, P.rojo) + circ(-4, -7.5, 1.6, P.rojo);
+    // boca: anillo oscuro con 3 barras de luz cian
+    c += ell(16, 0, 5.5, 10.5, '#03040a', P.cian, 2.2);
+    for (const by of [-5.2, 0, 5.2]) c += rect(13.2, by - 1.3, 6, 2.6, 1.3, P.cianLuz, null, 0, `opacity="${front ? 0.95 : 0.6}"`);
+    return c;
+  };
+  /** Brazo articulado: hombro → codo (piezas mecánicas) → cañón. */
+  const arm = (sx, sy, ex, ey, rot, front) => {
+    let a = `<path d="M ${f(sx)} ${f(sy)} L ${f(ex)} ${f(ey)}" stroke="${joint}" stroke-width="7" stroke-linecap="round"/>`;
+    a += `<path d="M ${f(sx)} ${f(sy)} L ${f(ex)} ${f(ey)}" stroke="${steel}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
+    a += circ(sx, sy, 5.5, joint, '#05060f', 1.5) + circ(sx, sy, 2.2, P.cian, null, 0, `opacity="${front ? 0.9 : 0.6}"`);
+    a += circ(ex, ey, 4.5, joint, '#05060f', 1.5) + circ(ex, ey, 1.8, steelHi);
+    a += g(`translate(${f(ex + 13)} ${f(ey)}) rotate(${rot})`, cannon(front));
+    return a;
+  };
+
+  // brazo trasero (detrás de la cúpula, más alto)
+  o += arm(-14, cy - 4, -30, cy - 14, shoot ? -4 : 8, false);
+  // caparazón trasero segmentado (placas por detrás de la cúpula)
+  for (const [k, op] of [[0, 1], [1, 0.9], [2, 0.8]]) {
+    const r0 = 30 - k * 3, a0 = -14 - k * 8;
+    const x1 = -r0 + a0 * 0.2, y1 = cy + 10 - k * 4;
+    o += `<path d="M ${f(x1)} ${f(y1)} Q ${f(-r0 - 9 + k * 2)} ${f(cy - r0 * 0.55)} ${f(-6 - k * 6)} ${f(cy - r0 - 2 + k * 2)} L ${f(-2 - k * 6)} ${f(cy - r0 + 5 + k * 2)} Q ${f(-r0 + 2 + k * 2)} ${f(cy - r0 * 0.45)} ${f(x1 + 6)} ${f(y1 - 2)} Z" fill="${steel}" stroke="#05060f" stroke-width="2" stroke-linejoin="round" opacity="${op}"/>`;
+    o += `<path d="M ${f(x1 + 1)} ${f(y1 - 3)} Q ${f(-r0 - 6 + k * 2)} ${f(cy - r0 * 0.55)} ${f(-5 - k * 6)} ${f(cy - r0 + 1 + k * 2)}" stroke="${P.cian}" stroke-width="1.4" fill="none" opacity="${op}"/>`;
+  }
+  // cúpula: cabeza y cuerpo en una pieza, inclinada hacia delante
+  o += g(`rotate(-10 0 ${f(cy)})`,
+    ell(0, cy, 31, 28, 'url(#eco-body)', '#05060f', 3) +
+    // reflejo grande arriba y otro pequeño
+    `<path d="M -20 ${f(cy - 12)} Q -12 ${f(cy - 26)} 6 ${f(cy - 26)}" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.38"/>` +
+    ell(-14, cy - 16, 5, 2.6, '#ffffff', null, 0, 'opacity="0.55"') +
+    // luz roja cuadrada en lo alto
+    rect(-3, cy - 27.5, 5, 5, 1, P.rojo) + rect(-1.8, cy - 26.3, 2.4, 2.4, 0.6, '#ffd0dc', null, 0, 'opacity="0.8"'));
+  // trazos cortos rojos y líneas cian del caparazón sobre el costado
+  o += `<path d="M -22 ${f(cy + 14)} L -12 ${f(cy + 14)} L -7 ${f(cy + 20)} L 4 ${f(cy + 20)}" stroke="${P.cian}" stroke-width="1.8" fill="none"/>`;
+  o += rect(-27, cy - 2, 7, 2.2, 1, P.rojo) + rect(-24, cy + 4, 5, 2, 1, P.rojo, null, 0, 'opacity="0.85"');
+  // visor oscuro abajo-delante, con filo cian, y ojos-rendija inclinados hacia el centro
+  o += ell(15, cy + 6, 16.5, 12.5, '#03040a', '#1f2a52', 2);
+  o += `<path d="M 2 ${f(cy - 2)} Q 15 ${f(cy - 9)} 30 ${f(cy + 1)}" stroke="${P.cian}" stroke-width="1.4" fill="none" opacity="0.75"/>`;
+  o += ell(15, cy + 6, 15, 10, 'url(#pu-glow)', null, 0, 'opacity="0.2"');
+  o += `<path d="M 4 ${f(cy + 1)} L 13 ${f(cy + 5)} L 12 ${f(cy + 8)} L 4 ${f(cy + 4)} Z" fill="${P.cianLuz}"/>`;
+  o += `<path d="M 18 ${f(cy + 5)} L 27 ${f(cy + 1)} L 27 ${f(cy + 4)} L 19 ${f(cy + 8)} Z" fill="${P.cianLuz}"/>`;
+  // brazo delantero (por delante, más bajo; el codo se ve bien separado del cuerpo)
+  o += arm(8, cy + 17, 26, cy + 27, shoot ? -2 : -8, true);
+  if (shoot) {
+    // las dos bocas se encienden
+    o += circ(61, cy + 26, 12, 'url(#pu-glow)') + circ(61, cy + 26, 4.2, '#ffffff');
+    o += circ(5, cy - 15, 10, 'url(#pu-glow)', null, 0, 'opacity="0.85"') + circ(5, cy - 15, 3, '#ffffff', null, 0, 'opacity="0.8"');
+  }
+  return { svg: o, top: cy - 33 };
+}
+
 /** Robot compañero como objeto: ECO dormido sobre su peana (no se mueve hasta que Nova lo toca). */
 export function objetoEco(frame = 0) {
   const e = eco({ estado: 'duerme' });
