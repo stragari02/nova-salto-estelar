@@ -36,6 +36,8 @@ export class Player {
   /** Disparo pulsado que espera hueco (s restantes). */
   private shootBuf = 0;
   private static readonly SHOOT_BUFFER = 0.1;
+  /** Tiempo hasta el siguiente disparo de la ráfaga (ECO ×3). */
+  private rapidT = 0;
   /** Dentro del agua / de la arena movediza (para la animación y los efectos). */
   inWater = false;
   inSand = false;
@@ -219,10 +221,17 @@ export class Player {
     // --- Disparo de plasma: lo hace ECO (Nova no hace la pose de disparo).
     // Buffer de disparo: si ya hay el máximo de disparos en pantalla, la pulsación espera SHOOT_BUFFER s
     // y sale en cuanto se libera un hueco (no se pierde).
+    // ECO ×3: manteniendo X dispara en ráfaga (un disparo cada ecoRapidInterval s)
+    if (this.rapidT > 0) this.rapidT -= dt;
+    const rapid = this.scene.ecoRapidInterval;
     if (c.shootPressed && !this.autoWalk) this.shootBuf = Player.SHOOT_BUFFER;
+    else if (rapid > 0 && c.shootHeld && this.rapidT <= 0 && !this.autoWalk) this.shootBuf = Player.SHOOT_BUFFER;
     if (this.shootBuf > 0) {
       this.shootBuf -= dt;
-      if (this.power === 2 && !this.ducking && !this.autoWalk && this.scene.spawnPlasma(this)) this.shootBuf = 0;
+      if (this.power === 2 && !this.ducking && !this.autoWalk && this.scene.spawnPlasma(this)) {
+        this.shootBuf = 0;
+        this.rapidT = rapid;
+      }
     }
 
     // --- Movimiento, salto, gravedad, colisión y mecánicas del mundo (compartido con el bot de pruebas)

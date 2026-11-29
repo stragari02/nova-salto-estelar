@@ -80,10 +80,10 @@ export class HudOverlay {
     this.frags.forEach((img, i) => img.setTexture(got[i] ? 'fragment' : 'fragment-empty'));
   }
 
-  /** 0 nada · 1 Traje · 2 ECO · 3 ECO ×2 */
+  /** 0 nada · 1 Traje · 2 ECO · 3 ECO ×2 · 4 ECO ×3 */
   private powerKey() {
     const s = this.scene, pw = s.player.power;
-    return pw === 2 ? (s.run.ecoDouble ? 3 : 2) : pw;
+    return pw === 2 ? s.ecoLevel + 1 : pw;
   }
 
   private drawPower() {
@@ -94,12 +94,13 @@ export class HudOverlay {
     ic.setVisible(pw > 0);
     if (pw > 0) {
       ic.setTexture(pw === 1 ? 'pu-crystal-0' : pw === 2 ? 'eco-0' : 'eco2-0');
+      this.pwX2.setText(pw === 4 ? '×3' : '×2');
       const sc = 28 / Math.max(ic.frame.realWidth, ic.frame.realHeight);
       this.scene.tweens.killTweensOf(ic);
       ic.setScale(sc);
       if (grow) this.scene.tweens.add({ targets: ic, scale: { from: sc * 1.6, to: sc }, duration: 380, ease: 'Back.out' });
     }
-    this.pwX2.setVisible(pw === 3);
+    this.pwX2.setVisible(pw >= 3);
   }
 
   /** Lo que cambia de forma continua: tiempo restante (por segundos) y medidor de impulso (por segmentos). */

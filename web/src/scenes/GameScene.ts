@@ -455,10 +455,14 @@ export class GameScene extends Phaser.Scene {
   /** Refresca lo que cambia de forma continua (tiempo y medidor de impulso). */
   private updateHud() { this.hud.update(this.timeLeft, this.player.pMeter, this.time.now); }
 
-  /** ECO mejorado (×2): al cambiar, el HUD cambia el icono del power-up. */
-  private setEcoDouble(v: boolean) {
-    if (!!this.run.ecoDouble === v) return;
-    this.run.ecoDouble = v;
+  /** Nivel de ECO: 1 normal · 2 ECO ×2 (disparo doble) · 3 ECO ×3 (además, ráfaga y más cupo). */
+  get ecoLevel(): 1 | 2 | 3 { return this.run.ecoTriple ? 3 : this.run.ecoDouble ? 2 : 1; }
+
+  /** Cambia el nivel de ECO; el HUD cambia el icono del power-up. */
+  private setEcoLevel(n: 1 | 2 | 3) {
+    if (this.ecoLevel === n) return;
+    this.run.ecoDouble = n >= 2;
+    this.run.ecoTriple = n >= 3;
     this.events.emit(HUD_EV.power);
   }
 
@@ -565,11 +569,15 @@ export class GameScene extends Phaser.Scene {
     if (x !== undefined && y !== undefined) this.floats.show(x, y, '1UP', 18, '#4cff7a', 50, 900, 50, 'Linear');
   }
 
+  /** ECO ×3 dispara en ráfaga mientras se mantiene X (intervalo entre disparos, s). */
+  get ecoRapidInterval(): number { return this.ecoLevel === 3 ? 0.14 : 0; }
+
   /** Dispara plasma (con ECO). Devuelve false si ya hay el máximo de disparos en pantalla. */
   spawnPlasma(p: Player): boolean {
-    // ECO mejorado (×2): dos plasmas a la vez, uno por arriba y otro por abajo, y el doble en pantalla
-    const double = !!this.run.ecoDouble;
-    const max = PLAYER.maxPlasma * (double ? 2 : 1);
+    // ECO mejorado (×2 y ×3): dos plasmas a la vez, uno por arriba y otro por abajo; cupo en pantalla:
+    // ×1 maxPlasma · ×2 el doble · ×3 el triple (además dispara en ráfaga, ver Player)
+    const lv = this.ecoLevel, double = lv >= 2;
+    const max = PLAYER.maxPlasma * lv;
     let alive = 0;
     for (const s of this.plasmas) if (!s.removed) alive++;
     if (alive > max - (double ? 2 : 1)) return false;
@@ -797,8 +805,8 @@ export class GameScene extends Phaser.Scene {
     if (this.portal && !p.dead && !this.portalLocked) this.portal.update(dt, p.cx);
 
     // ECO (robot compañero) y burbuja del campo de fuerza; si Nova pierde a ECO, pierde también la mejora
-    if (p.power !== 2) this.setEcoDouble(false);
-    this.eco.double = !!this.run.ecoDouble;
+    if (p.power !== 2) this.setEcoLevel(1);
+    this.eco.level = this.ecoLevel;
     this.eco.update(dt, p);
     this.updateShield();
 
@@ -853,13 +861,15 @@ export class GameScene extends Phaser.Scene {
       this.stats.powerups++;
       if (u.kind === 'oneup') { this.addLife(u.body.x, u.body.y); continue; }
       if (u.kind === 'shield') { this.startShield(); this.addScore(SCORES.powerup, u.body.x, u.body.y); continue; }
-      // Segundo ECO: no acompaña a Nova; mejora al que ya la acompaña, que pasa a disparar doble
+      // Segundo y tercer ECO: no acompañan a Nova; mejoran al que ya la acompaña
+      // (×2: dispara doble · ×3: además dispara en ráfaga al mantener X y con más cupo)
       if (u.kind === 'flower' && p.power === 2) {
-        if (!this.run.ecoDouble) {
-          this.setEcoDouble(true);
+        const lv = this.ecoLevel;
+        if (lv < 3) {
+          this.setEcoLevel((lv + 1) as 2 | 3);
           Sfx.powerup();
-          this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(20, u.body.x + u.body.w / 2, u.body.y);
-          this.floats.show(p.cx, p.body.y - 20, 'ECO ×2', 18, '#7ff6ff', 40, 1000, 50, 'Linear');
+          this.fx.spark.setParticleTint(0x7ff6ff); this.fx.spark.explode(lv === 2 ? 30 : 20, u.body.x + u.body.w / 2, u.body.y);
+          this.floats.show(p.cx, p.body.y - 20, `ECO ×${lv + 1}`, 18, '#7ff6ff', 40, 1000, 50, 'Linear');
         } else Sfx.coin();
         this.addScore(SCORES.powerup, u.body.x, u.body.y);
         continue;
@@ -1175,7 +1185,7 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(HUD_EV.lives);
     // Mejora «Traje de reserva» (90 fragmentos): se vuelve con el traje de combate
     this.run.power = hasUpgrade('reserva') ? 1 : 0;
-    this.setEcoDouble(false);
+    this.setEcoLevel(1);
     this.stats.deaths++;
     if (!levelRecord(this.level.id).cleared) { const sv = load(); sv.levelDeaths = { ...(sv.levelDeaths ?? {}), [this.level.id]: (sv.levelDeaths?.[this.level.id] ?? 0) + 1 }; }
     persist();

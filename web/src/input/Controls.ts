@@ -75,6 +75,11 @@ export class Controls {
   jump = false; run = false;
   /** Disparar plasma (con ECO): una pulsación = un disparo. */
   shootPressed = false;
+  /**
+   * Tecla de disparo mantenida (ráfaga de ECO ×3). Solo la tecla X: en mando y táctil el mismo botón
+   * sirve para correr, y mantenerlo para correr no debe disparar sin parar.
+   */
+  shootHeld = false;
   jumpPressed = false; runPressed = false; pausePressed = false; confirmPressed = false; backPressed = false;
   leftPressed = false; rightPressed = false; upPressed = false; downPressed = false;
   optionsPressed = false; shopPressed = false; prevWorldPressed = false; nextWorldPressed = false;
@@ -138,6 +143,7 @@ export class Controls {
     this.jumpPressed = wasPressed('jump') || edge(PAD.A);
     this.runPressed = wasPressed('run') || edge(PAD.X) || edge(PAD.B);
     this.shootPressed = wasPressed('shoot') || edge(PAD.X) || edge(PAD.B);
+    this.shootHeld = held.has('KeyX');
     this.pausePressed = wasPressed('pause') || edge(PAD.START);
     this.confirmPressed = wasPressed('confirm') || edge(PAD.A);
     this.backPressed = wasPressed('back') || edge(PAD.B);
@@ -158,7 +164,7 @@ export class Controls {
     // Recién cerrado un menú: hasta soltar saltar/correr, no actúan en el juego (B no dispara, A no salta)
     if (this.gameLock) {
       if (!this.jump && !this.run && !isHeld('shoot')) this.gameLock = false;
-      else { this.jump = this.run = this.jumpPressed = this.runPressed = this.shootPressed = false; }
+      else { this.jump = this.run = this.jumpPressed = this.runPressed = this.shootPressed = this.shootHeld = false; }
     }
 
     this.prevPad = now;

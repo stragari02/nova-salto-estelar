@@ -112,7 +112,7 @@ export class ShopScene extends Phaser.Scene {
     save.spent = (save.spent ?? 0) + s.price;
     persist();
     s.apply(r);
-    if (s.id === 'eco') r.ecoDouble = false;
+    if (s.id === 'eco') { r.ecoDouble = false; r.ecoTriple = false; }
     this.bought = true;
     if (s.id === 'vida') Sfx.oneup(); else Sfx.powerup();
     this.say(`¡${s.name}!`);

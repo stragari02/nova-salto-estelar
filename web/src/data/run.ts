@@ -3,8 +3,11 @@ import { START_LIVES } from '../config';
 import type { Power } from '../entities/Player';
 
 /** Estado de la partida en curso (no se guarda entre sesiones). */
-/** ecoDouble: se tomó un segundo ECO; no se queda con Nova, mejora al primero, que dispara dos plasmas a la vez. */
-export interface RunState { lives: number; score: number; coins: number; power: Power; cards: string[]; ecoDouble?: boolean;
+/**
+ * ecoDouble: se tomó un segundo ECO; no se queda con Nova, mejora al primero, que dispara dos plasmas a la vez.
+ * ecoTriple: un tercer ECO lo mejora otra vez (ECO ×3): dispara más seguido (ráfaga al mantener X) y con más cupo.
+ */
+export interface RunState { lives: number; score: number; coins: number; power: Power; cards: string[]; ecoDouble?: boolean; ecoTriple?: boolean;
   /** Comprado en la Estación de Kai: el próximo reto empieza con el campo de fuerza. */
   startShield?: boolean }
 

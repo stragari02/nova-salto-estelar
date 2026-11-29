@@ -24,12 +24,14 @@ export class PowerUp {
   constructor(private scene: GameScene, public kind: PowerKind, tx: number, ty: number, dir: number) {
     this.moves = kind === 'oneup';
     const w = this.moves ? 24 : 28, h = this.moves ? 26 : 30;
+    // ty es la casilla de ENCIMA de la caja: el objeto empieza dentro de la caja (oculto tras ella) y sube
+    // una casilla hasta quedar apoyado en su cara superior
     this.startY = ty * TILE;
-    this.body = makeBody(tx * TILE + (TILE - w) / 2, ty * TILE + TILE - h, w, h);
+    this.body = makeBody(tx * TILE + (TILE - w) / 2, ty * TILE + 2 * TILE - h, w, h);
     this.dir = dir;
     const keys = [`pu-${kind}-0`, `pu-${kind}-1`];
     this.frames = !this.moves && scene.textures.exists(keys[0]) ? keys : null;
-    this.sprite = scene.add.image(this.body.x + w / 2, ty * TILE + TILE, this.frames ? keys[0] : kind).setOrigin(0.5, 1).setDepth(5);
+    this.sprite = scene.add.image(this.body.x + w / 2, ty * TILE + 2 * TILE, this.frames ? keys[0] : kind).setOrigin(0.5, 1).setDepth(5);
   }
 
   get emerging() { return this.emergeT < 0.6; }
@@ -42,7 +44,8 @@ export class PowerUp {
     if (this.emergeT < 0.6) {
       this.emergeT += dt;
       const k = Math.min(1, this.emergeT / 0.6);
-      b.y = this.startY + TILE - b.h - TILE * k;
+      // pies desde el fondo de la caja (startY + 2 tiles) hasta su cara superior (startY + 1 tile)
+      b.y = this.startY + 2 * TILE - b.h - TILE * k;
       if (k >= 1) this.sprite.setDepth(14);
     } else if (this.moves) {
       b.vx = this.dir * 115;
@@ -113,8 +116,9 @@ export class Eco {
     const bob = Math.round(Math.sin(this.t * 4) * 2);
     this.sprite.setPosition(Math.round(this.x), Math.round(this.y) + bob);
     this.sprite.setFlipX(p.facing < 0);
-    // ECO ×2 tiene su propio aspecto (caparazón por capas, brazos con anillos de luz)
-    const look = this.double && this.scene.textures.exists('eco2-0') ? 'eco2' : 'eco';
+    // ECO ×2 tiene su propio aspecto (caparazón por capas, brazos con anillos de luz). ECO ×3 usa el mismo
+    // hasta que se apruebe su diseño propio (plantilla en arte/powerups)
+    const look = this.level >= 2 && this.scene.textures.exists('eco2-0') ? 'eco2' : 'eco';
     if (look !== this.look) {
       if (this.look) this.scene.puff(this.x, this.y - 14, 0x7ff6ff);   // destello al mejorarse
       this.look = look;
@@ -122,8 +126,8 @@ export class Eco {
     this.sprite.setTexture(this.shootT > 0 ? `${look}-shoot` : Math.floor(this.t * 4) % 2 ? `${look}-1` : `${look}-0`);
   }
 
-  /** ECO mejorado (×2): dispara doble y cambia de aspecto. */
-  double = false;
+  /** Nivel de ECO (1, 2 o 3): desde ×2 dispara doble y cambia de aspecto. */
+  level: 1 | 2 | 3 = 1;
   private look = '';
 
   /** Posición de salida del disparo (punta del brazo delantero). */
@@ -134,6 +138,12 @@ export class Eco {
 
 /** Ritmo del plasma respecto al diseño original (igual que el de Nova desde 2026-11-29). */
 const PLASMA_K = 1.15;
+/**
+ * Vida de un disparo (s): ≈ 12 tiles de alcance. Antes duraba 2,5 s y, al correr en su misma
+ * dirección, los disparos seguían en pantalla casi todo ese tiempo y ocupaban el cupo: pulsar seguido no
+ * disparaba. Con vida corta el cupo se libera enseguida.
+ */
+const PLASMA_LIFE = 0.8;
 
 /**
  * Bola de plasma de Nova. Se reutiliza: al quitarla de la lista de disparos vuelve a la reserva de la escena
@@ -143,7 +153,7 @@ export class Plasma {
   body: Body;
   sprite: Phaser.GameObjects.Image;
   removed = false;
-  private life = 2.5;
+  private life = PLASMA_LIFE;
   private dir = 1;
 
   /** Un disparo nuevo o reutilizado. vy0: velocidad vertical inicial (con ECO ×2, uno sube y otro baja). */
@@ -162,7 +172,7 @@ export class Plasma {
     const b = this.body;
     b.x = x - 6; b.y = y - 6; b.vx = 0; b.vy = vy0 * PLASMA_K;
     b.onGround = b.hitLeft = b.hitRight = b.hitCeil = false;
-    this.dir = dir; this.life = 2.5; this.removed = false;
+    this.dir = dir; this.life = PLASMA_LIFE; this.removed = false;
     this.sprite.setPosition(x, y).setRotation(0).setVisible(true);
   }
 
